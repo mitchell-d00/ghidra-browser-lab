@@ -1,5 +1,7 @@
 # Ghidra Browser Lab
 
+**[Open the live browser site](https://mitchell-d00.github.io/ghidra-browser-lab/)**
+
 A **browser-based, MPLPB-style reverse-engineering workbench** inspired by Ghidra, with the same delivery shape as your uploaded MPLPB project: a root `index.html`, a single-file HTML export, an optional Python localhost launcher, and a bridge to the **original tool** where possible.
 
 **Important:** This does **not** convert the NSA's Java Ghidra desktop application to JavaScript or run the JVM in HTML. The browser can inspect binary bytes, decode a limited subset of x86 instructions, patch and export bytes, and solve four built-in challenges. For **real Ghidra decompilation**, a local Python server invokes an actual installed Ghidra `analyzeHeadless` Java process and displays its output. It never runs a binary being inspected.

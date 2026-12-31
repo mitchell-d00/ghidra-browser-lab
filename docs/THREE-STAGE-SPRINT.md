@@ -211,3 +211,21 @@ qualification identifies which commands ran and their exact scope. Fresh native
 Ghidra and physical qualification of this sprint remain NOT_RUN. The owner's
 “Pen works iPad works” observation remains credited to that user, with the tested
 revision unspecified. No new physical success is inferred from headless browsers.
+
+### Publication check: ink/type layout repair
+
+The first PR validation of `d024340315aaec906779baae4de795f557f3319c`
+exposed a real rendering race that local checks had missed: the sibling push run
+passed, but PR run 53031578556 measured a pen path at y=193.1875 when its
+address-keyed instruction anchor required y=205.28125. Manual type hints were
+added after the ink redraw. A later ResizeObserver callback could hide the stale
+geometry, and fixed-height hosts need not resize when their rows reflow.
+
+The repair refreshes ink synchronously after the type-hint mutations. The
+regression now selects and measures within one browser task, before a later
+resize callback can mask the problem. The tightened test reproduces the same
+failure on the pre-repair app. Retained CI/local stops and repaired browser
+receipts are in `sprint-evidence/ci-ink-*`; `sprint-ink-repair.json` records the
+follow-up source identity and qualification. The original sprint receipt remains
+the historical pre-publication record, rather than being rewritten as a pass
+for this later revision. Direct physical qualification remains NOT_RUN.

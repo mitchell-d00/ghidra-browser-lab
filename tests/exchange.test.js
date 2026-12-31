@@ -10,5 +10,15 @@
  p=await api.stage(p,report,target.address,'eol','');assert.equal(p.edits.length,2);p=await api.stage(p,report,target.address,'eol','Reviewed locally');
  p=await api.stage(p,report,target.address,'name','main');assert.equal(p.edits.length,2);
  assert.throws(()=>api.validateTargets([{...target,bytes:'xx'}]),/target/);assert.throws(()=>api.validate({...p,inputSha256:'wrong'}));
+ const ref={from:'0x101000',to:'0x101020',fromOffset:0,kind:'data',evidence:'fixture candidate'},analysis={sha256:report.inputSha256,crossReferences:[ref],functions:[{instructions:[{offset:0,address:'0x101000',bytes:'90 c3'}]}]},bytes=Uint8Array.of(0x90,0xc3);
+ const base=await api.proposal(report),draft=api.referenceDraft(report,analysis,ref,bytes,base);assert.equal(draft.address,target.address);assert.match(draft.value,/CANDIDATE/);
+ const staged=await api.stage(base,report,draft.address,'eol',draft.value);assert.deepEqual(api.referenceDraft(report,analysis,ref,bytes,staged),draft);
+ assert.throws(()=>api.referenceDraft(report,analysis,{...ref},bytes,base),/current reference index/);
+ assert.throws(()=>api.referenceDraft({...report,annotationTargets:[target,{...target,address:'101000'}]},analysis,ref,bytes,base),/one exact/);
+ assert.throws(()=>api.referenceDraft(report,analysis,ref,Uint8Array.of(0x91,0xc3),base),/bytes/);
+ assert.throws(()=>api.referenceDraft({...report,annotationTargets:[{...target,blockedFields:['eol']}]},analysis,ref,bytes,base),/editable/);
+ const edited=await api.stage(base,report,target.address,'eol','Reviewer text');assert.match(api.referenceDraft(report,analysis,ref,bytes,edited).value,/^Reviewer text\n/);
+ assert.throws(()=>api.referenceDraft(report,analysis,ref,bytes,{edits:[{address:target.address,field:'eol',value:'x'.repeat(2000)}]}),/exceed/);
+ const highRef={...ref,from:'0xffff800000001000'},highAnalysis={...analysis,crossReferences:[highRef],functions:[{instructions:[{offset:0,address:highRef.from,bytes:'90 c3'}]}]};assert.equal(api.referenceDraft({...report,annotationTargets:[{...target,address:'ffff800000001000'}]},highAnalysis,highRef,bytes,base).address,'ffff800000001000');
  console.log('PASS offline annotation proposals: exact report/byte/value binding, field bounds, blocked fields, duplicate/stale controls and explicit no-op removal');
 })().catch(e=>{console.error(e);process.exitCode=1;});

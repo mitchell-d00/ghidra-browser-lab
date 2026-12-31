@@ -76,3 +76,7 @@ Failure controls retained for this slice:
 7. Application ZIP entry timestamps and modes are fixed for reproducible packaging. Investigation ZIPs likewise use fixed metadata; hashing establishes content identity, not who created a report.
 
 [Return to the README](../README.md) · [Continuity and public re-entry](CONTINUITY.md). Executable checks above do not by themselves establish fresh search-only reconstruction; that continuity experiment remains NOT_RUN for this lab.
+
+## Stage 4: synthetic review and archive flows
+
+See [Stage 4](STAGE4.md), its [qualification receipt](stage4-qualification.json) and retained first failure beside the test-harness correction. The three scripted task flows are synthetic UI measurements, not a human usability study. Physical iPad/Pencil remains NOT_RUN; use the [worksheet](STAGE4-IPAD-CHECKLIST.md). Earlier phase qualifications keep their original scope and pins.

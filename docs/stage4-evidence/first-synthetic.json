@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "scope": "synthetic task flows, not human users",
+  "browser": "chromium",
+  "physicalIPad": "NOT_RUN",
+  "physicalPencil": "NOT_RUN",
+  "nativeGhidraInvocation": "NOT_RUN (synthetic transport snapshot)",
+  "cases": [
+    {
+      "name": "tablet-triager",
+      "start": "2026-12-31T16:48:36.256Z",
+      "status": "PASS"
+    },
+    {
+      "name": "host-reviewer",
+      "start": "2026-12-31T16:48:42.768Z",
+      "status": "FAIL",
+      "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(saved.ink[0].points.some(p=>p[2]===.7))\n\n    at /workspace/ghidra-pyodide-lab/tests/stage4.browser.cjs:36:494\n    at async task (/workspace/ghidra-pyodide-lab/tests/stage4.browser.cjs:13:77)\n    at async /workspace/ghidra-pyodide-lab/tests/stage4.browser.cjs:30:3"
+    }
+  ],
+  "status": "FAIL"
+}

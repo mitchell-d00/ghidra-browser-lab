@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "stage": "Stage 4 portable-review slice; physical qualification pending",
+  "baselineCommit": "efaf27808891605c6077cc2f878e48cdc8e72929",
+  "recordedAt": "2026-12-31T16:52:09.313489+00:00",
+  "status": "SYNTHETIC_PASS_PHYSICAL_NOT_RUN",
+  "testedAppRevision": "255be8293372af94cad9",
+  "syntheticTasks": {
+    "engines": [
+      "Chromium",
+      "headless WebKit"
+    ],
+    "tasksPerEngine": 3,
+    "totalPassingTasks": 6,
+    "humanUsabilityStudy": false,
+    "viewports": [
+      [
+        820,
+        1180
+      ],
+      [
+        1180,
+        820
+      ],
+      [
+        768,
+        1024
+      ]
+    ],
+    "hostFixture": "synthetic transport snapshot, not native Ghidra execution",
+    "checks": [
+      "one-tap local candidate note and deduplication",
+      "direct source-host EOL proposal, exact file/report/instruction binding",
+      "preserve prior comment, idempotent staging",
+      "changed-report and instruction-mismatch rejection",
+      "graph pinch/select and synthetic pen pressure/anchors",
+      "layout and IndexedDB restore",
+      "complete reference/layout/ink/proposal ZIP import and reexport",
+      "separate Python archive review and all member SHA checks",
+      "new context with real HTTP server shutdown",
+      "no host writes, external requests, guest resume or implicit analysis"
+    ]
+  },
+  "regressions": {
+    "nodeAndPython": "PASS, 22 Python tests plus Node browser/client/archive/exchange suites",
+    "actualCapstone": "PASS x86/x86-64/ARM64, mapping/high addresses/work bounds",
+    "actualUnicorn": "PASS guest semantics, memory protection, syscall blocking and work limits; unchanged engine",
+    "chromium": "PASS existing workbench, Phase 2 and Phase 3 suites",
+    "headlessWebKit": "PASS existing workbench, Phase 2 and Phase 3 suites"
+  },
+  "notRun": [
+    "physical iPadOS Safari qualification of Stage 4",
+    "physical Apple Pencil input, palm rejection and pressure",
+    "Files/Quick Look execution and storage eviction",
+    "fresh native Ghidra invocation for Stage 4"
+  ],
+  "unchangedBoundaries": [
+    "no host-write endpoint",
+    "native dry-run/explicit apply path unchanged",
+    "no new emulation instruction class, architecture or guest permissions",
+    "candidate references remain heuristics"
+  ],
+  "failuresRetained": [
+    {
+      "record": "stage4-evidence/baseline.json",
+      "kind": "requested feature gaps, not Phase 3 contract regression"
+    },
+    {
+      "record": "stage4-evidence/first-synthetic.json",
+      "kind": "harness exact pressure equality; corrected using <1e-6 tolerance; ink unchanged"
+    }
+  ],
+  "archiveCompatibility": {
+    "export": "browser-lab-investigation-v2",
+    "imports": [
+      "v1 (captured baseline regression fixture)",
+      "v2",
+      "base64 workspace JSON"
+    ],
+    "oldV1ReaderCanImportV2": false
+  },
+  "sourceSha256": {
+    "app.js": "3049c475a20a6904debb8a1105919a89c11adbc93705c9f77391b9fba31d6c34",
+    "ghidra-exchange.js": "85bf679a7f1e9874bcaff459f9544dce2c5c50d94e5e2200afdf0a0cc300bb3d",
+    "exchange-ui.js": "1e5b3cfea6f2c6f37b78d32ce402c2133192c8f4b9db5771d8c6441ec5f6dc5a",
+    "navigation-ui.js": "d838ca9523af2b966c9fb04e2c549d929e46e52d663195a69873e39523e1fcd2",
+    "investigation.js": "5d8860343c437d9dcde6525d59269dd1ddb3dc5dc4cf2ff048e180f018ed011a",
+    "tests/stage4.browser.cjs": "9411e0481efe4401c5edff34a8c50fa8ebb75ec37c880da34ae8a5e18363acf7",
+    "tests/exchange.test.js": "b087f2d3b14d8331a5a91a2dc58d14f9b8698dba71f8a67c55db26ee702419d8",
+    "tests/investigation.test.js": "8d2bbb95c9f2fac2ce86a9308c5787a39639191032e205e0e3b475fac5336cc6",
+    "ink.js": "6bae37c837878934e1bd7af2b0fedb84df296379e073f03296463020befa40b2",
+    "workspace.js": "dc0257868703ab8c6f2454f825e2892e15e6954560618065f6ce0ffe23a30777",
+    "bridge/WebApplyAnnotations.java": "07f8be93b9267d32e80e2ea66dac1d0cf86b7e3cb81d413113ef3784b1a31b0e",
+    "unicorn-analysis.js": "6a1fd05d0f43a061f71bee912a0a4aa45d3accdf6d5164b47bf008baf8c362ff"
+  },
+  "evidenceSha256": {
+    "docs/stage4-evidence/baseline-probe.cjs": "9bddc87ed4a241be48e101bea149cdaf64c61bd6b6ca5721957a8b78f4cf16ee",
+    "docs/stage4-evidence/baseline.json": "bb477717cc3442e5d2d1e326d34c56bf20de1329029424d536b2f0a03b97985d",
+    "docs/stage4-evidence/baseline.log": "1e8870054547724c3d88d10796589312f31f0f8ee1d65ca29d07d5392338f457",
+    "docs/stage4-evidence/chromium-outside-browser.json": "12561d0f8586f9cceba7c241603c3bafd26bf49ac1d8c48e603f44b4f779cf60",
+    "docs/stage4-evidence/chromium-phase2.log": "0ed6df3e342577147767dc798b71f690a42cdb8e75628f297102ddffd1d9165c",
+    "docs/stage4-evidence/chromium-phase3.log": "d5b248cb9cbaf033c3916ef75d39cfe62e800f15fab8ab0c851022f9c8aaa408",
+    "docs/stage4-evidence/chromium-regression.log": "c3bdb1b6b6c09f9f23f6e5fedc221899978e267f33bc68a29a44fb3602ef068e",
+    "docs/stage4-evidence/chromium.json": "2942f26517c3928c31d312a7f40e9fca4fa37eeaf58fc1d1258e043d92c78cf7",
+    "docs/stage4-evidence/first-synthetic-investigation.zip": "003f769c4004916c5032b3a11d7aece80ed1090a384f0715cb8cc6d7edb5a9de",
+    "docs/stage4-evidence/first-synthetic-test.cjs": "1576eb0503004258e8fc4d368ed8b158bd768921a2b8fe231825d698a5a9ffec",
+    "docs/stage4-evidence/first-synthetic.json": "76894db135920fa57c4847ed2f7f16f67c81eccb4fac8cae9479c27df2f91d5c",
+    "docs/stage4-evidence/first-synthetic.log": "f51d32df3c41e9c39d7e514927559df16e5c0743341078089ed0979e40382b91",
+    "docs/stage4-evidence/repaired-investigation.zip": "176fc114751061b8ba69c1325206d589f9aaa41d064507f799beb1d507567d8b",
+    "docs/stage4-evidence/unit.log": "4b04aabfdc5168e879a155b2a09250dc3b588695cce53ce1181ca1f6190794b3",
+    "docs/stage4-evidence/webkit-outside-browser.json": "12561d0f8586f9cceba7c241603c3bafd26bf49ac1d8c48e603f44b4f779cf60",
+    "docs/stage4-evidence/webkit-phase2.log": "f4eda6f6ae80d29f06bd6c7bb15e98a9f2ac7a95d175832402f6726cbd8e129a",
+    "docs/stage4-evidence/webkit-phase3.log": "b8a019696405cafdc5b6a73c207922ff02a69b97cea142d162076e2a1d7cd6f9",
+    "docs/stage4-evidence/webkit-regression.log": "0fa8ca311c5cb334f1b587a0485a41548dd17a04618d2b79039446f823277247",
+    "docs/stage4-evidence/webkit.json": "d62432134d3bf407bea4781a37d3d3fac7d5d774018e08fc80074bdf5b54e9c7",
+    "docs/stage4-evidence/pressure-tolerance.json": "cd4f0e81f0e2860655e76bf8af3c8be9cdbd655d179015e1cc13fcb1a2870f2d"
+  },
+  "testTimeArtifactBoundary": "Raw synthetic receipts include their test-time build manifest. Final docs/evidence are later added to the source/offline ZIP; engine/UI bytes and tested app revision are unchanged. Source/offline ZIP identities are generated in site/build-manifest.json, not recursively asserted here.",
+  "intermediateHarnessReplay": {
+    "receipt": "docs/stage4-evidence/pressure-tolerance.json",
+    "appRevision": "956df8be8df408ba962e",
+    "status": "PASS after pressure tolerance correction; final UI then added success feedback"
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "scope": "synthetic task flows, not human users",
+  "browser": "chromium",
+  "physicalIPad": "NOT_RUN",
+  "physicalPencil": "NOT_RUN",
+  "nativeGhidraInvocation": "NOT_RUN (synthetic transport snapshot)",
+  "cases": [
+    {
+      "name": "tablet-triager",
+      "start": "2026-12-31T16:48:56.669Z",
+      "status": "PASS"
+    },
+    {
+      "name": "host-reviewer",
+      "start": "2026-12-31T16:49:03.647Z",
+      "status": "PASS"
+    },
+    {
+      "name": "disconnected-archive-reviewer",
+      "start": "2026-12-31T16:49:05.710Z",
+      "status": "PASS"
+    }
+  ],
+  "status": "PASS",
+  "noHostWrites": true,
+  "noExternalRequests": true,
+  "buildManifest": {
+    "schema": 1,
+    "appRevision": "956df8be8df408ba962e",
+    "assets": {
+      "index.html": "cb2c69b3b4d8e7e14288f54a47491261bab5a376d43165b27860478b96622809",
+      "app.js": "3049c475a20a6904debb8a1105919a89c11adbc93705c9f77391b9fba31d6c34",
+      "analyzer.js": "a9507c3bda40725909f672639aa4055c36e7327b57bfb953ca1f5c06df549375",
+      "ghidra-exchange.js": "85bf679a7f1e9874bcaff459f9544dce2c5c50d94e5e2200afdf0a0cc300bb3d",
+      "workspace.js": "dc0257868703ab8c6f2454f825e2892e15e6954560618065f6ce0ffe23a30777",
+      "python-client.js": "d3e701ea1a84eb0742a2e71b462a1612fda12b4f013088a59546f42ab37149d4",
+      "graph-view.js": "d7c2ae6c59d2992bd88e3df5c6dcf59424081a46d7a84a520f30cfb69ad15d29",
+      "ink.js": "6bae37c837878934e1bd7af2b0fedb84df296379e073f03296463020befa40b2",
+      "investigation.js": "5d8860343c437d9dcde6525d59269dd1ddb3dc5dc4cf2ff048e180f018ed011a",
+      "workbench.js": "b495d5709344686932d93c635cc42f08dcaf70db1b9299bab3c61369f7c63af5",
+      "emulation-ui.js": "58b77db534cb749b290630f57520c8e9239fea86b52fb02f05efc9151e9b3cdb",
+      "exchange-ui.js": "a1d6ab8630da8f7a64f8366ee18ae9e3ad6a2b5a6ef396675e3c1b832fd3dfc0",
+      "navigation-ui.js": "85d53051f80e80529cc20c9ae63aadc46e4af0dc75777f01ac7366360e9e0e0b",
+      "offline.js": "64c7becc0acd766663643fa35a36ddf41d5a4836ee945d59de5aabbb68a6cb85",
+      "style.css": "de0929475fb09386b5fc9e5faac6e1c7dce8b08c282447a4e35083c38cb789c3",
+      "python-runtime.bundle.js": "2f65b35e8fa45c117d447242af690513443b212ea3457a8027e7757fbab1e19f"
+    },
+    "standaloneSha256": "97565a511a65a6d7d5774be52a249ef82c8de056d58d04e8ab826af6b35c89bd",
+    "sourceZipSha256": "fcda81ab06621f1a9d09fad40b38a6ed573c600a5c94002f839558c1e99098ff",
+    "offlineZipSha256": "3491fe0d485524cf1fb075b913477a528b34dec4d792e67ac59ccc1fe5228084"
+  }
+}

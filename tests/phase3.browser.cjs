@@ -1,4 +1,5 @@
 'use strict';
+require('../ghidra-exchange.js');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http'),crypto=require('node:crypto');
 const {chromium,webkit}=require('playwright'),root=path.resolve(__dirname,'..'),type=process.env.BROWSER||'chromium',output=path.join(root,'test-results',type+'-phase3');fs.mkdirSync(output,{recursive:true});
 const server=http.createServer((req,res)=>{const name=new URL(req.url,'http://localhost').pathname,file=path.resolve(root,'site','.'+(name==='/'?'/index.html':name));if(!file.startsWith(path.join(root,'site')+path.sep)||!fs.existsSync(file)){res.writeHead(404);res.end();return;}res.setHeader('Content-Type',file.endsWith('.js')?'text/javascript':file.endsWith('.html')?'text/html':file.endsWith('.css')?'text/css':'application/octet-stream');fs.createReadStream(file).pipe(res);});

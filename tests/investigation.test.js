@@ -1,4 +1,5 @@
 'use strict';
+require('../ghidra-exchange.js');
 const assert=require('node:assert/strict'),archive=require('../investigation.js');
 (async()=>{
  const snapshot={schema:1,name:'owned.bin',projectName:'ARM64 investigation',bytes:new Uint8Array([1,2,3]).buffer,original:new Uint8Array([1,9,3]).buffer,annotations:[{location:'file:0x1',text:'branch'}],ink:[{view:'hex',points:[[0,0,1],[1,1,1]]}]};
@@ -10,6 +11,7 @@ const assert=require('node:assert/strict'),archive=require('../investigation.js'
  await assert.rejects(archive.unpack(bytes.slice(0,-1)),/ZIP/);
  assert.equal(restored.investigationManifest.architecture,null);assert.deepEqual(restored.investigationManifest.analysisPasses,[]);
  await assert.rejects(archive.pack({...snapshot,disassemblyResult:{sha256:'wrong',engine:'Capstone WASM'}}),/Stale analysis/);
+ const legacyBytes=require('node:fs').readFileSync(require('node:path').join(__dirname,'fixtures/investigation-v1.zip'));const legacy=await archive.unpack(legacyBytes.buffer.slice(legacyBytes.byteOffset,legacyBytes.byteOffset+legacyBytes.byteLength));assert.equal(legacy.investigationManifest.schema,'browser-lab-investigation-v1');assert.equal(legacy.name,'reference-map.bin');assert.equal(restored.investigationManifest.schema,'browser-lab-investigation-v2');assert.equal(restored.investigationManifest.files['REVIEW.md'].sha256.length,64);
  assert.equal(archive.crc(new TextEncoder().encode('123456789')),0xcbf43926);
  console.log('PASS: investigation binary/notes/ink round trip, checksums, ZIP structure and path controls');
 })().catch(e=>{console.error(e);process.exitCode=1;});

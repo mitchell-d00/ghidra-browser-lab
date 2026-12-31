@@ -25,7 +25,7 @@
       const id=++serial;
       const timer=setTimeout(()=>stop('Python timed out. Its worker was stopped; the browser decoder is still available.'),timeout);
       pending.set(id,{resolve,reject,progress,timer});
-      worker.postMessage({id,operation,...payload},transfer);
+      try{worker.postMessage({id,operation,...payload},transfer);}catch(error){clearTimeout(timer);pending.delete(id);reject(error);}
     });
   }
   async function ready(progress=()=>{}) {
@@ -48,8 +48,8 @@
     return readyPromise;
   }
   root.GhidraPython={ready, cancel:stop, async analyze(bytes, original, filename, pattern, progress, settings={}) {
-    await ready(progress);
+    const token=generation;await ready(progress);if(token!==generation||!worker)throw Error('Analysis cancelled before worker handoff');
     const input=bytes.slice().buffer,prior=original.slice().buffer;
     return call('analyze',{bytes:input,original:prior,filename,pattern,settings},progress,30000,[input,prior]);
-  },async emulate(action,session,settings={},bytes,filename,progress){await ready(progress);const input=bytes?.slice().buffer;return call('emulate',{action,session,settings,bytes:input,filename},progress,30000,input?[input]:[]);},async disassemble(bytes,filename,settings,progress){await ready(progress);const input=bytes.slice().buffer;return call('disassemble',{bytes:input,filename,settings},progress,30000,[input]);}};
+  },async emulate(action,session,settings={},bytes,filename,progress){const token=generation;await ready(progress);if(token!==generation||!worker)throw Error('Analysis cancelled before worker handoff');const input=bytes?.slice().buffer;return call('emulate',{action,session,settings,bytes:input,filename},progress,30000,input?[input]:[]);},async disassemble(bytes,filename,settings,progress){const token=generation;await ready(progress);if(token!==generation||!worker)throw Error('Analysis cancelled before worker handoff');const input=bytes.slice().buffer;return call('disassemble',{bytes:input,filename,settings},progress,30000,[input]);}};
 })(globalThis);

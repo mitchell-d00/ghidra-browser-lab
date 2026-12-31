@@ -1,0 +1,33 @@
+
+> ghidra-browser-lab@0.7.0 test:browser
+> node tests/workbench.browser.cjs
+
+Step: open
+Step: stored Unicode report, snapshots and portable workspace
+Step: native/WASM parity
+Step: Capstone ARM64 CFG, follow, POI, vector ink and investigation round trip
+Step: disconnect server/network
+Step: reload offline
+Step: offline reload and analysis
+Step: stale result discarded
+Step: self-contained HTML loaded
+{
+  "browser": "chromium",
+  "status": "PASS",
+  "nativeReportTransfer": false,
+  "checks": [
+    "real Pyodide mission",
+    "native/WASM exact report parity",
+    "IndexedDB restore, snapshots, portable workspace and annotation safety",
+    "patch invalidation",
+    "offline cached reload",
+    "touch target/layout",
+    "stale-result rejection",
+    "single-file Python and Capstone without network",
+    "actual Capstone ARM64 worker and CFG",
+    "graph follow/pan/pinch/zoom, high addresses and candidate navigation",
+    "POI and vector ink",
+    "investigation ZIP and IndexedDB round trip"
+  ],
+  "singleDelivery": "self-contained HTML over HTTP"
+}

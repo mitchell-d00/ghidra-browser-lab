@@ -1,0 +1,9 @@
+
+> ghidra-browser-lab@0.7.0 test:api
+> node tests/api.browser.cjs
+
+AssertionError [ERR_ASSERTION]: The input did not match the regular expression /cancel|stop/i. Input:
+
+"Cannot read properties of null (reading 'postMessage')"
+
+    at /workspace/ghidra-pyodide-lab/tests/api.browser.cjs:27:240

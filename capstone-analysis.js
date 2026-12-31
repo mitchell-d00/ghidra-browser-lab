@@ -1,6 +1,7 @@
 /* Bounded function candidates and control flow over the actual Capstone WASM C API. */
 (function(root){
  'use strict';
+ const IR=root.GhidraIR||(typeof module==='object'&&module.exports?require('./bounded-ir.js'):null);
  const LIMITS={functions:64,instructions:4096,instructionsPerFunction:1024,blocksPerFunction:128,rangeBytes:262144};
  const U64=(1n<<64n)-1n,hex=n=>'0x'+BigInt(n).toString(16);
  function integer(value,label){try{const n=BigInt(String(value));if(n<0n||n>U64)throw Error();return n;}catch{throw Error('Invalid '+label+'; use a nonnegative decimal or hex value');}}
@@ -154,14 +155,26 @@
      if(!last.stop&&(!last.jump||last.conditional)){const to=starts.get(last.offset+last.size);if(to)b.edges.push({kind:last.jump?'fallthrough':'flow',to,targetAddress:to,resolved:true});}
     }
     const references=instructions.filter(i=>i.call||i.jump).map(i=>({from:i.address,to:i.targetAddress,kind:i.call?'call':'branch',targetOffset:i.targetAddress?c.offsetOf(i.targetAddress):null,resolved:!!i.targetAddress&&c.offsetOf(i.targetAddress)!==null}));
-    functions.push({name:candidate.name,entry:c.addressOf(candidate.offset),offset:candidate.offset,evidence:candidate.reason,instructions,blocks:blocks.slice(0,LIMITS.blocksPerFunction),references,warnings:[...new Set(issues)].slice(0,32),truncated:!!pending.length||visited.size>=LIMITS.instructionsPerFunction||blocks.length>LIMITS.blocksPerFunction});
+    const f={name:candidate.name,entry:c.addressOf(candidate.offset),offset:candidate.offset,evidence:candidate.reason,instructions,blocks:blocks.slice(0,LIMITS.blocksPerFunction),references,warnings:[...new Set(issues)].slice(0,32),truncated:!!pending.length||visited.size>=LIMITS.instructionsPerFunction||blocks.length>LIMITS.blocksPerFunction};
+    if(!IR)throw Error('Bounded IR module is unavailable; no substitute analysis was run');
+    f.lifted=IR.liftFunction(f,c.architecture);
+    for(const target of f.lifted.indirectCandidates){
+     const n=BigInt(target.to),offsets=[...new Set(c.regions.filter(r=>n>=r.address&&n<r.address+BigInt(r.size)).map(r=>r.offset+Number(n-r.address)))];
+     if(offsets.length!==1||c.architecture==='arm64'&&n%4n)continue;
+     const offset=offsets[0];if(owners.has(offset)&&owners.get(offset)!==offset)continue;
+     target.targetOffset=offset;
+     if(target.kind==='call-candidate'){seed(offset,'block-local indirect call constant');target.admittedAsSeed=seeds.has(offset);}
+    }
+    functions.push(f);
    }
   }finally{d.close();}
   if(c.manual)warnings.push('Manual architecture/range: code and data are not distinguished automatically.');
   if(!functions.length)warnings.push('No seed produced a decoded function candidate. Check the architecture and mapped start.');
-  warnings.push('Function candidates come from the entry/start, symbols and resolved direct calls. Indirect branches, jump tables, exceptions and stripped function boundaries are not fully recovered.');
+  warnings.push('Function candidates come from the entry/start, symbols, direct calls and bounded register-held call constants. Indirect branches, jump tables, exceptions and stripped function boundaries are not fully recovered.');
   if(truncated||work>=LIMITS.instructions)warnings.push('Recovery reached a declared work or function limit.');
-  return {...referenceIndex(bytes,metadata,c,functions),analysisVersion:'0.5.0',schema:'browser-lab-disassembly-v1',engine:'Capstone WASM',recovery:'Browser Lab bounded recursive descent',architecture:c.architecture,architectureSource:c.manual?'manual selection':'file headers',regions:c.regions.map(r=>({...r,address:hex(r.address)})),functions,decodedInstructions:work,truncated:truncated||work>=LIMITS.instructions,limits:LIMITS,warnings};
+  const index=referenceIndex(bytes,metadata,c,functions);
+  for(const f of functions){const incoming=index.crossReferences.filter(r=>r.kind==='call'&&r.targetFunction===f.entry).length,strings=index.crossReferences.filter(r=>r.functionEntry===f.entry&&r.stringCandidate).length;const signals=[{name:'seed',value:f.evidence==='block-local indirect call constant'?5:20},{name:'incoming-direct-calls',value:Math.min(incoming,10)*2},{name:'string-reference-candidates',value:Math.min(strings,10)}];f.ranking={score:signals.reduce((n,s)=>n+s.value,0),signals,meaning:'Navigation evidence score, not probability or proof of a function'};}
+  return {...index,analysisVersion:'0.7.0',schema:'browser-lab-disassembly-v1',engine:'Capstone WASM',recovery:'Browser Lab bounded recursive descent + block-local IR call candidates',architecture:c.architecture,architectureSource:c.manual?'manual selection':'file headers',regions:c.regions.map(r=>({...r,address:hex(r.address)})),functions,decodedInstructions:work,truncated:truncated||work>=LIMITS.instructions,limits:LIMITS,warnings};
  }
  const api={analyze,configuration,decoder,referenceIndex,LIMITS};root.GhidraDisassembly=api;if(typeof module==='object'&&module.exports)module.exports=api;
 })(globalThis);

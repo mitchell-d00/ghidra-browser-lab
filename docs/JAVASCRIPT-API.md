@@ -1,0 +1,150 @@
+# GhidraLab JavaScript API 1.0.0
+
+`window.GhidraLab` is the supported browser-local workbench API. An LLM instance
+can drive it through a browser automation connection capable of executing
+JavaScript in the lab's page, for example `page.evaluate`. A URL alone does not
+provide that access. No API key or network service is required. This is **not an
+HTTP endpoint, an authentication boundary, or a sandbox for untrusted scripts**;
+same-page JavaScript already has that page's privileges. It neither executes C
+nor evaluates supplied JavaScript/Python source.
+
+The API uses the same application state, workers and engines as the touch UI.
+Load/recover/analyze/patch/guest actions update the visible workbench. It does not
+implement a second analyzer. Physical iPad/Pencil qualification remains separate.
+
+## Quick start for a browser agent
+
+Execute in the Lab page's JavaScript context:
+
+```js
+const lab = window.GhidraLab;
+await lab.ready();
+lab.commands(); // synchronous capabilities and explicit command names
+
+await lab.load({
+  name: 'add-demo.bin',
+  bytes: [0xb8, 7, 0, 0, 0, 0x83, 0xc0, 5, 0xc3],
+  settings: {architecture: 'x86-64', base: '0x100000'}
+});
+await lab.analyze({pattern: 'B8 07'}); // actual Pyodide Python
+const decoded = await lab.recover(); // actual Capstone + bounded Browser Lab IR
+if (!decoded.ok) throw Error(decoded.error.message);
+const view = await lab.pseudocode({functionIndex: 0});
+console.log(view.result.text); // heuristic machine-width IR, not original C
+await lab.select({offset: 0, functionIndex: 0, view: 'pseudo'});
+await lab.annotate({offset: 0, kind: 'poi', text: 'Review arithmetic specimen'});
+
+// Guest execution is a separate, explicit action, never implied by recovery.
+await lab.emulate({action: 'initialize', length: 9});
+const run = await lab.emulate({action: 'run', count: 20});
+console.log(run.result.registers.RAX); // 0xc for these owned specimen bytes
+
+const packet = await lab.exportInvestigation();
+// packet.result.data is ZIP base64; save it outside the browser if needed.
+await lab.save({name: 'Arithmetic inspection'}); // named IndexedDB snapshot
+```
+
+A Playwright agent can call one command without selectors:
+
+```js
+const reply = await page.evaluate(
+  ({command, params}) => GhidraLab.request(command, params),
+  {command: 'readBytes', params: {offset: 0, length: 9}}
+);
+```
+
+Do not paste an original project's private bytes into an external chat merely
+to use this interface. The API itself reads only explicitly supplied bytes and
+this page's current workspace; it does not fetch arbitrary URLs or local paths.
+
+## Result contract
+
+All command methods and `request(name, params)` return Promises with independent
+copies. Editing a returned report cannot edit the workbench. Results have:
+
+```js
+{ok: true, apiVersion: '1.0.0', revision: 3, result: /* command value */}
+{ok: false, apiVersion: '1.0.0', revision: 3,
+ error: {code: 'INVALID_ARGUMENT', message: '...'}}
+```
+
+Codes are `INVALID_ARGUMENT`, `UNKNOWN_COMMAND`, `BUSY`, and `OPERATION_FAILED`.
+Check `ok` on every reply. `version` is a constant string; `commands()` is the one
+synchronous metadata function. `ready()` is a convenience method for `request('status')`, not an additional command name. It resolves when initial workspace restore
+has settled; `result.storageAvailable` may be false, so it does not guarantee a
+successful persistent save. `save()` acknowledges the actual IndexedDB transaction.
+
+One API mutation runs at a time. A concurrent API mutation returns `BUSY`; it is
+not queued to run unexpectedly later. Reads and explicit cancellation are allowed.
+Touch/keyboard actions can still change bytes during an asynchronous operation;
+existing byte-revision checks reject stale results. A stopped worker is not a
+live guest. Restoring a trace never resumes execution. Worker startup allows 90
+seconds; analysis/emulation requests retain the existing 30-second client timeout.
+
+## Commands
+
+All parameters are optional objects unless fields are listed as required. Methods
+are also callable as `request('command', params)`.
+
+| Command | Parameters / result |
+| --- | --- |
+| `status` | Lightweight file, revision, view, storage/report presence and NOT APPLIED proposal summary; source labels remain explicit |
+| `missions` | Five built-in mission IDs/names/types; no solving implied |
+| `load` | Required `bytes`; optional `name`, `settings`. Accepts Uint8Array, array of integer bytes, or canonical base64; copies input; 1 byte–8 MiB |
+| `loadMission` | Required `id` from `missions()` |
+| `readBytes` | `offset=0`, `length=min(256, remaining)`; returns hex, never an unbounded dump; maximum 4096 bytes |
+| `analyze` | Optional `pattern`, `settings`; actual Pyodide report |
+| `recover` | Optional `settings`; Capstone/recovery/IR report with source pins and candidate evidence |
+| `report` | Required `engine`: `python`, `capstone`, `ghidra` or `unicorn`; current included report, no automatic rerun |
+| `pseudocode` | `functionIndex=0`; source label, heuristic flag, entry and text from current bounded IR |
+| `select` | Required file `offset`; optional candidate `functionIndex`, `view` (`disasm`, `pseudo`, `strings`, `structure`, `symbols`, `references`, `flow`) |
+| `annotate` | Required file `offset`, `text` ≤2000 characters; `kind`: `note` (default), `poi`, `breakpoint`; existing 500-annotation bound |
+| `patch` | Required file `offset`, byte `value`; optional `expected` old byte. Mismatch rejects. A real patch invalidates analysis reports, proposal and guest as in UI |
+| `emulate` | Explicit actions described below; no process/OS loader |
+| `importGhidraReport` | Required `report` object; bounded schema and current input SHA-256 checked. Imported producer is a label, not authenticated origin |
+| `stageGhidraProposal` | Required exact exported hex `address` (without `0x`), `field` (`name`, `eol`, `plate`, `poi`), and `value` (string or null). Same report/byte/value preconditions as UI; returns **NOT APPLIED** |
+| `proposal` | Included proposal and NOT APPLIED state; no host mutation |
+| `exportInvestigation` | Returns `{name, mime, encoding:'base64', sha256, data}` for the same bounded, hash-checked v2 ZIP as UI; no download-dialog dependency |
+| `importInvestigation` | Required `bytes` (same encodings), ≤40 MiB; validates/restores reports, refs, IR, layout, notes, ink and proposals; does not execute them |
+| `save` | Optional project `name`; creates a named IndexedDB snapshot and returns its ID. Opening/deleting named snapshots remains in UI in v1; ZIP transfer is available through API |
+| `cancel` | Stops the shared Python/Capstone/Unicorn worker; pending API operation returns an error, not a result from a replacement worker |
+
+Analysis `settings` are `architecture` (`auto`, `x86`, `x86-64`, `arm64`), `start`
+(file offset), `base` (program address), and `sliceIndex` (null or an available
+universal-slice index). Use strings for high addresses, e.g.
+`'0xffff800000001000'`; unsafe JavaScript numeric addresses are rejected. The
+underlying analyzers enforce exact 64-bit bounds, executable mappings, alignment,
+encryption refusals and explicit Mach-O slice selection. Run container Python
+analysis before selecting a slice. A nonempty settings change invalidates the
+previous guest; initialize explicitly afterward.
+
+Emulation actions:
+
+- `initialize`: optional analysis `settings` and `length` 1–65536.
+- `step`, or `run` with `count` 1–500 (default 1). Uses current fragment breakpoints.
+- `register`: `name` and string `value`, e.g. `'RAX'`, `'0x7'`.
+- `memory`: string guest `address`, `length` 1–256 (default 64).
+- `writeMemory`: string guest `address` and hex bytes in `hex` (≤768 characters).
+- `stop`: ends current guest worker. No session tokens are returned by the API.
+
+The actual Unicorn adapter retains its register whitelist, memory maps/protections,
+10,000-instruction limit, blocked syscalls and unsupported/fault stops. Supplying
+an address does not grant access to host/browser memory. Saved traces do not
+create a new guest. There is no native Ghidra apply command, arbitrary script
+command, generic fetch command or automatic bridge POST in API v1. Host writes
+still require the separate reviewed native dry-run / explicit-apply workflow.
+
+## Verification and compatibility
+
+`npm run test:api` drives actual Python, Capstone/IR and Unicorn using API commands
+only, with DOM reads only to assert displayed results. Repeat with
+`BROWSER=webkit`. It exercises clones, navigation/notes, host-snapshot transport,
+proposal-only behavior, archive round trips, non-resumed traces, patch preconditions,
+concurrency, cancellation/restart, invalid inputs and a standalone page after real
+HTTP server shutdown. No physical iPad, Pencil or fresh native Ghidra run is implied.
+
+This API is first introduced after Stage 4. Older deployed builds do not expose
+`GhidraLab`. Use this branch's full offline package until it is merged/deployed;
+[analysis/API qualification](analysis-api-qualification.json) identifies its tested
+source and retained first failure. The original internal objects remain available
+for backward compatibility; only this documented API has the v1 contract.

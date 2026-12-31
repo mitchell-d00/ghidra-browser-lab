@@ -80,3 +80,7 @@ Failure controls retained for this slice:
 ## Stage 4: synthetic review and archive flows
 
 See [Stage 4](STAGE4.md), its [qualification receipt](stage4-qualification.json) and retained first failure beside the test-harness correction. The three scripted task flows are synthetic UI measurements, not a human usability study. Physical iPad/Pencil remains NOT_RUN; use the [worksheet](STAGE4-IPAD-CHECKLIST.md). Earlier phase qualifications keep their original scope and pins.
+
+## Bounded IR and public automation API
+
+The [IR guide](BOUNDED-IR.md), [API contract](JAVASCRIPT-API.md), and [qualification receipt](analysis-api-qualification.json) describe the post-Stage-4 slice. The API-only browser driver uses actual Python/Capstone/Unicorn and completes after disconnection. Block-local arithmetic has 67 finite actual-Unicorn parity specimens, not general CPU-semantic proof. The first ready-worker cancellation failure and generation-guard repair are retained. Physical iPad/Pencil and a fresh native Ghidra invocation remain NOT_RUN.

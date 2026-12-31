@@ -44,6 +44,8 @@
       for(const b of f.blocks){if(!b||!address(b.start)||!address(b.end)||!Array.isArray(b.instructions)||b.instructions.length>1024||!b.instructions.every(instruction)||!Array.isArray(b.edges)||b.edges.length>2||b.edges.some(e=>!e||typeof e.resolved!=='boolean'||(e.to!==null&&!address(e.to))||(e.targetAddress!==null&&!address(e.targetAddress))))throw Error('Invalid candidate block');blockInstructions+=b.instructions.length;}
       if(blockInstructions>f.instructions.length)throw Error('Oversized candidate blocks');
       if(f.references.some(r=>!r||!address(r.from)||(r.to!==null&&!address(r.to))))throw Error('Invalid candidate reference');
+      if(f.lifted)GhidraIR.validate(f.lifted,f);
+      if(f.ranking&&(!Number.isInteger(f.ranking.score)||f.ranking.score<0||f.ranking.score>100||typeof f.ranking.meaning!=='string'||f.ranking.meaning.length>200||!Array.isArray(f.ranking.signals)||f.ranking.signals.length>8||f.ranking.signals.some(s=>!s||typeof s.name!=='string'||s.name.length>60||!Number.isInteger(s.value)||s.value<0||s.value>100)))throw Error('Invalid candidate evidence score');
     }
     const offset=v=>Number.isInteger(v)&&v>=0&&v<length;
     if(c.crossReferences!==undefined){

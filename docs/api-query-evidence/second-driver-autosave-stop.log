@@ -1,0 +1,33 @@
+
+> ghidra-browser-lab@0.9.0 test:queries
+> node tests/queries.browser.cjs
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
++ []
+- [
+-   {
+-     index: 0,
+-     kind: 'poi',
+-     location: 'file:0x0',
+-     origin: {
+-       apiVersion: '1.1.0',
+-       route: 'javascript-api'
+-     },
+-     projectionTruncated: false,
+-     text: 'API candidate <script>literal</script>'
+-   },
+-   {
+-     index: 1,
+-     kind: 'note',
+-     location: 'file:0x20',
+-     origin: {
+-       route: 'workbench-ui'
+-     },
+-     projectionTruncated: false,
+-     text: 'UI candidate'
+-   }
+- ]
+
+    at /workspace/ghidra-pyodide-lab/tests/queries.browser.cjs:35:275

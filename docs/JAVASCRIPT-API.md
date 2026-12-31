@@ -1,4 +1,4 @@
-# GhidraLab JavaScript API 1.0.0
+# GhidraLab JavaScript API 1.1.0
 
 `window.GhidraLab` is the supported browser-local workbench API. An LLM instance
 can drive it through a browser automation connection capable of executing
@@ -63,12 +63,12 @@ All command methods and `request(name, params)` return Promises with independent
 copies. Editing a returned report cannot edit the workbench. Results have:
 
 ```js
-{ok: true, apiVersion: '1.0.0', revision: 3, result: /* command value */}
-{ok: false, apiVersion: '1.0.0', revision: 3,
+{ok: true, apiVersion: '1.1.0', revision: 3, result: /* command value */}
+{ok: false, apiVersion: '1.1.0', revision: 3,
  error: {code: 'INVALID_ARGUMENT', message: '...'}}
 ```
 
-Codes are `INVALID_ARGUMENT`, `UNKNOWN_COMMAND`, `BUSY`, and `OPERATION_FAILED`.
+Codes are `INVALID_ARGUMENT`, `UNKNOWN_COMMAND`, `BUSY`, and `OPERATION_FAILED`, plus `NO_REPORT`, `INVALID_CURSOR`, `STALE_CURSOR` and `RESULT_TOO_LARGE` for bounded queries.
 Check `ok` on every reply. `version` is a constant string; `commands()` is the one
 synchronous metadata function. `ready()` is a convenience method for `request('status')`, not an additional command name. It resolves when initial workspace restore
 has settled; `result.storageAvailable` may be false, so it does not guarantee a
@@ -151,4 +151,27 @@ for backward compatibility; only this documented API has the v1 contract.
 
 ## 0.8 analysis reports
 
-API methods/envelopes remain version 1.0.0. Current Capstone recovery includes [CFG IR v2](CFG-DATAFLOW.md), with predecessor-agreement constants, local guards and explicit fallback/work counts under `functions[].lifted.dataflow`. Older IR v1 investigations remain saved v1 results; they are not recomputed during import. New v2 IR needs the current reader. No MCP/WebSocket/WebLLM transport or bounded/paginated query command set is added by this report extension.
+API methods/envelopes remain version 1.0.0. Current Capstone recovery includes [CFG IR v2](CFG-DATAFLOW.md), with predecessor-agreement constants, local guards and explicit fallback/work counts under `functions[].lifted.dataflow`. Older IR v1 investigations remain saved v1 results; they are not recomputed during import. New v2 IR needs the current reader. That 0.8 report extension did not add query methods. The additive 0.9 / API 1.1 extension below adds bounded queries and local route labels. No MCP/WebSocket/WebLLM transport is implemented.
+
+
+## Bounded queries and route labels (0.9 / API 1.1)
+
+[Full query contract, cursor rules and repeatable agent task](API-QUERIES.md).
+Existing 1.0 commands retain their parameters and behavior; envelopes now report
+`apiVersion: '1.1.0'`. `analyze`, `recover`, `report`, `pseudocode` and archive
+exports retain their prior, larger bounded output. The new small-reply guarantee
+applies only to the nine query commands, not to the entire API. Do not return the
+full `recover` result to a model if it needs only `getSummary` and a page of rows.
+
+`annotate`, `patch` and `stageGhidraProposal` now record an origin for newly created
+notes/POIs, actual changed bytes, and current staged edits. UI-created counterparts
+record `workbench-ui`. These are **unverified entry-route labels**, not model,
+human or trusted producer identities. Imported labels are saved claims. Unknown
+legacy origin stays unknown. No caller-supplied `origin` parameter can override
+the API route on these mutation methods. Notes and proposals remain unverified;
+byte patches are actual local edits, not host writes or merely staged proposals.
+
+Named `save()` is separate from the debounced current-workspace autosave used on
+reload. Creating a named snapshot does not promise that a subsequent immediate
+reload opens that snapshot. Export/import an investigation for explicit transfer;
+wait for the current-workspace autosave acknowledgment when qualifying reload.

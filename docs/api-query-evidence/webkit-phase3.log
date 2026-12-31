@@ -1,0 +1,21 @@
+
+> ghidra-browser-lab@0.9.0 test:phase3
+> node tests/phase3.browser.cjs
+
+{
+  "status": "PASS",
+  "browser": "webkit",
+  "hostFixture": "synthetic transport fixture, not native Ghidra execution",
+  "checks": [
+    "actual WASM reference recovery and string-linked search",
+    "follow mapped target with exact file offset",
+    "persistent collapsed arrangements and keyboard search",
+    "byte/report-bound local annotation proposal import/export",
+    "proposal and arrangement investigation ZIP round-trip",
+    "non-applying IndexedDB restore",
+    "changed-report basis rejection and blocked stale import",
+    "no host writes or external HTTP requests",
+    "closed HTML reference recovery after host disconnect"
+  ],
+  "physicalDevice": "NOT_RUN"
+}

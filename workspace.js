@@ -68,7 +68,11 @@
       value.bytes.byteLength<1 || value.bytes.byteLength>8*1024*1024 || value.original.byteLength!==value.bytes.byteLength ||
       typeof value.name!=='string' || value.name.length>130 || !Array.isArray(value.annotations) || value.annotations.length>500)
       throw Error('Invalid or oversized workspace');
-    for(const n of value.annotations)if(!n || typeof n.location!=='string'||n.location.length>100||typeof n.text!=='string'||n.text.length>2000)throw Error('Invalid annotation');
+    for(const n of value.annotations){GhidraExchange.validateOrigin(n?.origin);if(!n || typeof n.location!=='string'||n.location.length>100||typeof n.text!=='string'||n.text.length>2000)throw Error('Invalid annotation');}
+    if(value.patchHistory!==undefined){
+      if(!Array.isArray(value.patchHistory)||value.patchHistory.length>500||!Number.isSafeInteger(value.patchHistoryDropped)||value.patchHistoryDropped<0)throw Error('Invalid patch history bounds');
+      for(const p of value.patchHistory){GhidraExchange.validateOrigin(p?.origin);if(!p||!p.origin||!Number.isInteger(p.offset)||p.offset<0||p.offset>=value.bytes.byteLength||![p.before,p.after].every(v=>Number.isInteger(v)&&v>=0&&v<=255)||p.before===p.after||!Number.isSafeInteger(p.revision)||p.revision<0||typeof p.at!=='string'||!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(p.at))throw Error('Invalid patch history record');}
+    }else if(value.patchHistoryDropped!==undefined&&value.patchHistoryDropped!==0)throw Error('Missing patch history');
     if(value.projectName!==undefined&&(typeof value.projectName!=='string'||value.projectName.length>120))throw Error('Invalid project name');
     if(value.ink!==undefined)GhidraInk.validate(value.ink);
     if(value.ghidraProposal)GhidraExchange.validate(value.ghidraProposal);

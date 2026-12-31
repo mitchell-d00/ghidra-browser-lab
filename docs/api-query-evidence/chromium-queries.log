@@ -1,0 +1,24 @@
+
+> ghidra-browser-lab@0.9.0 test:queries
+> node tests/queries.browser.cjs
+
+{
+  "status": "PASS",
+  "browser": "chromium",
+  "apiVersion": "1.1.0",
+  "driver": "Public GhidraLab API for agent task; touch controls only for UI-origin comparison/undo; DOM output assertions",
+  "checks": [
+    "actual Python/Capstone retained report queries, exact high addresses",
+    "bounded string pages, graph and instruction slices",
+    "bounded wildcard byte scan with continuation",
+    "cursor query/evidence/session semantics",
+    "API/UI origins for notes, patches and NOT APPLIED host proposals",
+    "IndexedDB reload, legacy unknown origins and ZIP/hash/readable review",
+    "actual patch rejection/invalidation, UI undo, capped history with disclosed drops",
+    "fresh analysis/queries in standalone after actual HTTP shutdown",
+    "no host writes, external requests or page errors"
+  ],
+  "physicalIPad": "NOT_RUN_BY_THIS_DRIVER",
+  "physicalPencil": "NOT_RUN_BY_THIS_DRIVER",
+  "freshNativeGhidra": "NOT_RUN"
+}

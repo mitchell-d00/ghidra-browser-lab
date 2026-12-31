@@ -199,7 +199,7 @@ Reference search results now offer a one-tap local candidate note and, with an e
 
 ## Browser automation and bounded IR (0.7.0)
 
-[JavaScript API 1.0.0](docs/JAVASCRIPT-API.md) · [IR/operand scope](docs/BOUNDED-IR.md) · [qualification and first failure](docs/analysis-api-qualification.json)
+[JavaScript API (current 1.1)](docs/JAVASCRIPT-API.md) · [IR/operand scope](docs/BOUNDED-IR.md) · [qualification and first failure](docs/analysis-api-qualification.json)
 
 An LLM with page-JavaScript access can call `await GhidraLab.ready()`, inspect `GhidraLab.commands()`, load supplied bytes and use the same workers as the UI. Results use copied, versioned success/error envelopes. Host annotations remain proposals; the API has no host-apply or arbitrary-script command. Candidate pseudocode now displays width-bounded expression ASTs and constant facts with source links, opaque operations and explicit block boundaries. General decompilation, loaders, new architectures and larger-file support remain future work.
 
@@ -208,3 +208,26 @@ An LLM with page-JavaScript access can call `await GhidraLab.ready()`, inspect `
 [Guide and bounds](docs/CFG-DATAFLOW.md) · [qualification](docs/cfg-qualification.json)
 
 Choose **CFG agreement demo** to inspect a four-block join, explicit-width merge bindings and readable local guards. The worklist retains a register constant only when every retained reachable predecessor agrees. Conflicts remain unknown; incomplete control flow and work limits trigger a declared block-local fallback. The existing `GhidraLab` API and portable investigations expose the same facts. Source types, general SSA/decompilation, larger files and remote-control transports remain future work.
+
+
+## Bounded agent queries and local route labels (0.9.0)
+
+[Query contract and agent example](docs/API-QUERIES.md) · [qualification](docs/api-query-qualification.json).
+
+`GhidraLab` API 1.1 adds `getSummary`, `searchStrings`, `searchBytes`,
+`listFunctions`, `disassembleRange`, `getCandidateGraph`, `getReferences`,
+`listAnnotations` and `patchHistory`. Queries return small pages from explicitly
+selected current evidence; they do not start analysis or silently switch engines.
+Cursors reject changed evidence or a different page session. Byte search has a
+per-call scan budget, so a page with no hits may still have a continuation cursor.
+
+API/UI route labels on notes, actual byte changes and staged Ghidra edits survive
+IndexedDB and investigation export, with a readable review. They are unverified
+labels, never authenticated LLM/human identity. Old unrecorded origin stays
+unknown. The last 500 actual byte changes are retained with a disclosed dropped
+count; this is not a tamper-proof audit log. Host edits remain NOT APPLIED and no
+remote transport, embedded model or host-apply endpoint has been added.
+
+Run `npm run test:queries` (also `BROWSER=webkit`) for the repeatable API-driven
+inspection, UI-origin comparison, archive review and disconnected standalone
+flow. The owner reports **“Pen works iPad works”** (USER_REPORTED_WORKING, exact build unspecified). Direct physical qualification of this new API build and the detailed task worksheet remain pending.

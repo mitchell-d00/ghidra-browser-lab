@@ -1,4 +1,17 @@
-# Stage 4 physical iPad/Pencil worksheet — NOT_RUN
+# Stage 4 physical iPad/Pencil worksheet — user report and task qualification
+
+## User observation received during API 1.1 development
+
+The project owner reported: **“Pen works iPad works.”** Record this as
+**USER_REPORTED_WORKING** for iPad and pen usability. The device/software versions,
+exact build/commit and task sequence were not specified. Credit belongs to the
+user's physical testing; this observation is separate from automated WebKit.
+It does not identify the still-unmerged API 1.1 build as the one tested.
+
+The detailed rows below remain unqualified until their individual observations
+are recorded. No historical result or retained failure is overwritten.
+
+## Detailed task worksheet
 
 Do not fill PASS from Chromium, headless WebKit, synthetic pen events or a prior
 build. Keep first attempts, including misses/second taps, next to any fixes.

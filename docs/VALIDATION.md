@@ -88,3 +88,20 @@ The [IR guide](BOUNDED-IR.md), [API contract](JAVASCRIPT-API.md), and [qualifica
 ## Bounded CFG agreement and local guards
 
 See [CFG-DATAFLOW.md](CFG-DATAFLOW.md) and [cfg-qualification.json](cfg-qualification.json). The slice extends the pinned v1 baseline with declared agreement/fallback behavior and schema v2, retaining an isolated before/after external-edge module replay. The 152 concrete Unicorn path checks are separate from the prior 67 arithmetic specimens. Physical iPad/Pencil and fresh native Ghidra execution remain NOT_RUN.
+
+
+## Bounded API queries and origin records (0.9 / API 1.1)
+
+See [API-QUERIES.md](API-QUERIES.md) and [api-query-qualification.json](api-query-qualification.json).
+New reads are paginated, UTF-8 byte bounded and evidence/session bound. Retained
+route labels on notes, patches and NOT APPLIED proposals are unverified claims,
+not authentication. The repeatable task uses actual Python/Capstone, UI-origin
+comparisons, independent ZIP review and a disconnected standalone page. Earlier
+unit/native/browser contracts remain regression targets; no new emulator or
+analysis architecture is claimed.
+
+The owner subsequently reported **“Pen works iPad works.”** Current observation:
+USER_REPORTED_WORKING for iPad and pen, exact tested revision unspecified. This
+additive report does not rewrite earlier pinned NOT_RUN receipts. Direct physical
+testing of the new unmerged API build and detailed pressure/palm/storage/task
+qualification remain pending in the [worksheet](STAGE4-IPAD-CHECKLIST.md).

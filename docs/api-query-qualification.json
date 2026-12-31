@@ -1,0 +1,133 @@
+{
+  "schema": "browser-lab-api-query-qualification-v1",
+  "applicationVersion": "0.9.0",
+  "apiVersion": "1.1.0",
+  "status": "LOCAL_PASS_USER_REPORTED_IPAD_PEN_WORKING_REVISION_UNSPECIFIED",
+  "sourceParent": "f43bf678f34472969a774a9397121bf7ab64a432",
+  "sourceIdentity": "Source hashes identify the tested implementation; enclosing Git commit identifies this receipt and retained records.",
+  "appRevision": "bba053a948a295999aff",
+  "standaloneSha256": "67a24f65f47acdec99d6653521fa0555418da89dc9a10f1045bea667352cfd48",
+  "sources": {
+    "lab-queries.js": "67ec1370dda5a4890356d17d11a27d0105724bfa1c5fa49840fe8aeb8ce44ad5",
+    "lab-api.js": "d136e39c0424c5a9cd764194af16b3daeb40c24f6b6393705a0b9e5bb2648e42",
+    "app.js": "b6fec5486d996654d838fe1b2db55899aa41d66b986ee239292f7afe6673bdf3",
+    "ghidra-exchange.js": "4cf0238f75d8430c8bb6c907cda4f7081b5baac846ee51819d11229088aa3237",
+    "workspace.js": "20834706b319bbb63437b52c13946221df5883cb1554c4a753702d970cba47b9",
+    "investigation.js": "bb7e8762b4e97c61a34f5382a6bef37c3bddd2e732e53566dd239d1b0316844d",
+    "tests/queries.test.js": "8d5f7c516c6d4a3858235cb47235bb3add4cd5aee199728119a440c85a07cb20",
+    "tests/queries.browser.cjs": "83c4345a79d9dc91b2cd3d0909760bbf47758173dcafefb7321f3796e838dd1f"
+  },
+  "queries": [
+    "getSummary",
+    "searchStrings",
+    "searchBytes",
+    "listFunctions",
+    "disassembleRange",
+    "getCandidateGraph",
+    "getReferences",
+    "listAnnotations",
+    "patchHistory"
+  ],
+  "limits": {
+    "queryResultUtf8Bytes": 65536,
+    "pageRowUtf8Bytes": 49152,
+    "instructions": 50,
+    "strings": 100,
+    "blocks": 16,
+    "references": 50,
+    "annotations": 20,
+    "byteSearchCandidateStarts": 65536,
+    "patternBytes": 64,
+    "retainedByteChangeRecords": 500
+  },
+  "verification": {
+    "unitAndPython": "PASS (22 Python tests plus original and added Node controls)",
+    "actualCapstoneReferencesUnicornIRCFGRegression": "PASS (unchanged algorithms; prior 67 arithmetic specimens and 152 concrete CFG paths remain separate counts)",
+    "chromium": "PASS",
+    "headlessWebKit": "PASS",
+    "priorBrowserSuites": [
+      "workbench",
+      "phase2",
+      "phase3",
+      "stage4",
+      "public-api",
+      "cfg"
+    ],
+    "newTask": [
+      "actual Python and Capstone focused reads with exact high 64-bit addresses",
+      "125 literal string matches across bounded pages",
+      "wildcard match across scan pause and empty-page continuation",
+      "reply byte caps, changed query/epoch/session rejection",
+      "API and UI origin separation without authenticated identity",
+      "NOT APPLIED name proposal origin, no host apply endpoint",
+      "IndexedDB acknowledgment before reload, legacy origin stays unknown",
+      "actual patch precondition/invalidation, UI undo and no-op recording",
+      "500-record retention disclosure and counter-exhaustion refusal using declared fabricated import",
+      "independent ZIP CRC/member SHA review",
+      "fresh standalone queries and new analysis after actual HTTP server shutdown"
+    ],
+    "network": "No external HTTP, host writes or page exceptions in new task"
+  },
+  "physicalUserReport": {
+    "status": "USER_REPORTED_WORKING",
+    "quote": "Pen works iPad works",
+    "observer": "project owner",
+    "testedRevision": "unspecified",
+    "deviceAndSoftwareVersions": "unspecified",
+    "scope": "iPad and pen usability, not an enumerated full task qualification"
+  },
+  "notRun": [
+    "Direct physical test of this unmerged API 1.1 build",
+    "Detailed per-task physical pressure/palm/storage qualification",
+    "Fresh native Ghidra invocation for this slice"
+  ],
+  "notImplemented": [
+    "Remote MCP/WebSocket/WebLLM transport",
+    "Authenticated agent or human identity",
+    "Append-only or tamper-proof route/history log",
+    "New architectures, larger-file mode, new loaders/hooks, arbitrary script console"
+  ],
+  "retainedStops": [
+    {
+      "record": "api-query-evidence/first-driver-count-stop.log",
+      "classification": "pre-publication interface/test clarification",
+      "correction": "count keys explicitly named instructionCount/blockCount; no nested instructions returned"
+    },
+    {
+      "record": "api-query-evidence/second-driver-autosave-stop.log",
+      "classification": "test assumption correction",
+      "correction": "named snapshot save does not acknowledge debounced current autosave; await current acknowledgment before reload"
+    }
+  ],
+  "artifacts": {
+    "docs/api-query-evidence/cfg-final.log": "5ade34e95b73e9149d1928037ea862d1d0ac15bd6cd3b763b2dff1ef693c532e",
+    "docs/api-query-evidence/chromium-api.log": "613cbce1627075011f81ce3314dcf0b01e6a3d47929a423b054cb75a41618bbe",
+    "docs/api-query-evidence/chromium-cfg.log": "ec2f8d638e37845f6e0657673cf3e1da40bea4fcae06691f1bbc89e88111dbd6",
+    "docs/api-query-evidence/chromium-outside-browser.json": "9b1b007845606285acff149a093a073c3f9226d85cba21c7b9fd9e733da7ac64",
+    "docs/api-query-evidence/chromium-phase2.log": "0598b945a69944d12905bdd8801f81e05aa545f482bc01c7c62a2088ab79bf34",
+    "docs/api-query-evidence/chromium-phase3.log": "c8960864d3951068581a1cf8fd500436d217e15a314af3a5ea466ed3538b2199",
+    "docs/api-query-evidence/chromium-queries.json": "fc0ddec09845eedc81fada7805b4f8fe000f22492a17fcf4ac804d6bc3d81214",
+    "docs/api-query-evidence/chromium-queries.log": "815335111bd8469f7177c9de92478e90bd5574617a1e6e81839c5f61b6f0653e",
+    "docs/api-query-evidence/chromium-stage4.log": "1828cfd78b29af3f3970b153d184578bf94b5aa8772113ebe7b4cbda33e63f93",
+    "docs/api-query-evidence/chromium-workbench.log": "b0c4b1619b6b45c9207bc3e9ba3ab0d7e37896db203ea23942086c6bb0efcead",
+    "docs/api-query-evidence/disassembly-final.log": "95173ffe2fa8b0d7bfe6754a562b6b554af1b88fd392bf47a16ec649a12f74a3",
+    "docs/api-query-evidence/emulation-final.log": "f1faa259c23f05e7c10ede9b045bda3142d11381499c5bdefaafd1daeb1afa5d",
+    "docs/api-query-evidence/first-driver-count-stop.log": "6e483575418e83d4a5e59053a0f79a158c5f4e37c372f4404dcaaee48f4bd95f",
+    "docs/api-query-evidence/history-investigation.zip": "ed88b52cf38a3bb54e05bfaebc8402ee9389b2d79a088bf3e458be050cec5357",
+    "docs/api-query-evidence/ir-final.log": "0989fddde6d683d8b6826dede511e815f8c9e2c29347084009392b10091f82b6",
+    "docs/api-query-evidence/query-investigation.zip": "17774be2413459555ab42b82cb0fd60d5a48349fd3a7e0a170369bd482b6e6ed",
+    "docs/api-query-evidence/second-driver-autosave-stop.log": "60ecc6e6d156e590b10b9579b718f7d44987c47aaf819edaa801bd7578adf768",
+    "docs/api-query-evidence/unit-final.log": "16322a79dadc7116fbc48d09ac0fa649ac888100b7dfefa97ac9baa2e994ff7f",
+    "docs/api-query-evidence/webkit-api.log": "595d7c6e8f68b33eb961b34adea460a13026052d3891f0b35ab6fa3203b48b79",
+    "docs/api-query-evidence/webkit-cfg.log": "17ad192d1dfa7c46debb827d48483e521bec2702bf5d7c82a6aa0c57adbb493c",
+    "docs/api-query-evidence/webkit-outside-browser.json": "9b1b007845606285acff149a093a073c3f9226d85cba21c7b9fd9e733da7ac64",
+    "docs/api-query-evidence/webkit-phase2.log": "126467bed9226a8debeb9a3a2355e8aa388b424ef053b304279da9b95e63f0a6",
+    "docs/api-query-evidence/webkit-phase3.log": "d7e4430dd93d814d8bdb14674963250002f3dc0f0f3f1251b3fdb2ff00455b23",
+    "docs/api-query-evidence/webkit-queries.json": "7c942483bc8ff962fdf37698b66f636cc8892257c5f4a7c2d205998f85336f4c",
+    "docs/api-query-evidence/webkit-queries.log": "4c88a633d717d9b650ec88b50a86c511315d4f5d8f9304b917044fc3f28f1c60",
+    "docs/api-query-evidence/webkit-stage4.log": "081920331f6ee2f10063903e10ba0b0116b93a2d7930d86d83adf371090288e4",
+    "docs/api-query-evidence/webkit-workbench.log": "8640647388a04ce41f066bb1c04fabced1b3da38151a05dac9b0efcb9f2c6cb5",
+    "docs/api-query-evidence/xrefs-final.log": "787f43e925e08bcf7c9ebd600f0372a0698ade758cc81882adbf8436ec390e35"
+  },
+  "packageBoundary": "Browser/native runs precede final evidence-only packaging. Runtime, tested JS, standalone and app revision stay unchanged; final source/offline hashes are recorded separately to avoid recursive self-hashes."
+}

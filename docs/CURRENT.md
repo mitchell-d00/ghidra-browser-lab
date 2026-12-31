@@ -1,5 +1,7 @@
 # Current workbench — 0.11.0 / API 1.3.0
 
+Development-branch note: this checkout contains the [0.12 indirect-recovery candidate](INDIRECT-RECOVERY.md). Its qualification/publication status is separate; the published baseline described below remains 0.11.0. The local candidate ZIP runs the candidate code.
+
 [Open the app](https://mitchell-d00.github.io/ghidra-browser-lab/) · [Offline app ZIP](https://mitchell-d00.github.io/ghidra-browser-lab/Ghidra_Browser_Lab_Offline.zip) · [API reference](JAVASCRIPT-API.md) · [README](../README.md)
 
 This is the current entry point. Phase guides and qualification JSON files record

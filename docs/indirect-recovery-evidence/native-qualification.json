@@ -1,0 +1,42 @@
+[
+  {
+    "check": "unit",
+    "exit": 0,
+    "log": "/workspace/ghidra-indirect-work/unit-sealed.log"
+  },
+  {
+    "check": "disassembly",
+    "exit": 0,
+    "log": "/workspace/ghidra-indirect-work/disassembly-sealed.log"
+  },
+  {
+    "check": "analysis",
+    "exit": 0,
+    "log": "/workspace/ghidra-indirect-work/analysis-sealed.log"
+  },
+  {
+    "check": "ir",
+    "exit": 0,
+    "log": "/workspace/ghidra-indirect-work/ir-sealed.log"
+  },
+  {
+    "check": "cfg",
+    "exit": 0,
+    "log": "/workspace/ghidra-indirect-work/cfg-sealed.log"
+  },
+  {
+    "check": "emulation",
+    "exit": 0,
+    "log": "/workspace/ghidra-indirect-work/emulation-sealed.log"
+  },
+  {
+    "check": "guest-sprint",
+    "exit": 0,
+    "log": "/workspace/ghidra-indirect-work/guest-sprint-sealed.log"
+  },
+  {
+    "check": "indirect",
+    "exit": 0,
+    "log": "/workspace/ghidra-indirect-work/indirect-sealed.log"
+  }
+]

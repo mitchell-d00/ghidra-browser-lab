@@ -45,7 +45,9 @@ Automatic whole-program recovery and host-quality on-device decompilation remain
 outside the current implementation. Professional usefulness depends on the task;
 these finite probes do not establish a general professional-use verdict.
 
-## Next implementable analysis slice — proposed, NOT_RUN
+## Original next-slice proposal at the 0.11 baseline
+
+The following items were proposed and NOT_RUN at this audit’s original pin. The [0.12 candidate](INDIRECT-RECOVERY.md) implements a separate-range form of the first two items; it does not splice candidate edges into proven CFG agreement. Follow-up ranges, broader patterns and architectures retain their own unimplemented status.
 
 1. Feed uniquely mapped, instruction-aligned register-held branch candidates into
    bounded recovery without promoting them to proven edges. Preserve the reason,

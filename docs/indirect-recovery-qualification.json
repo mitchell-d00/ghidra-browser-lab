@@ -1,0 +1,276 @@
+{
+  "schema": "browser-lab-indirect-recovery-qualification-v1",
+  "status": "QUALIFIED_LOCALLY_NOT_PUBLISHED",
+  "applicationVersion": "0.12.0",
+  "apiVersion": "1.3.0",
+  "parent": "48ed6b405435980a446b6226c9921f2143ad2a3c",
+  "branch": "feature/bounded-indirect-recovery",
+  "sourceIdentity": "Listed hashes identify the tested code; the enclosing local Git commit identifies this candidate. Documentation/evidence packaging follows the functional checks.",
+  "appRevision": "7ae951ce1d26bea05109",
+  "standaloneSha256": "ffba9c018becfbe052cf57c5813afe0a17f0df101e5f15bc668775651d769441",
+  "sourceSha256": {
+    "capstone-analysis.js": "f5f10b5c2f5d15c4ee07a865aee33b1d0f5d64b6fc4fd40c36c6f884ed8f3f08",
+    "indirect-targets.js": "7b72fe2bef590bda89e571530a03cdac61c96e9710f7b8da69314825b59b61db",
+    "bounded-ir.js": "9650b4bdc0d6afb37cc22e1d35f45037a867bd26c6e50521e4a05905768cc35f",
+    "python-worker.js": "b88e66f36a2e16dabc76bbb4d6e3f27fa242ee31d49369a23c5aa9dddff5761e",
+    "workspace.js": "b2af738a39b10d02a0e18e24d635e63b400da01beea483cdcf3c831a829cc003",
+    "investigation.js": "3d47f99564d6e1e7727658ef73c57d56b8b9ed49cc94d06e7039b54f27c5ea9b",
+    "workbench.js": "9a03f5b0c22e1fc278577a10740a8e257e534aca085814f87f37b87b165a56a2",
+    "lab-queries.js": "732c75d456c69cfa66f7e3fe0cf4c2ad5ad5fcd98d8cafda05be29061d51a8f5",
+    "index.html": "4aa2963566067c7c4f41f8e6de5d83f0ae0381bd982799b3f548f153e20e5740",
+    "tools/build_python_runtime.py": "ae54e859ef48acf533ec6ab007d471a5fc724469935a66228c3389051843243a",
+    "tools/build_standalone.py": "a741dd36f543f1b824fd7db2d3b200879dac8dc65c06340c30c79523e617d719",
+    "tools/build_distribution.py": "1ae889a2302b8eecb68ad94acece61e307633eadcafe9ebc3105a44900f99e32",
+    "tests/indirect.browser.cjs": "ba5fbc73af84523f150805692412132319ce0cf937048af6e6dfdee1efddddb1",
+    "tests/indirect-targets.test.cjs": "276bc4ec070a714e7ea5aa326f34da96c736f66bf46a1dc5eaa147952acf76d5",
+    "tests/fixtures/indirect-fixtures.cjs": "0c37bb6ac39a7234cf110e67f8c5de5e8af08b3c1ece9664e56915bc5e7bb87a",
+    "tools/replay_indirect_recovery.cjs": "82061a3b598a8f3a6cb8897083a953c7f96affdfd78d31645202ebd4c6157b5c",
+    "tools/replay_indirect_hardening.cjs": "aff76fd99d7399bc01d96e1c95ddfcf029bfec171836d0f30548b76ee79331c1",
+    "tools/audit_analysis_depth.cjs": "05d21ff3eee9d73b154452a274a1dfe521fcbc61d6fdb81e4ccac9209da96fb0"
+  },
+  "coverage": {
+    "nativeCommandGroups": [
+      {
+        "check": "unit",
+        "exit": 0,
+        "log": "indirect-recovery-evidence/unit-sealed.log",
+        "executedLogPath": "/workspace/ghidra-indirect-work/unit-sealed.log"
+      },
+      {
+        "check": "disassembly",
+        "exit": 0,
+        "log": "indirect-recovery-evidence/disassembly-sealed.log",
+        "executedLogPath": "/workspace/ghidra-indirect-work/disassembly-sealed.log"
+      },
+      {
+        "check": "analysis",
+        "exit": 0,
+        "log": "indirect-recovery-evidence/analysis-sealed.log",
+        "executedLogPath": "/workspace/ghidra-indirect-work/analysis-sealed.log"
+      },
+      {
+        "check": "ir",
+        "exit": 0,
+        "log": "indirect-recovery-evidence/ir-sealed.log",
+        "executedLogPath": "/workspace/ghidra-indirect-work/ir-sealed.log"
+      },
+      {
+        "check": "cfg",
+        "exit": 0,
+        "log": "indirect-recovery-evidence/cfg-sealed.log",
+        "executedLogPath": "/workspace/ghidra-indirect-work/cfg-sealed.log"
+      },
+      {
+        "check": "emulation",
+        "exit": 0,
+        "log": "indirect-recovery-evidence/emulation-sealed.log",
+        "executedLogPath": "/workspace/ghidra-indirect-work/emulation-sealed.log"
+      },
+      {
+        "check": "guest-sprint",
+        "exit": 0,
+        "log": "indirect-recovery-evidence/guest-sprint-sealed.log",
+        "executedLogPath": "/workspace/ghidra-indirect-work/guest-sprint-sealed.log"
+      },
+      {
+        "check": "indirect",
+        "exit": 0,
+        "log": "indirect-recovery-evidence/indirect-sealed.log",
+        "executedLogPath": "/workspace/ghidra-indirect-work/indirect-sealed.log"
+      }
+    ],
+    "newCapstoneAnalyses": 35,
+    "metadataFixtureScope": "Controlled PE/ELF/Mach-O metadata for slot rules; the browser flow additionally parses a complete owned ELF with actual bundled Python.",
+    "beforeAfter": "Same owned bytes/metadata compare frozen 0.11 capability gaps and a separate pre-hardening candidate; source globals isolated for the latter.",
+    "existingBrowserSuites": {
+      "chromium": [
+        "indirect-browser",
+        "browser",
+        "phase2",
+        "phase3",
+        "stage4",
+        "api",
+        "cfg-browser",
+        "queries",
+        "large",
+        "sprint"
+      ],
+      "webkit": [
+        "indirect-browser",
+        "browser",
+        "phase2",
+        "phase3",
+        "stage4",
+        "api",
+        "cfg-browser",
+        "queries",
+        "large",
+        "sprint"
+      ]
+    },
+    "finalDriver": {
+      "chromium": {
+        "status": "PASS",
+        "browser": "chromium",
+        "inputSha256": "0194f5f2752ece2ff495713e4a6672c68a4699a89496a9eb2aba0c11c2fb4dfe",
+        "indirectSourceSha256": "7b72fe2bef590bda89e571530a03cdac61c96e9710f7b8da69314825b59b61db",
+        "controls": [
+          "actual worker source pin",
+          "constant jump continuation and unresolved original edge",
+          "touch candidate navigation",
+          "actual Python ELF read-only mapping",
+          "bounded API pointer evidence",
+          "IndexedDB saved evidence",
+          "independent ZIP CRC/member/source-pin review",
+          "pointer patch invalidation and stale cursor",
+          "writable-slot refusal",
+          "import without guest resume",
+          "fresh offline worker recovery after HTTP shutdown"
+        ],
+        "physicalIPad": "User reported working on an unspecified earlier build; this slice NOT_RUN physically",
+        "nativeGhidra": "NOT_RUN"
+      },
+      "webkit": {
+        "status": "PASS",
+        "browser": "webkit",
+        "inputSha256": "0194f5f2752ece2ff495713e4a6672c68a4699a89496a9eb2aba0c11c2fb4dfe",
+        "indirectSourceSha256": "7b72fe2bef590bda89e571530a03cdac61c96e9710f7b8da69314825b59b61db",
+        "controls": [
+          "actual worker source pin",
+          "constant jump continuation and unresolved original edge",
+          "touch candidate navigation",
+          "actual Python ELF read-only mapping",
+          "bounded API pointer evidence",
+          "IndexedDB saved evidence",
+          "independent ZIP CRC/member/source-pin review",
+          "pointer patch invalidation and stale cursor",
+          "writable-slot refusal",
+          "import without guest resume",
+          "fresh offline worker recovery after HTTP shutdown"
+        ],
+        "physicalIPad": "User reported working on an unspecified earlier build; this slice NOT_RUN physically",
+        "nativeGhidra": "NOT_RUN"
+      }
+    },
+    "criticalCursorControl": "Final driver obtains a fresh same-page cursor after reload, then edits pointer bytes before asserting invalidation.",
+    "archives": "Independent Python CRC/member/module-pin inspection; v1/v2 controls retained, v3 candidate evidence and literal review round-trip; CRC-valid tampered module pin refused.",
+    "offline": "Fresh worker recovery in a fresh standalone context after actual HTTP host shutdown.",
+    "sourceInvariants": "Original IR module and its 67 arithmetic/152 finite-path control sets remain distinct; they are not a general completeness proof."
+  },
+  "limits": {
+    "retainedExecutableBytes": 262144,
+    "functionSeeds": 64,
+    "instructionVisits": 4096,
+    "instructionsPerCandidate": 1024,
+    "blocksPerCandidate": 128,
+    "targetRecords": 256,
+    "pointerReads": 128,
+    "pointerBytes": 1024
+  },
+  "retainedFindings": [
+    {
+      "kind": "0.11 missing capabilities",
+      "record": "indirect-recovery-evidence/replay-final.json",
+      "result": "Two same-input capability improvements; raw/manual pointer case remains refused."
+    },
+    {
+      "kind": "prepublication candidate defects",
+      "record": "indirect-recovery-evidence/hardening-replay.json",
+      "result": "Wrong-address alias admission and rejected overlapping decode reuse repaired; before sources retained."
+    },
+    {
+      "kind": "driver stop",
+      "record": "indirect-recovery-evidence/current-autosave-driver-stop.log",
+      "result": "Named-snapshot acknowledgment did not establish current autosave completion; later driver checks saved status and actual record."
+    },
+    {
+      "kind": "driver stop",
+      "record": "indirect-recovery-evidence/async-autosave-observation-stop.log",
+      "result": "Async polling did not establish the needed persisted state; corrected check preserves the reload assertion."
+    },
+    {
+      "kind": "environment limitation",
+      "record": "indirect-recovery-evidence/file-policy-stop.log",
+      "result": "file:// blocked by environment policy; no bypass attempted. Supported HTTP-first disconnected standalone path qualified separately."
+    },
+    {
+      "kind": "driver stop",
+      "record": "indirect-recovery-evidence/foreign-zip-driver-stop.log",
+      "result": "Generic ZIP writer refused at format gate; final negative changes the literal source pin and CRCs while preserving archive encoding."
+    }
+  ],
+  "physicalUserReport": {
+    "status": "USER_REPORTED_WORKING",
+    "quote": "Pen works iPad works",
+    "revision": "unspecified; no physical success for this candidate inferred"
+  },
+  "notRun": [
+    "Physical iPad/Pencil and memory-pressure qualification of 0.12",
+    "Fresh native Ghidra invocation",
+    "GitHub CI / merge / deployment of this local candidate"
+  ],
+  "remainingGaps": [
+    "Writable, raw/manual, ambiguous, partial or unsupported pointer slots",
+    "Relocations, import binding, general indirect memory flow and jump tables",
+    "Candidate edge insertion into proven CFG agreement, whole-program recovery, additional architectures and full source decompilation"
+  ],
+  "publication": {
+    "pushed": false,
+    "merged": false,
+    "liveRelease": "Published 0.11 is unchanged"
+  },
+  "evidenceSha256": {
+    "docs/indirect-recovery-evidence/unit-sealed.log": "10fe5c2ed70b46f999341e1b2798f9b9838151a9be5114d2a8e0631baff19edc",
+    "docs/indirect-recovery-evidence/chromium-cfg-browser-qualified.log": "dd33a644731422b7fa2f3f7d23a20f8c236f7eb2145dd7958587a31f5b0443ce",
+    "docs/indirect-recovery-evidence/webkit-large-qualified.log": "afee63675544fa70396f44d20f757a3296a366f878f082d39a84cd4eca3a975e",
+    "docs/indirect-recovery-evidence/analysis-sealed.log": "0e3ce0a9aeb50441d2e218a88f14fd5afc3e862c6b0f80dc6a7824cb2e842fb8",
+    "docs/indirect-recovery-evidence/webkit-sprint-qualified.log": "0304b6c8f34ea7128e985ac6a07b7d995ebfe813c6acf43f5314f93f0c8a2b01",
+    "docs/indirect-recovery-evidence/bounded-ir.js": "9650b4bdc0d6afb37cc22e1d35f45037a867bd26c6e50521e4a05905768cc35f",
+    "docs/indirect-recovery-evidence/webkit-api-qualified.log": "34f60753a5ac85334f4109797c417a44c977a2a2e75e48b03e2b1306ea526b57",
+    "docs/indirect-recovery-evidence/webkit-cfg-browser-qualified.log": "0f6e49ebfbd411bd90e755c4e0d999928ae782ee4b7f361dc22e6467b8b755d3",
+    "docs/indirect-recovery-evidence/indirect-sealed.log": "03a7cb75deed3d81e37e377998d9256f05f9936175518e4d9e7e184276287274",
+    "docs/indirect-recovery-evidence/chromium-queries-qualified.log": "6be385164e7eff0c2fe3f899507245e6d29e92218376045a6597b9cd04d5d291",
+    "docs/indirect-recovery-evidence/chromium-release.log": "06417a4f53c0aad796921d61e96f781ecb509a370b7fb92fd1e778a9c1520dab",
+    "docs/indirect-recovery-evidence/chromium-stage4-qualified.log": "f2c03777a0801f4e7bc1bfa98acf0e1aeecfdc3ecbc66e5125a739f40b958daa",
+    "docs/indirect-recovery-evidence/chromium-release.json": "f237e4bc033d50898c07e84f4a5b7a7a4ae3f1d6d47eec87b19fcd1e8a986ee5",
+    "docs/indirect-recovery-evidence/disassembly-sealed.log": "8d00d7868f83249a4b73bb38b0e2309da1374807f8f3cfac1018f32642b9d4a4",
+    "docs/indirect-recovery-evidence/webkit-stage4-qualified.log": "98c87779d3e12d2b277d341b386b05c9c31122faedcf87dce6a2aa04e38ac5f1",
+    "docs/indirect-recovery-evidence/webkit-phase2-qualified.log": "288597f66f86b6b44ec95ba8955920ca1e385caac8378f640efbc8c789d33a47",
+    "docs/indirect-recovery-evidence/capstone-analysis-0.11.js": "7d7b4879b7e77bd223e883dae8825e184aa4207e5e060843037738a023436d17",
+    "docs/indirect-recovery-evidence/webkit-indirect-browser-qualified.log": "05b05126d8e569e2943a0b31b368dfcba7b78b45f73d7781ca1ff01559c8a251",
+    "docs/indirect-recovery-evidence/webkit-phase3-qualified.log": "59e071ee92c67881d9a9ab10650b680bbcb319f391cacdc14dffde69048fb630",
+    "docs/indirect-recovery-evidence/chromium-large-qualified.log": "8cc0383349c32a841b633af85d46a3748b37c849096d5018c0ddae46606e1dcf",
+    "docs/indirect-recovery-evidence/qualified-investigation.zip": "615b49fbd024e4bef02a6ffbb7e091fbaef13df47a96ab69955cb9b4924edf2c",
+    "docs/indirect-recovery-evidence/chromium-sprint-qualified.log": "163f37e34f07656e6fcd321c3e4a50ae22dc3d7a2379e5cee6795661da0409c5",
+    "docs/indirect-recovery-evidence/chromium-phase2-qualified.log": "dadae9266ea37a55904affe25e3c822d89a557174c3c82773bcc019170969d19",
+    "docs/indirect-recovery-evidence/tampered-module-pin-negative.zip": "0e8d488406668611457e352fa9a018adadc76820b39ccbc4f4c04ca9c3851209",
+    "docs/indirect-recovery-evidence/hardening-replay.json": "372a4537c383d7a396d82ac68e94a4f2bb6e34e6193bb856dc47d90663b6408a",
+    "docs/indirect-recovery-evidence/cfg-sealed.log": "94c7e0a654fb88ebb6efdad11be5d875a3d91de859ff1634e0f8636bb2c866c7",
+    "docs/indirect-recovery-evidence/chromium-indirect-browser-qualified.log": "06417a4f53c0aad796921d61e96f781ecb509a370b7fb92fd1e778a9c1520dab",
+    "docs/indirect-recovery-evidence/current-autosave-driver-stop.log": "fcff1a7595bf63091d7dc27fd4356a1ba81e595cb5bf2c45a39417d31affa594",
+    "docs/indirect-recovery-evidence/emulation-sealed.log": "8818867d88522bc34feacec653bb5f1d775155680c92cffc79af829ef7deb175",
+    "docs/indirect-recovery-evidence/webkit-release.log": "05b05126d8e569e2943a0b31b368dfcba7b78b45f73d7781ca1ff01559c8a251",
+    "docs/indirect-recovery-evidence/chromium-api-qualified.log": "47dde994137d5777b5aa25c15fe6fdadec5cad08bbbc0596ac50f2063ea52a42",
+    "docs/indirect-recovery-evidence/webkit-browser-qualified.log": "8fd6f1806c12c4d6e1817c11fb099a49c9c85eac1e651991f2d4c0f274fc94ec",
+    "docs/indirect-recovery-evidence/native-qualification.json": "761f47b79d22793a9f2283651b3562d67a4c375696a0fe22f1fa4dd2948e33c8",
+    "docs/indirect-recovery-evidence/webkit-release.json": "a213f8b94390f9bc0fb08f3d3c2861374a3a1b820e5bf73aecc7b62d1bb91d9e",
+    "docs/indirect-recovery-evidence/webkit-queries-qualified.log": "3ef7565a93eb19b29463c79ca97c498e34ca22353d536e0cadbd1066cc174a6a",
+    "docs/indirect-recovery-evidence/foreign-zip-driver-stop.log": "140770dc715d553db03e7929bd9c467193738f574836bf0fe6ebfcfe9fff09e8",
+    "docs/indirect-recovery-evidence/chromium-browser-qualified.log": "d697ab3a32d458a6804521efddd8db5c206c8671597ea79a8185fa8c39ba36ca",
+    "docs/indirect-recovery-evidence/file-policy-stop.log": "82d09e5f4d0003017bf3d1eb57d19252a78eda3e6c9508c97f915063286c980f",
+    "docs/indirect-recovery-evidence/guest-sprint-sealed.log": "d1fa52c6b59b096eb34d70c49b69a8519073f463de96020d5f2c4c560702fc34",
+    "docs/indirect-recovery-evidence/replay-final.json": "33234fbd38b1110a0a7cfc9e075a6332df6c27fe808536d8987af6fc65ec2965",
+    "docs/indirect-recovery-evidence/ir-sealed.log": "d9f2cf6c9860144e7ed16ce1db737fefd39b5a449ac23837d5738276dfedb071",
+    "docs/indirect-recovery-evidence/chromium-phase3-qualified.log": "ed637b1ae84feb16dc50cd138140a73c7fbb4bbc7549475051f91461671d8256",
+    "docs/indirect-recovery-evidence/async-autosave-observation-stop.log": "e2058586c8f5fa6ba82a111f11c2e73d0feb5b2e5d8a7784425e3a1bebf64f50",
+    "docs/indirect-recovery-evidence/frozen-audit-qualified.json": "316c8eabbca734f38fa56441d45ef667e77cf23035176699a9675761ef146227",
+    "docs/indirect-recovery-evidence/before-hardening/indirect-targets.js": "d8a1f6669a4c63f9a34de01e813634df818ae8e5e043b2bb8c8a9097c80a700d",
+    "docs/indirect-recovery-evidence/before-hardening/capstone-analysis.js": "82ed82f506634a1a326e5161afb24cb599198a9e896c97be5382ce5cecb0d2e7"
+  },
+  "artifacts": {
+    "ownedInvestigation": "indirect-recovery-evidence/qualified-investigation.zip",
+    "negativeSourcePinControl": "indirect-recovery-evidence/tampered-module-pin-negative.zip",
+    "baselineSources": "indirect-recovery-evidence/capstone-analysis-0.11.js",
+    "beforeHardeningSources": "indirect-recovery-evidence/before-hardening/"
+  }
+}

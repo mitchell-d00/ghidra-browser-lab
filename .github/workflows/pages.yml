@@ -48,6 +48,7 @@ jobs:
           npm run test:ir
           npm run test:cfg
           npm run test:guest-sprint
+          npm run test:indirect
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

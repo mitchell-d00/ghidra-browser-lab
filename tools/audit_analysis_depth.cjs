@@ -6,7 +6,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const assert = require('node:assert/strict');
-const flow = require('../capstone-analysis.js');
+const baseline = path.resolve(__dirname, '../docs/indirect-recovery-evidence');
+const flow = require(path.join(baseline, 'capstone-analysis-0.11.js'));
 
 const root = path.resolve(__dirname, '..');
 const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
@@ -93,9 +94,10 @@ function summarize(name, bytes, report, knownTargetOffset) {
   console.log(JSON.stringify({
     schema: 'browser-lab-analysis-depth-audit-v1',
     status: 'OBSERVATIONS_RETAINED',
+    sourceScope: 'Frozen 0.11 historical baseline; current comparisons use tools/replay_indirect_recovery.cjs',
     implementationMerge: '237b59304d10e5836f27ab079770d717fbaa8fa8',
     sources: Object.fromEntries(['capstone-analysis.js', 'bounded-ir.js'].map(name => [
-      name, hash(fs.readFileSync(path.join(root, name))),
+      name, hash(fs.readFileSync(path.join(baseline, name === 'capstone-analysis.js' ? 'capstone-analysis-0.11.js' : name))),
     ])),
     scope: 'Five owned static x86-64 specimens plus an ARM32 refusal; two positive controls and three retained coverage gaps. No performance, professional-use or physical-tablet benchmark.',
     results,

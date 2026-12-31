@@ -58,9 +58,11 @@ async function capstoneEngine(progress){
   if(!activeBundle.ir||await digest(new TextEncoder().encode(activeBundle.ir))!==activeBundle.irSha256)throw Error('Bounded IR source integrity mismatch');
   const loader=URL.createObjectURL(new Blob([text(data.assets['capstone.js']),'\nexport default MCapstone;'],{type:'text/javascript'}));
   const analysis=URL.createObjectURL(new Blob([activeBundle.disassembly],{type:'text/javascript'}));
+  if(!activeBundle.indirect||await digest(new TextEncoder().encode(activeBundle.indirect))!==activeBundle.indirectSha256)throw Error('Indirect candidate source integrity mismatch');
+  const targets=URL.createObjectURL(new Blob([activeBundle.indirect],{type:'text/javascript'}));
   const ir=URL.createObjectURL(new Blob([activeBundle.ir],{type:'text/javascript'}));
-  try{progress('Starting Capstone WASM');const engine=await (await import(loader)).default({wasmBinary:decode(data.assets['capstone.wasm'])});await import(ir);await import(analysis);capstone=engine;return capstone;}
-  finally{URL.revokeObjectURL(loader);URL.revokeObjectURL(analysis);URL.revokeObjectURL(ir);}
+  try{progress('Starting Capstone WASM');const engine=await (await import(loader)).default({wasmBinary:decode(data.assets['capstone.wasm'])});await import(ir);await import(targets);await import(analysis);capstone=engine;return capstone;}
+  finally{URL.revokeObjectURL(loader);URL.revokeObjectURL(analysis);URL.revokeObjectURL(ir);URL.revokeObjectURL(targets);}
 }
 async function unicornEngine(architecture,progress){
   const name=architecture==='arm64'?'unicorn_aarch64.js':'unicorn_x86.js',data=activeBundle.unicorn;
@@ -133,7 +135,7 @@ self.onmessage = event => {
           }
           const result=GhidraDisassembly.analyze(cs,new Uint8Array(bytes),metadata,settings||{});
           result.sliceIndex=slice??null;result.sha256=metadata.sha256;result.filename=String(filename).slice(0,130);result.capstonePackage=activeBundle.capstone.packageVersion;result.upstreamCommit=activeBundle.capstone.upstreamCommit;result.recoverySourceSha256=activeBundle.disassemblySha256;
-          result.irSourceSha256=activeBundle.irSha256;
+          result.irSourceSha256=activeBundle.irSha256;result.indirectSourceSha256=activeBundle.indirectSha256;
           postMessage({id,result});return;
         }
         const result = JSON.parse(await py.runPythonAsync(

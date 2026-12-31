@@ -1,6 +1,6 @@
 # Ghidra Browser Lab
 
-**Current release: 0.11.0 · JavaScript API 1.3.0.** Start with the [current workbench guide](docs/CURRENT.md) for capabilities, use, maintenance and evidence. The versioned phase sections below preserve the development history.
+**Published release: 0.11.0 · JavaScript API 1.3.0.** This development branch adds a [0.12 analysis candidate](docs/INDIRECT-RECOVERY.md); it is not the deployed release. Start with the [current workbench guide](docs/CURRENT.md) for capabilities, use, maintenance and evidence. The versioned phase sections below preserve the development history.
 
 [Open the workbench](https://mitchell-d00.github.io/ghidra-browser-lab/) · [Full offline ZIP](https://mitchell-d00.github.io/ghidra-browser-lab/Ghidra_Browser_Lab_Offline.zip) · [Standalone HTML](https://mitchell-d00.github.io/ghidra-browser-lab/Ghidra_Browser_Lab.html)
 
@@ -275,3 +275,7 @@ whole-program type recovery or a full decompiler. Rich investigations use v3;
 v1/v2 remain readable and nothing executes on import.
 
 Merged in [PR #11](https://github.com/mitchell-d00/ghidra-browser-lab/pull/11) at `237b59304d10e5836f27ab079770d717fbaa8fa8`; the live app revision is `66154208b53caa01cd43`. The full Chromium/WebKit validation passed on the identical source tree. Publication CI exposed an ink/type layout race; its reproduction, repair and stricter same-task checks are retained in [the ink repair record](docs/sprint-ink-repair.json). The earlier local-only qualification is a historical receipt, not current shipping status.
+
+## Next analysis sprint: 0.12 candidate
+
+[Indirect recovery contract and replay](docs/INDIRECT-RECOVERY.md) describes separate candidate continuations for supported constant indirect jumps and static calls through uniquely mapped read-only image pointers. Original CFG uncertainty, architecture coverage and work limits remain explicit. This branch increment is separate from the published 0.11 release; consult its qualification and Git publication status before treating it as shipped. The readable source module is `indirect-targets.js`; existing build scripts regenerate its worker and standalone copies.

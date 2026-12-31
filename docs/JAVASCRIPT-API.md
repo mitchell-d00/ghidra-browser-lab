@@ -216,3 +216,7 @@ a bounded in-memory increase, with no SharedArrayBuffer or streaming-file mode.
 `emulate.initialize` adds explicit `loaderMode`, `hooks`, `watches`. `report`
 accepts `script`, `diff`, `script-failures`. Existing native bridge behavior and
 all existing analysis/work bounds stay in force. The release is merged and deployed; [publication identity](sprint-publication.json), the original [local receipt](sprint-qualification.json) and the subsequent [ink repair](sprint-ink-repair.json) keep their separate source pins and times.
+
+## 0.12 candidate: indirect recovery evidence
+
+The API remains 1.3; no transport, authority or command is added. Candidate reports can include `controlTargets` and `indirectSourceSha256`. `getReferences` can return `call-candidate` / `branch-candidate` rows with `candidateId`, `provenance`, `admission`, `decoded` and pointer address/offset/width/literal bytes. These remain static file/register candidates; runtime control flow and original CFG edges are unverified. Follow a decoded target via the candidate list or explicit `select` with its matching function index. [Contract and budgets](INDIRECT-RECOVERY.md). This is development-branch behavior, separate from the deployed 0.11 publication.

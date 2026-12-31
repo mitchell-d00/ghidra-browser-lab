@@ -1,0 +1,13 @@
+AssertionError [ERR_ASSERTION]: report: {"code":"OPERATION_FAILED","message":"No current capstone report"}
+
+false !== true
+
+    at call (/workspace/ghidra-pyodide-lab/tests/indirect.browser.cjs:45:12)
+    at async /workspace/ghidra-pyodide-lab/tests/indirect.browser.cjs:78:23 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: 'strictEqual',
+  diff: 'simple'
+}

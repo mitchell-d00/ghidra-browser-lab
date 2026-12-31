@@ -1,4 +1,6 @@
-# GhidraLab JavaScript API 1.3.0 (local sprint candidate)
+# GhidraLab JavaScript API 1.3.0
+
+Shipped in application 0.11.0, [PR #11](https://github.com/mitchell-d00/ghidra-browser-lab/pull/11). [Current workbench guide](CURRENT.md) · [publication pin](sprint-publication.json).
 
 `window.GhidraLab` is the supported browser-local workbench API. An LLM instance
 can drive it through a browser automation connection capable of executing
@@ -96,7 +98,14 @@ are also callable as `request('command', params)`.
 | `readBytes` | `offset=0`, `length=min(256, remaining)`; returns hex, never an unbounded dump; maximum 4096 bytes |
 | `analyze` | Optional `pattern`, `settings`; actual Pyodide report |
 | `recover` | Optional `settings`; Capstone/recovery/IR report with source pins and candidate evidence |
-| `report` | Required `engine`: `python`, `capstone`, `ghidra` or `unicorn`; current included report, no automatic rerun |
+| `report` | Required `engine`: `python`, `capstone`, `ghidra`, `unicorn`, `script`, `diff` or `script-failures`; current included report, no automatic rerun |
+| `runScript` | Required restricted Python `source`; `offset=0`, `length=64` (≤65536); read-only bounded output, no general eval/exec |
+| `scriptPasses` | `action`: list/save/remove; JSON templates only, no autorun |
+| `structures` | `action`: list/define/bind/unbind/remove; manual definitions and file-offset bindings |
+| `inspectStructure` | Required structure `name` and file `offset`; user interpretation with exact 64-bit values |
+| `patchDiff` | `offset=0`, `length=32` (≤256), optional analysis `settings`; independent original/current Capstone streams, ≤64 instructions each |
+| `searchConstants` | Required `value`; bounded paginated saved numeric-operand candidates |
+| `guestTrace` | Bounded paginated retained guest trace, ≤20 rows per page; no execution |
 | `pseudocode` | `functionIndex=0`; source label, heuristic flag, entry and text from current bounded IR |
 | `select` | Required file `offset`; optional candidate `functionIndex`, `view` (`disasm`, `pseudo`, `strings`, `structure`, `symbols`, `references`, `flow`) |
 | `annotate` | Required file `offset`, `text` ≤2000 characters; `kind`: `note` (default), `poi`, `breakpoint`; existing 500-annotation bound |
@@ -105,7 +114,7 @@ are also callable as `request('command', params)`.
 | `importGhidraReport` | Required `report` object; bounded schema and current input SHA-256 checked. Imported producer is a label, not authenticated origin |
 | `stageGhidraProposal` | Required exact exported hex `address` (without `0x`), `field` (`name`, `eol`, `plate`, `poi`), and `value` (string or null). Same report/byte/value preconditions as UI; returns **NOT APPLIED** |
 | `proposal` | Included proposal and NOT APPLIED state; no host mutation |
-| `exportInvestigation` | Returns `{name, mime, encoding:'base64', sha256, data}` for the same bounded, hash-checked v2 ZIP as UI; no download-dialog dependency |
+| `exportInvestigation` | Returns `{name, mime, encoding:'base64', sha256, data}` for the same bounded, hash-checked v2/v3 ZIP as UI; no download-dialog dependency |
 | `importInvestigation` | Required `bytes` (same encodings), ≤128 MiB; validates/restores reports, refs, IR, layout, notes, ink and proposals; does not execute them |
 | `save` | Optional project `name`; creates a named IndexedDB snapshot and returns its ID. Opening/deleting named snapshots remains in UI in v1; ZIP transfer is available through API |
 | `cancel` | Stops the shared Python/Capstone/Unicorn worker; pending API operation returns an error, not a result from a replacement worker |
@@ -121,7 +130,7 @@ previous guest; initialize explicitly afterward.
 
 Emulation actions:
 
-- `initialize`: optional analysis `settings` and `length` 1–65536.
+- `initialize`: optional analysis `settings`, `length` 1–65536, `loaderMode` (`fragment` or `mapped-data`), explicit `hooks` and `watches`. See [guest bounds and ABI models](THREE-STAGE-SPRINT.md#1-bounded-guest-execution-improvements).
 - `step`, or `run` with `count` 1–500 (default 1). Uses current fragment breakpoints.
 - `register`: `name` and string `value`, e.g. `'RAX'`, `'0x7'`.
 - `memory`: string guest `address`, `length` 1–256 (default 64).
@@ -199,13 +208,11 @@ at most 50 saved instructions and does not depend on the visible window. This is
 a bounded in-memory increase, with no SharedArrayBuffer or streaming-file mode.
 
 
-## API 1.3 sprint candidate
+## API 1.3 additions
 
 [Complete sprint method contract and bounds](THREE-STAGE-SPRINT.md). Adds
 `runScript`, `scriptPasses`, `structures`, `inspectStructure`, `patchDiff`,
 `searchConstants`, `guestTrace`, and file-range filtering in `getReferences`.
 `emulate.initialize` adds explicit `loaderMode`, `hooks`, `watches`. `report`
 accepts `script`, `diff`, `script-failures`. Existing native bridge behavior and
-all existing analysis/work bounds stay in force. This source candidate has not
-been pushed/merged/deployed by the sprint task. Its local receipt is distinct
-from the preceding live 0.10 publication.
+all existing analysis/work bounds stay in force. The release is merged and deployed; [publication identity](sprint-publication.json), the original [local receipt](sprint-qualification.json) and the subsequent [ink repair](sprint-ink-repair.json) keep their separate source pins and times.

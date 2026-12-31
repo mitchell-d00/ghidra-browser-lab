@@ -1,0 +1,41 @@
+{
+  "schema": "browser-lab-sprint-publication-v1",
+  "applicationVersion": "0.11.0",
+  "apiVersion": "1.3.0",
+  "status": "MERGED_AND_DEPLOYED",
+  "implementationHead": "6d000272e5ac372a65c76603338e30d8a2b03bd7",
+  "mergeCommit": "237b59304d10e5836f27ab079770d717fbaa8fa8",
+  "mergeTreeMatchesTestedHead": true,
+  "pullRequest": "https://github.com/mitchell-d00/ghidra-browser-lab/pull/11",
+  "successfulFullValidation": "https://github.com/mitchell-d00/ghidra-browser-lab/actions/runs/53032703814",
+  "appRevision": "66154208b53caa01cd43",
+  "standaloneSha256": "2e58aa0b79b9b8cd7837e00244b64e171f90c053d81e84d6e3eb07137617ef0b",
+  "releaseOfflineZipSha256": "a56b5aaf6ebb47cdffcc6be183bf0461c100907514d84c9b25dce27fb1f780e9",
+  "releaseSourceZipSha256": "93b578609ba7982072ebc88e329a38a1d6b92272e5daeefa622d7bd36d14b85b",
+  "packagingScope": "These ZIP hashes identify the implementation-release download before later documentation edits; later doc-only packages have their own build-manifest hashes.",
+  "liveUrl": "https://mitchell-d00.github.io/ghidra-browser-lab/",
+  "successfulDeployment": "https://github.com/mitchell-d00/ghidra-browser-lab/actions/runs/53033883940",
+  "deploymentFailures": [
+    {
+      "run": "https://github.com/mitchell-d00/ghidra-browser-lab/actions/runs/53033491661",
+      "attempt": 1,
+      "reason": "Artifact upload reported success, but immediate metadata lookup returned zero artifacts."
+    },
+    {
+      "run": "https://github.com/mitchell-d00/ghidra-browser-lab/actions/runs/53033491661/attempts/2",
+      "attempt": 2,
+      "reason": "Retry found two github-pages artifacts in the same run."
+    }
+  ],
+  "historicalReceipts": [
+    "sprint-qualification.json",
+    "sprint-ink-repair.json"
+  ],
+  "physicalReport": {
+    "status": "USER_REPORTED_WORKING",
+    "quote": "Pen works iPad works",
+    "revision": "unspecified",
+    "detailedCurrentReleaseQualification": "NOT_RUN"
+  },
+  "scope": "Finite implementation and browser checks, not full decompilation, OS execution, universal physical-device qualification or an independent professional-use benchmark."
+}

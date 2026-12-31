@@ -1,8 +1,6 @@
-# Three-stage workbench sprint — 0.11 candidate / API 1.3
+# Three-stage workbench sprint — 0.11 release / API 1.3
 
-Status: local sprint candidate, not pushed or merged by this task. Parent:
-`542480082f72d64e9029a780aa5d1e50c260e10c` (0.10). Exact tested source hashes,
-retained records and execution status belong to `sprint-qualification.json`.
+Status: merged and deployed in [PR #11](https://github.com/mitchell-d00/ghidra-browser-lab/pull/11), merge `237b59304d10e5836f27ab079770d717fbaa8fa8`. Parent: `542480082f72d64e9029a780aa5d1e50c260e10c` (0.10). Start with [CURRENT.md](CURRENT.md); [sprint-publication.json](sprint-publication.json) records shipping identity. The original `sprint-qualification.json` remains the local pre-publication receipt, with `sprint-ink-repair.json` qualifying the subsequent repair. Neither historical receipt is rewritten.
 This is an increment over the existing browser decoder, Pyodide, Capstone and
 optional native Ghidra bridge. It does not replace Ghidra or claim a full debugger,
 full Python interpreter surface or whole-program decompiler.

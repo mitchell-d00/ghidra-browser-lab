@@ -40,7 +40,7 @@ is re-entry from pinned files, not accumulated private chat context.
 
 ## Re-enter this lab without the conversation
 
-Start at the [repository README](../README.md), then follow the
+Start at the [current workbench guide](CURRENT.md) and [repository README](../README.md). The [0.11 publication record](sprint-publication.json) identifies the merged implementation, CI and deployed build; the [sprint guide](THREE-STAGE-SPRINT.md) links current bounds to retained failures and repairs. For earlier lineage, follow the
 [validation history](VALIDATION.md), [Phase 2 bounds](PHASE2.md),
 [Phase 2 pinned qualification](phase2-qualification.json),
 [actual Phase 2 public deployment check](phase2-deployment.json),

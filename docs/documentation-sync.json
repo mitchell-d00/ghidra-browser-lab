@@ -1,0 +1,38 @@
+{
+  "schema": "browser-lab-documentation-sync-v1",
+  "implementationMerge": "237b59304d10e5836f27ab079770d717fbaa8fa8",
+  "scope": "Current documentation and public-index synchronization; analysis semantics unchanged.",
+  "currentEntry": "CURRENT.md",
+  "historicalReceiptsPreserved": [
+    "sprint-qualification.json",
+    "sprint-ink-repair.json",
+    "phase1-qualification.json",
+    "phase2-qualification.json",
+    "phase3-qualification.json"
+  ],
+  "correctedStatements": [
+    {
+      "source": "README.md at implementation merge",
+      "before": "Three-stage sprint candidate; not pushed or merged",
+      "after": "Merged/deployed 0.11 / API 1.3 with a separate publication record"
+    },
+    {
+      "source": "README.md at implementation merge",
+      "before": "New investigation exports use v2",
+      "after": "Rich objects use v3; v1/v2 remain readable"
+    },
+    {
+      "source": "README.md at implementation merge",
+      "before": "Physical Apple Pencil remains NOT_RUN (blanket current statement)",
+      "after": "Credit owner report: Pen works iPad works; detailed current-build worksheet remains unqualified"
+    },
+    {
+      "source": "README.md at implementation merge",
+      "before": "ELF extended numbering and dynamic-linker resolution are supported",
+      "implementationEvidence": "lab_analysis.py parse_elf warning: ELF extended numbering and dynamic-linker resolution are not implemented",
+      "after": "Explicitly unsupported; existing parser behavior unchanged"
+    }
+  ],
+  "maintenance": "Source modules and pinned runtimes generate standalone/static/source/offline delivery; do not hand-edit generated bundles. Dense source formatting/shared state remain separate concerns.",
+  "analysisDepth": "analysis-depth-audit.json records actual owned probes; proposed extensions remain NOT_RUN."
+}

@@ -1,5 +1,7 @@
 # Ghidra Browser Lab
 
+**Current release: 0.11.0 · JavaScript API 1.3.0.** Start with the [current workbench guide](docs/CURRENT.md) for capabilities, use, maintenance and evidence. The versioned phase sections below preserve the development history.
+
 [Open the workbench](https://mitchell-d00.github.io/ghidra-browser-lab/) · [Full offline ZIP](https://mitchell-d00.github.io/ghidra-browser-lab/Ghidra_Browser_Lab_Offline.zip) · [Standalone HTML](https://mitchell-d00.github.io/ghidra-browser-lab/Ghidra_Browser_Lab.html)
 
 A touch-friendly static binary-inspection workbench with real Python in the browser and an optional installed-Ghidra connection. Open the site in iPad Safari, choose a file, and press **Run Python analysis**. No Python installation, account, server, or CDN is required for this everyday path. Static inspection does not execute instructions. The separate, explicit Unicorn controls run bounded guest fragments in isolated synthetic memory.
@@ -9,9 +11,9 @@ A touch-friendly static binary-inspection workbench with real Python in the brow
 | Tier | Result label | Execution | Available tools |
 | --- | --- | --- | --- |
 | 1 | **Browser decoder** | JavaScript on the device | Hex editor, limited x86 decoder, heuristic pseudocode, ASCII strings, patches and export; original four challenges |
-| 2 | **Pyodide Python** | Pinned CPython/WebAssembly in a Web Worker | PE, ELF and thin/universal Mach-O structures, mapped entries, symbols, PE imports/exports, ASCII/UTF-16 candidates, entropy, byte patterns and JSON reports |
+| 2 | **Pyodide Python** | Pinned CPython/WebAssembly in a Web Worker | PE, ELF and thin/universal Mach-O structures, mapped entries, symbols, PE imports/exports, ASCII/UTF-16 candidates, entropy, byte patterns, JSON reports and read-only restricted Python passes in a separate worker |
 | 2 | **Capstone WASM** | Native Capstone decoder in that same worker | x86, x86-64 and little-endian ARM64 decoding; separately labeled, bounded Browser Lab function candidates, direct-call references and basic-block graphs; bounded CFG-agreed bit-vector IR, local branch guards, candidate pseudocode and register-held call candidates |
-| 2 | **Unicorn WASM** | Real Unicorn in that same worker, explicitly initialized | Bounded x86/x64/ARM64 guest stepping, registers, stack/scratch memory, breakpoints and saved traces; no OS or process loader |
+| 2 | **Unicorn WASM** | Real Unicorn in that same worker, explicitly initialized | Bounded x86/x64/ARM64 guest stepping, registers, stack/scratch memory, breakpoints, register/watched-memory deltas, explicit PE/ELF data maps and modeled hooks; no OS or full process loader |
 | 3 | **Real Ghidra** | Optional localhost connection to installed Java Ghidra | Genuine host-side decompilation, instruction listings, signatures/variables, callers/callees, references, basic blocks, symbols and memory regions; bounded annotation snapshots plus reviewed native-script proposal application |
 
 The middle tier has separately labeled engines with separate source labels. Capstone is an instruction decoder, not a decompiler or a complete function-recovery system. The Browser Lab recovery pass keeps indirect/out-of-window gaps explicit; a separate bounded IR pass can queue supported register-held call constants as candidates, with evidence retained. Engine selection is visible in the instruction-listing selector; the original decoder remains available.
@@ -40,7 +42,7 @@ The sticky toolbar jumps among Graph, Listing, Hex, Notes and Tools, offers Fit 
 
 Select Pen, Arrow or Circle/ellipse to draw on a hex or instruction row. Each vector mark stores the source, row's file offset or program address, normalized row-relative points and pointer pressure—not a screenshot or absolute screen coordinates. Hex marks follow their byte-row geometry across scrolling/resizing; listing marks are specific to their decoder source. Switch to Navigate, Finish drawing or Esc to scroll normally. Hide ink temporarily changes visibility without dropping marks. Undo removes the last mark; saved snapshots retain earlier copies.
 
-The drawing path handles Pointer Events and coalesced samples where available. **User-reported basic iPad loading/use passed in the ChatGPT in-app browser. Physical Apple Pencil, full Safari-app testing and new Phase 2 interactions remain NOT_RUN.** Synthetic pen events and headless WebKit verify the input/data path, not physical stylus smoothness, palm rejection or OS file handling. Marks are capped at 300 strokes / 20,000 points, with at most 1,024 points per stroke.
+The drawing path handles Pointer Events and coalesced samples where available. **The owner reports “Pen works iPad works” (USER_REPORTED_WORKING; exact build, device and task sequence unspecified).** Direct physical qualification of the current release and detailed pressure/palm/storage tasks remain pending in the [worksheet](docs/STAGE4-IPAD-CHECKLIST.md). This credits the physical report without inferring that every worksheet task passed. Synthetic pen events and headless WebKit verify the input/data path, not physical stylus smoothness, palm rejection or OS file handling. Marks are capped at 300 strokes / 20,000 points, with at most 1,024 points per stroke.
 
 Keyboard shortcuts (outside text controls): Alt/Option+D recover, +G graph, +N note, +M point of interest, +P toggle pen, +F fit graph; `[` / `]` previous/next candidate; Esc Navigate. The toolbar's Shortcuts button opens the same cheat sheet. High program addresses remain hex strings / BigInt through analysis and have a selectable, non-truncated address column in the listing.
 
@@ -48,7 +50,7 @@ Keyboard shortcuts (outside text controls): Alt/Option+D recover, +G graph, +N n
 
 **Export investigation ZIP** is separate from the application’s offline download. It includes `current.bin`, `original.bin`, `workspace.json` (project name, notes, vector marks, reports and view settings), `REVIEW.md` (readable candidates, layout/ink inventory and NOT APPLIED proposals), and `manifest.json`. The manifest records file sizes/SHA-256, selected architecture, report engines, available source/version pins and which analysis reports are included. Export does not rerun an analysis or attest that an imported report was truly executed by its claimed producer.
 
-Use Import workspace to open either the ZIP or the earlier base64 JSON format. New investigation exports use v2; this reader accepts earlier four-file v1 investigations, while old v1 readers cannot import v2. This tool reads only its bounded, uncompressed investigation format: fixed paths, no duplicate entries, verified ZIP records/CRC and manifest SHA-256, at most 128 MiB (32 MiB per binary entry). It rejects a stale report against different bytes. This is integrity checking, not signing or origin authentication. Original and current binaries remain separate, so patch comparisons and annotations survive transfer.
+Use Import workspace to open either the ZIP or the earlier base64 JSON format. Investigations containing the new script/type/diff/guest-extension objects use v3; ordinary investigations can remain v2. This reader accepts v1/v2/v3, while older readers can reject newer formats. V3 retains the same five fixed members, permits a 16 KiB manifest and up to six analysis reports; v1/v2 keep their original bounds. This tool reads only its bounded, uncompressed investigation format: fixed paths, no duplicate entries, verified ZIP records/CRC and manifest SHA-256, at most 128 MiB (32 MiB per binary entry). It rejects a stale report against different bytes. This is integrity checking, not signing or origin authentication. Original and current binaries remain separate, so patch comparisons and annotations survive transfer.
 
 ## Optional native Ghidra
 
@@ -78,7 +80,7 @@ The first build also fetches and verifies pinned Unicorn 2.1.4 binary/source arc
 
 - `dist/python-runtime.bundle.js`: generated local bundle; ignored in Git.
 - `Ghidra_Browser_Lab.html`: committed full, self-contained artifact.
-- `site/`: deployable static directory, build-specific offline handshake/progress, full and lightweight HTML, offline ZIP, notices and `build-manifest.json` with hashes. Full HTML is about 23 MB and the app ZIP about 9 MB. Runtime serialization and ZIP metadata are deterministic.
+- `site/`: deployable static directory, build-specific offline handshake/progress, full and lightweight HTML, offline ZIP, notices and `build-manifest.json` with hashes. The 0.11 standalone HTML is about 27 MB and the offline ZIP about 16 MB; evidence and source additions can change archive size. Runtime serialization and ZIP metadata are deterministic.
 - `python3 tools/build_standalone.py --lightweight`: explicit browser-only edition.
 - `python3 tools/build_standalone.py --check`: rejects a stale committed full HTML.
 - For the source localhost launcher: use `--output python-runtime.bundle.js` when building the runtime. This generated file is ignored in Git.
@@ -95,7 +97,7 @@ The CLI refuses to overwrite an existing output file. UI reports and full worksp
 
 ## Limits and verification
 
-The parsers are bounded inspection helpers, not complete loaders. ELF extended numbering and dynamic-linker resolution, Mach-O universal slice selection and x86-64/ARM64 LC_UNIXTHREAD entry decoding are supported; dyld binding/export tries, chained fixups and signature verification are not implemented. Symbol and import tables may be absent or stripped. UTF-16 scanning currently recognizes printable ASCII-range characters encoded as UTF-16; overlapping candidates are possible. Entropy describes byte distribution and establishes neither encryption nor maliciousness. The original Python/browser toy decoders leave unsupported bytes as `db`. Capstone supplies real instruction decoding, but recovery is partial: jump tables, indirect calls, exception edges, stripped boundaries and architecture-specific loader behavior are not fully reconstructed. ARM/Thumb, big-endian ARM64 and other Capstone architectures are not exposed or qualified in this slice. Real Unicorn supplies explicitly bounded fragment emulation. The bounded CFG IR/pseudocode is limited to supported register forms and local equality guards; general symbolic execution, full SSA/type recovery and on-device source decompilation are not implemented.
+The parsers are bounded inspection helpers, not complete loaders. Mach-O universal slice selection and x86-64/ARM64 LC_UNIXTHREAD entry decoding are supported. ELF extended numbering and dynamic-linker resolution are not implemented; dyld binding/export tries, chained fixups and signature verification are not implemented. Symbol and import tables may be absent or stripped. UTF-16 scanning currently recognizes printable ASCII-range characters encoded as UTF-16; overlapping candidates are possible. Entropy describes byte distribution and establishes neither encryption nor maliciousness. The original Python/browser toy decoders leave unsupported bytes as `db`. Capstone supplies real instruction decoding, but recovery is partial: jump tables, indirect calls, exception edges, stripped boundaries and architecture-specific loader behavior are not fully reconstructed. ARM/Thumb, big-endian ARM64 and other Capstone architectures are not exposed or qualified in this slice. Real Unicorn supplies explicitly bounded fragment emulation. The bounded CFG IR/pseudocode is limited to supported register forms and local equality guards; general symbolic execution, full SSA/type recovery and on-device source decompilation are not implemented.
 
 Reports cap tables at 512 rows and patterns at 512 hits. Capstone recovery caps executable ranges at 256 KiB around the entry/requested start, 64 candidates, 4,096 total instruction visits, 1,024 instructions and 128 blocks per candidate. The local file bound is 32 MiB; the native bridge remains 8 MiB. Capstone work limits stay fixed, so this is not whole-binary recovery. Physical-device capacity at the new limit remains unqualified. The Ghidra export caps 50 functions, 120 instructions/function, 256 references/blocks/call links/variables per function and 512 symbols/memory regions. It reports truncation. Decompilation has a five-second per-function budget; the overall bridge invocation is bounded at 360 seconds. The UI rejects delayed reports after the loaded bytes change.
 
@@ -107,12 +109,15 @@ npm run test:disassembly
 npm run test:emulation
 npm run test:ir
 npm run test:cfg
+npm run test:guest-sprint
 npx playwright install --with-deps chromium webkit
 # Build the runtime/distribution first:
 npm run test:browser
 BROWSER=webkit npm run test:browser
 npm run test:api
 BROWSER=webkit npm run test:api
+npm run test:sprint
+BROWSER=webkit npm run test:sprint
 # Optional, actual native installation (also requires gcc for the owned fixture):
 GHIDRA_HOME=/path/to/ghidra python3 tests/native_ghidra_smoke.py
 ```
@@ -133,7 +138,7 @@ The prebuilt package is pinned to SHA-256 `7fea57d3771377fbddb7c91110c45329c8b64
 
 ### Later phases
 
-Larger/chunked inputs, an arbitrary scripting console, Rizin/Pyre integration and automatic live host synchronization remain unimplemented roadmap items. Reviewed native-script name/comment/POI exchange is available in the first Phase 3 slice. They do not become current capabilities by appearing in this roadmap.
+Streaming/chunked inputs, an unrestricted scripting console, Rizin/Pyre integration and automatic live host synchronization remain unimplemented roadmap items. Bounded 32 MiB inputs and the restricted Python dialect are available now. Reviewed native-script name/comment/POI exchange is available in the first Phase 3 slice. They do not become current capabilities by appearing in this roadmap.
 
 ## Phase 2 workflow
 
@@ -251,11 +256,11 @@ additional copies and depend on browser storage/memory capacity. The owner has
 reported iPad and pen usability; the new 32 MiB build is not yet physically qualified.
 
 
-## Three-stage sprint candidate (0.11 / API 1.3)
+## Three-stage sprint release (0.11 / API 1.3)
 
-[Scope, exact bounds and usage](docs/THREE-STAGE-SPRINT.md) · [local qualification](docs/sprint-qualification.json).
+[Current guide](docs/CURRENT.md) · [Scope and exact bounds](docs/THREE-STAGE-SPRINT.md) · [publication record](docs/sprint-publication.json).
 
-This local candidate adds PE/ELF guest data mapping, explicit ABI hook summaries,
+This merged release adds PE/ELF guest data mapping, explicit ABI hook summaries,
 register/memory trace deltas; isolated restricted Python passes; manual structures
 with listing/reference hints; and actual Capstone patch-window comparison. It
 also repairs measured repeat-session guest-memory reuse and contains pinned WASM
@@ -269,5 +274,4 @@ and bounded models, not a full process debugger, unrestricted Python sandbox,
 whole-program type recovery or a full decompiler. Rich investigations use v3;
 v1/v2 remain readable and nothing executes on import.
 
-Status: local sprint prepared for review, **not pushed or merged by this task**.
-Existing public main remains the publication base until the next explicit push.
+Merged in [PR #11](https://github.com/mitchell-d00/ghidra-browser-lab/pull/11) at `237b59304d10e5836f27ab079770d717fbaa8fa8`; the live app revision is `66154208b53caa01cd43`. The full Chromium/WebKit validation passed on the identical source tree. Publication CI exposed an ink/type layout race; its reproduction, repair and stricter same-task checks are retained in [the ink repair record](docs/sprint-ink-repair.json). The earlier local-only qualification is a historical receipt, not current shipping status.

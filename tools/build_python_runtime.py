@@ -33,7 +33,7 @@ def build(archive, output):
             'worker':(ROOT/'python-worker.js').read_text(),
             'licenses':{k:v.decode('utf8','replace') for k,v in license_data.items()}}
     output.parent.mkdir(parents=True,exist_ok=True)
-    output.write_text('globalThis.GhidraPythonBundle='+json.dumps(bundle,separators=(',',':')).replace('<','\\u003c')+';\n')
+    output.write_text('globalThis.GhidraPythonBundle='+json.dumps(bundle,separators=(',',':'),sort_keys=True).replace('<','\\u003c')+';\n')
     receipt={'runtime':'Pyodide '+VERSION,'coreSha256':CORE_SHA256,'pythonSha256':bundle['pythonSha256'],
              'runtimeHashes':bundle['runtimeHashes'],'bytes':output.stat().st_size,
              'bundleSha256':hashlib.sha256(output.read_bytes()).hexdigest()}

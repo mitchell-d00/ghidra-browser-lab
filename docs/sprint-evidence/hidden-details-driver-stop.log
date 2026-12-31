@@ -1,0 +1,9 @@
+
+> ghidra-browser-lab@0.11.0 test:sprint
+> node tests/sprint.browser.cjs
+
+AssertionError [ERR_ASSERTION]: The input did not match the regular expression /not verified/. Input:
+
+''
+
+    at /workspace/ghidra-pyodide-lab/tests/sprint.browser.cjs:17:643

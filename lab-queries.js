@@ -1,7 +1,8 @@
 /* Bounded read projections over current evidence. No worker execution or host access. */
 (function(root){
  'use strict';
- const COMMANDS=['getSummary','searchStrings','searchBytes','listFunctions','disassembleRange','getCandidateGraph','getReferences','listAnnotations','patchHistory'];
+ const Tools=root.GhidraAnalysisTools||(typeof module==='object'&&module.exports?require('./analysis-tools.js'):null);
+ const COMMANDS=['searchConstants','guestTrace','getSummary','searchStrings','searchBytes','listFunctions','disassembleRange','getCandidateGraph','getReferences','listAnnotations','patchHistory'];
  const LIMITS=Object.freeze({replyBytes:65536,pageBytes:49152,stringHits:100,instructions:50,graphBlocks:16,references:50,annotations:20,patchRecords:100,patternBytes:64,searchCandidates:65536});
  const error=(message,code='INVALID_ARGUMENT')=>{throw Object.assign(Error(message),{code});};
  const integer=(v,min,max,name)=>{if(!Number.isSafeInteger(v)||v<min||v>max)error(name+' must be an integer in ['+min+', '+max+']');return v;};
@@ -11,11 +12,12 @@
  const size=v=>new TextEncoder().encode(JSON.stringify(v)).length;
  function validate(command,p){
   if(!p||typeof p!=='object'||Array.isArray(p))error('Query parameters must be an object');
-  const allowed={getSummary:[],searchStrings:['query','caseSensitive','encoding','limit','cursor'],searchBytes:['pattern','offset','end','limit','cursor'],listFunctions:['limit','cursor'],disassembleRange:['functionIndex','offset','limit','cursor'],getCandidateGraph:['functionIndex','limit','cursor'],getReferences:['address','direction','includeUnresolved','limit','cursor'],listAnnotations:['query','limit','cursor'],patchHistory:['limit','cursor']}[command];
+  const allowed={searchConstants:['value','limit','cursor'],guestTrace:['limit','cursor'],getSummary:[],searchStrings:['query','caseSensitive','encoding','limit','cursor'],searchBytes:['pattern','offset','end','limit','cursor'],listFunctions:['limit','cursor'],disassembleRange:['functionIndex','offset','limit','cursor'],getCandidateGraph:['functionIndex','limit','cursor'],getReferences:['address','offset','length','direction','includeUnresolved','limit','cursor'],listAnnotations:['query','limit','cursor'],patchHistory:['limit','cursor']}[command];
   if(!allowed)error('Unknown query command');for(const k of Object.keys(p))if(!allowed.includes(k))error('Unknown query parameter: '+k);
   const q={};if(command==='getSummary')return q;
-  const max=({searchStrings:100,searchBytes:100,listFunctions:50,disassembleRange:50,getCandidateGraph:16,getReferences:50,listAnnotations:20,patchHistory:100})[command];
+  const max=({searchConstants:50,guestTrace:20,searchStrings:100,searchBytes:100,listFunctions:50,disassembleRange:50,getCandidateGraph:16,getReferences:50,listAnnotations:20,patchHistory:100})[command];
   q.limit=integer(p.limit??Math.min(20,max),1,max,'limit');if(p.cursor!==undefined)q.cursor=text(p.cursor,4096,'cursor');
+  if(command==='searchConstants')q.value=text(p.value,24,'value');
   if(['searchStrings','listAnnotations'].includes(command))q.query=text(p.query??'',256,'query');
   if(command==='searchStrings'){
    if(p.caseSensitive!==undefined&&typeof p.caseSensitive!=='boolean')error('caseSensitive must be boolean');q.caseSensitive=p.caseSensitive??false;
@@ -29,6 +31,7 @@
   if(['disassembleRange','getCandidateGraph'].includes(command))q.functionIndex=integer(p.functionIndex??0,0,63,'functionIndex');
   if(command==='disassembleRange')q.offset=integer(p.offset??0,0,32*1024*1024-1,'offset');
   if(command==='getReferences'){
+   if(p.offset!==undefined){q.offset=integer(p.offset,0,32*1024*1024-1,'offset');q.length=integer(p.length??1,1,4096,'length');}else if(p.length!==undefined)error('Reference length requires offset');
    if(p.address!==undefined){const a=text(p.address,18,'address');if(!/^0x[0-9a-f]{1,16}$/i.test(a))error('address must be an exact 0x-prefixed 64-bit hex string');q.address='0x'+BigInt(a).toString(16);}
    q.direction=p.direction??'either';if(!['from','to','either'].includes(q.direction))error('Unknown reference direction');
    if(p.includeUnresolved!==undefined&&typeof p.includeUnresolved!=='boolean')error('includeUnresolved must be boolean');q.includeUnresolved=p.includeUnresolved??true;
@@ -36,7 +39,7 @@
  }
  function create(getState){
   const session=globalThis.crypto?.randomUUID?.()||String(Math.random()).slice(2);let epoch=0,observed=[];
-  function observe(s){const refs=[s.bytes,s.original,s.revision,s.name,s.pythonResult,s.disassemblyResult,s.realResult,s.emulationResult,s.ghidraProposal,s.patchHistoryDropped,...(s.annotations||[]),...(s.patchHistory||[])];if(refs.length!==observed.length||refs.some((v,i)=>v!==observed[i])){epoch++;observed=refs;}return epoch;}
+  function observe(s){const refs=[s.bytes,s.original,s.revision,s.name,s.pythonResult,s.disassemblyResult,s.realResult,s.emulationResult,s.scriptResult,s.diffResult,s.structures,s.structureBindings,s.scriptPasses,s.scriptFailures,s.ghidraProposal,s.patchHistoryDropped,...(s.annotations||[]),...(s.patchHistory||[])];if(refs.length!==observed.length||refs.some((v,i)=>v!==observed[i])){epoch++;observed=refs;}return epoch;}
   function token(k,p){return btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify({v:1,s:session,e:epoch,k,p}))));}
   function position(q,k){
    if(q.cursor===undefined)return 0;let c;try{c=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(q.cursor),c=>c.charCodeAt(0))));}catch{error('Malformed cursor','INVALID_CURSOR');}
@@ -55,15 +58,18 @@
    const s=getState();observe(s);const {cursor,limit,...identity}=q,k=JSON.stringify([command,identity]);if(q.cursor!==undefined)position(q,k);let result;
    const c=s.disassemblyResult,p=s.pythonResult;
    switch(command){
+    case 'searchConstants':{const r=saved(s,'disassemblyResult');result=page(Tools.constants(r,q.value),q,k,x=>pick(x,['functionEntry','offset','address','mnemonic','operands','value','source','meaning']),{source:'Capstone rendered numeric operand candidates',pins:pins(r),heuristic:true});break;}
+    case 'guestTrace':{const r=saved(s,'emulationResult');result=page(r.trace,q,k,t=>structuredClone(t),{source:'Unicorn WASM with explicitly labeled synthetic hooks when configured',pins:pins(r),scope:'Retained completed steps; saved evidence is not a live guest',status:r.status,engineDiscardRequired:!!r.engineDiscardRequired});break;}
+
     case 'getSummary':{
-     const report=c||p||s.realResult||s.emulationResult;
+     const report=c||p||s.realResult||s.emulationResult||s.scriptResult||s.diffResult;
      result={epoch,source:'Browser decoder',scope:'Workbench inventory and saved report projections; no analysis rerun',file:{name:clip(s.name,130),size:s.bytes.length,byteRevision:s.revision},pins:pins(report),hashStatus:report?'included-report-pin-not-independent-attestation':'not-computed',
       browser:{source:'Browser decoder',...pick(s.fileInfo,['format','architecture','entry','details'])},
-      reports:{python:!!p,capstone:!!c,ghidra:!!s.realResult,unicorn:!!s.emulationResult},
+      reports:{script:!!s.scriptResult,diff:!!s.diffResult,python:!!p,capstone:!!c,ghidra:!!s.realResult,unicorn:!!s.emulationResult},
       python:p?{source:'Pyodide Python',pins:pins(p),...pick(p,['format','architecture','bits','endian','entryAddress','entryOffset','structureStatus','entropy','stringsTruncated']),magicMatches:(p.magicMatches||[]).slice(0,8).map(x=>clip(x,80)),sections:(p.sections||[]).slice(0,8).map(x=>pick(x,['name','address','offset','size','memorySize','flags'])),sectionCount:p.sections?.length||0,entropyPeaks:(p.entropyProfile||[]).slice().sort((a,b)=>b.entropy-a.entropy).slice(0,8).map(x=>pick(x,['offset','size','entropy'])),entropyMeaning:'Highest retained sample entropies; descriptive, not encryption or malware evidence',warnings:(p.warnings||[]).slice(0,4).map(x=>clip(x,256)),previewOnly:true}:null,
       capstone:c?{source:'Capstone WASM + Browser Lab bounded IR',pins:pins(c),architecture:clip(c.architecture,40),candidateFunctions:c.functions.length,retainedInstructions:c.functions.reduce((n,f)=>n+f.instructions.length,0),retainedReferences:c.crossReferences?.length||0,unresolvedReferences:c.unresolvedReferences?.length||0,heuristic:true,warnings:(c.warnings||[]).slice(0,4).map(x=>clip(x,256))}:null,
       ghidra:s.realResult?{source:'Real Ghidra',status:'included snapshot; not rerun or authenticated by API',pins:pins(s.realResult),functions:s.realResult.functions.length}:null,
-      local:{annotations:s.annotations.length,patchRecords:s.patchHistory?.length||0,patchHistoryDropped:s.patchHistoryDropped||0,proposedHostEdits:s.ghidraProposal?.edits.length||0,hostStatus:'NOT APPLIED',originLabels:'unverified route claims; not actor authentication'},limits:LIMITS};break;
+      local:{structures:s.structures?.length||0,structureBindings:s.structureBindings?.length||0,scriptFailures:s.scriptFailures?.length||0,scriptPasses:s.scriptPasses?.length||0,annotations:s.annotations.length,patchRecords:s.patchHistory?.length||0,patchHistoryDropped:s.patchHistoryDropped||0,proposedHostEdits:s.ghidraProposal?.edits.length||0,hostStatus:'NOT APPLIED',originLabels:'unverified route claims; not actor authentication'},limits:LIMITS};break;
     }
     case 'searchStrings':{
      const r=saved(s,'pythonResult'),query=q.caseSensitive?q.query:q.query.toLowerCase();const rows=(r.strings||[]).filter(x=>(q.encoding==='any'||x.encoding===q.encoding)&&(q.caseSensitive?x.text:x.text.toLowerCase()).includes(query));
@@ -88,7 +94,7 @@
     }
     case 'getReferences':{
      const r=saved(s,'disassemblyResult'),same=v=>{try{return v!==null&&v!==undefined&&'0x'+BigInt(v).toString(16)===q.address;}catch{return false;}};
-     const rows=[...(r.crossReferences||[]).map(x=>({...x,resolution:'candidate'})),...(q.includeUnresolved?(r.unresolvedReferences||[]).map(x=>({...x,resolution:'unresolved'})):[])].filter(x=>!q.address||(q.direction!=='to'&&same(x.from))||(q.direction!=='from'&&same(x.to)));
+     const rows=[...(r.crossReferences||[]).map(x=>({...x,resolution:'candidate'})),...(q.includeUnresolved?(r.unresolvedReferences||[]).map(x=>({...x,resolution:'unresolved'})):[])].filter(x=>(!q.address||(q.direction!=='to'&&same(x.from))||(q.direction!=='from'&&same(x.to)))&&(q.offset===undefined||(q.direction!=='to'&&x.fromOffset>=q.offset&&x.fromOffset<q.offset+q.length)||(q.direction!=='from'&&Number.isInteger(x.targetOffset)&&x.targetOffset>=q.offset&&x.targetOffset<q.offset+q.length)));
      result=page(rows,q,k,x=>pick(x,['from','to','fromOffset','targetOffset','functionEntry','kind','evidence','reason','mapped','ambiguousMapping','targetName','stringCandidate','resolution']),{source:'Capstone WASM + Browser Lab static reference candidates',pins:pins(r),heuristic:true,scope:'Retained static index only; no new data-flow or indirect-target proof',sourceTruncated:!!r.referenceTruncated});break;
     }
     case 'listAnnotations':{

@@ -1,12 +1,13 @@
-# GhidraLab JavaScript API 1.2.0
+# GhidraLab JavaScript API 1.3.0 (local sprint candidate)
 
 `window.GhidraLab` is the supported browser-local workbench API. An LLM instance
 can drive it through a browser automation connection capable of executing
 JavaScript in the lab's page, for example `page.evaluate`. A URL alone does not
 provide that access. No API key or network service is required. This is **not an
 HTTP endpoint, an authentication boundary, or a sandbox for untrusted scripts**;
-same-page JavaScript already has that page's privileges. It neither executes C
-nor evaluates supplied JavaScript/Python source.
+same-page JavaScript already has that page's privileges. It does not execute C or supplied JavaScript. The optional restricted Python
+dialect is interpreted from validated AST in a separate worker; general Python
+and FFI are unsupported.
 
 The API uses the same application state, workers and engines as the touch UI.
 Load/recover/analyze/patch/guest actions update the visible workbench. It does not
@@ -63,8 +64,8 @@ All command methods and `request(name, params)` return Promises with independent
 copies. Editing a returned report cannot edit the workbench. Results have:
 
 ```js
-{ok: true, apiVersion: '1.2.0', revision: 3, result: /* command value */}
-{ok: false, apiVersion: '1.2.0', revision: 3,
+{ok: true, apiVersion: '1.3.0', revision: 3, result: /* command value */}
+{ok: false, apiVersion: '1.3.0', revision: 3,
  error: {code: 'INVALID_ARGUMENT', message: '...'}}
 ```
 
@@ -196,3 +197,15 @@ Capstone listing navigation shows 128 instructions at a time. API `select` follo
 a late instruction into its window and hex page. `disassembleRange` still returns
 at most 50 saved instructions and does not depend on the visible window. This is
 a bounded in-memory increase, with no SharedArrayBuffer or streaming-file mode.
+
+
+## API 1.3 sprint candidate
+
+[Complete sprint method contract and bounds](THREE-STAGE-SPRINT.md). Adds
+`runScript`, `scriptPasses`, `structures`, `inspectStructure`, `patchDiff`,
+`searchConstants`, `guestTrace`, and file-range filtering in `getReferences`.
+`emulate.initialize` adds explicit `loaderMode`, `hooks`, `watches`. `report`
+accepts `script`, `diff`, `script-failures`. Existing native bridge behavior and
+all existing analysis/work bounds stay in force. This source candidate has not
+been pushed/merged/deployed by the sprint task. Its local receipt is distinct
+from the preceding live 0.10 publication.

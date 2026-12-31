@@ -1,0 +1,15 @@
+{
+  "schema": "browser-lab-wide-script-transport-replay-v1",
+  "expectedDecimal": "18446744073709551615",
+  "beforeParsedDecimal": "18446744073709552000",
+  "beforeSafeInteger": false,
+  "afterValue": {
+    "integer": "18446744073709551615",
+    "encoding": "decimal"
+  },
+  "status": "PASS",
+  "classification": "Pre-publication script transport correction; no script interpreter existed in published 0.10",
+  "scope": "Outputs from CPython interpreted by Node JSON parser. Separate browser tests exercise the actual Pyodide path.",
+  "beforeSourceSha256": "93edf1a452d2bb9bc3b9cb58ed01bbd625535d334c9456f3f6e92814110f9857",
+  "afterSourceSha256": "fe6c16f3e71504ea1fdc777f29e90a3365ecc7846846cf4d183388839c6eb15f"
+}

@@ -1,0 +1,5 @@
+
+> ghidra-browser-lab@0.11.0 test:analysis
+> node tests/xrefs.test.js
+
+PASS bounded incoming calls, known-entry boundaries, RIP/ARM64 data candidates, string links, high addresses, ambiguous maps and unresolved indirect refs

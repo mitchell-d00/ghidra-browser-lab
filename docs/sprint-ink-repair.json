@@ -1,0 +1,50 @@
+{
+  "schema": "browser-lab-sprint-ink-repair-v1",
+  "parent": "d024340315aaec906779baae4de795f557f3319c",
+  "sourceIdentity": "Source hashes and enclosing Git commit identify this follow-up; original sprint receipt remains historical.",
+  "appRevision": "66154208b53caa01cd43",
+  "failure": {
+    "prRun": "https://github.com/mitchell-d00/ghidra-browser-lab/actions/runs/53031578556",
+    "siblingPushRun": "https://github.com/mitchell-d00/ghidra-browser-lab/actions/runs/53031549947",
+    "observation": "PR Chromium failed while sibling push Chromium/WebKit passed; tighter same-task local assertion reproduces the exact mismatch.",
+    "actual": 193.1875,
+    "expected": 205.28125
+  },
+  "repair": "Refresh ink after manual type-hint row mutations; measure selection and geometry in the same browser task before ResizeObserver can mask stale geometry.",
+  "localVerification": {
+    "npmTest": "PASS (29 Python tests and existing Node controls)",
+    "sprintChromium": "PASS",
+    "sprintHeadlessWebKit": "PASS",
+    "geometry": {
+      "chromium": {
+        "actual": 205.28125,
+        "expected": 205.28125,
+        "hasTypeHint": true
+      },
+      "webkit": {
+        "actual": 153.28125,
+        "expected": 153.28125,
+        "hasTypeHint": true
+      }
+    },
+    "offline": "Actual HTTP shutdown and fresh script/diff operations in both sprint flows",
+    "scope": "Original full-sprint receipts retained; this follow-up rechecks affected browser flows and unit controls."
+  },
+  "notRun": [
+    "Physical iPad/Pencil qualification of this repair",
+    "Fresh native Ghidra"
+  ],
+  "sourceAndEvidenceSha256": {
+    "app.js": "270979bccb9e2ad017b08e38d832dc6bb3f4267a0099a22e93a6312857895be6",
+    "sprint-ui.js": "197312b33dc8733d70318f0b50eadd7ca014838d0ce0f61f064d7031ecdb3733",
+    "tests/sprint.browser.cjs": "45e43c1b461b2a88fdb39572fe4cd4114f1164fb260281f70eee82eb22b45db6",
+    "Ghidra_Browser_Lab.html": "2e58aa0b79b9b8cd7837e00244b64e171f90c053d81e84d6e3eb07137617ef0b",
+    "docs/sprint-evidence/ci-ink-unit.log": "ffe89124cfc97cf3b340ba27eb2d21e4539f5b4cda1979663d2f2c78c3231766",
+    "docs/sprint-evidence/ci-ink-before.log": "b537ac53872dbcb8b799d9b355b3cef720cb726273bd3c045815595ab72c9328",
+    "docs/sprint-evidence/ci-ink-alignment-stop.log": "9cb383be3243a5c661d1622fa037b4b7be3c1665fb40a440f77da53d0129f52f",
+    "docs/sprint-evidence/ci-ink-chromium-after.json": "7f0e76757c319eb24f5d4e05d2e6859487237f0ac8643bad5be79f97b361cccb",
+    "docs/sprint-evidence/ci-ink-webkit-after.json": "7f24f66623b712e9c323b3c648acb7379d2b402e89879ad7c929fc937561fd1f",
+    "docs/sprint-evidence/ci-ink-chromium-after.log": "77a3e56d2afd9bee3e6299fe5aec8d718d4b5df9f2613e6030f69828d78cfbd5",
+    "docs/sprint-evidence/ci-ink-webkit-after.log": "b8916d923f2952eeed1cb18b6ada3459349dd27da7314744434af32481b2c05e"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "schema": "browser-lab-guest-isolation-replay-v1",
+  "status": "PASS",
+  "baselineCommit": "542480082f72d64e9029a780aa5d1e50c260e10c",
+  "baselineSourceSha256": "6a1fd05d0f43a061f71bee912a0a4aa45d3accdf6d5164b47bf008baf8c362ff",
+  "currentSourceSha256": "8ddc05956734bb40ebef1b393d0bc5fbe15edf7d273fa9a730f33d214ef43e31",
+  "specimen": "Owned marker PINEABCD written to scratch, guest closed, another guest created in the same x86 WASM instance",
+  "beforeSecondGuest": "50 49 4e 45 41 42 43 44",
+  "afterSecondGuest": "00 00 00 00 00 00 00 00",
+  "repair": "Explicit zero-fill of each mapping before load; explicit initial registers; trapped engines are separately discarded",
+  "scope": "Actual pinned x86 Unicorn WASM repeat-instance pair. Not a universal claim about native Unicorn or all platforms."
+}

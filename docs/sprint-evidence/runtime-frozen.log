@@ -1,0 +1,16 @@
+{
+  "capstonePackageVersion": "5.0.9",
+  "capstoneArchiveSha256": "7fea57d3771377fbddb7c91110c45329c8b646c063b00a2684972392f9429313",
+  "runtime": "Pyodide 314.0.7",
+  "coreSha256": "2abdcc2e35208af406e07724cffa85bc582ced97e9028383ecf5462541393f95",
+  "pythonSha256": "d7d20dd35d3a7cd3c3cce55309ef1ccc2d8254d517873345756e41dad7790936",
+  "runtimeHashes": {
+    "pyodide.js": "3141b814715a72e59b51b1b18b9ceae5bf19f7c852417e431bb0a34feadf825c",
+    "pyodide.asm.mjs": "f7cdc8ece80678ceb712f8e65ebe6d3a83203a180c399865f49612a051693635",
+    "pyodide.asm.wasm": "cc36e3cab04fdfc9a63ff13eb52eae2b911bf46c025cc7b281f394bd3de1d5e6",
+    "python_stdlib.zip": "fa1957e5777068fc4f7437f96d860ae2fbe9c19732ba06c84e004ec16dd7dd7a",
+    "pyodide-lock.json": "5dc2fc119108bc148c7457dc86e7675b5c87e1cafd420b9c34c1eaef7b36c010"
+  },
+  "bytes": 26399132,
+  "bundleSha256": "97ae40145939644953889cff62ef90346e4ca04bfc30d9f3f12bd70f7111ad46"
+}

@@ -1,0 +1,7 @@
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ '01 02 03 04'
+- '00 00 00 00'
+
+    at /workspace/ghidra-pyodide-lab/tests/guest-sprint.test.js:11:154

@@ -1,0 +1,17 @@
+
+> ghidra-browser-lab@0.11.0 test
+> node tests/browser.test.js && node tests/python-client.test.js && node tests/investigation.test.js && python3 -m unittest discover -s tests -p '*test*.py' && node tests/exchange.test.js && node tests/lab-api.test.js && node tests/queries.test.js && node tests/large.test.js && node tests/analysis-tools.test.js
+
+Passed: browser decode, headers, strings, missions, patch, pseudocode
+Passed: cancellation during bundle loading and ready-worker handoff, no stale post/timer, restart
+PASS: investigation binary/notes/ink round trip, checksums, ZIP structure and path controls
+.............................
+----------------------------------------------------------------------
+Ran 29 tests in 1.397s
+
+OK
+PASS offline annotation proposals: exact report/byte/value binding, field bounds, blocked fields, duplicate/stale controls and explicit no-op removal
+PASS local automation API envelopes, no-host-apply command, input bounds, independent copies and concurrent-operation rejection
+PASS bounded API query pages, UTF-8 byte budget, scan continuation, exact addresses, stale/session/query cursors, cloned replies and origin/history validation + ZIP persistence
+PASS 32 MiB local/API/workspace bounds, unchanged native bridge bound, revision-keyed scan reuse/invalidation and >8 MiB investigation round trip
+PASS manual endian/exact-u64 structures, field/reference hints, operand candidates, pass bounds and v3 evidence round trip

@@ -1,0 +1,9 @@
+
+> ghidra-browser-lab@0.11.0 test:sprint
+> node tests/sprint.browser.cjs
+
+locator.innerText: Timeout 90000ms exceeded.
+Call log:
+[2m  - waiting for locator('#disasm .user-type-hint')[22m
+
+    at /workspace/ghidra-pyodide-lab/tests/sprint.browser.cjs:17:590

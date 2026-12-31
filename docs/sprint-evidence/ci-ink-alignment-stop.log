@@ -1,0 +1,16 @@
+Retained GitHub PR validation failure (before ink refresh repair).
+Source head: d024340315aaec906779baae4de795f557f3319c
+Run: https://github.com/mitchell-d00/ghidra-browser-lab/actions/runs/53031578556
+Job: 164209047074
+The sibling push run 53031549947 passed; this discrepancy exposed the layout callback race.
+
+2026-12-31T20:18:59.2787168Z }
+2026-12-31T20:18:59.5230814Z 
+2026-12-31T20:18:59.5231479Z > ghidra-browser-lab@0.11.0 test:sprint
+2026-12-31T20:18:59.5232011Z > node tests/sprint.browser.cjs
+2026-12-31T20:18:59.5232197Z 
+2026-12-31T20:19:32.3157368Z AssertionError [ERR_ASSERTION]: {"actual":193.1875,"expected":205.28125,"hasTypeHint":true}
+2026-12-31T20:19:32.3159068Z     at /home/runner/work/ghidra-browser-lab/ghidra-browser-lab/tests/sprint.browser.cjs:38:1313
+2026-12-31T20:19:32.4814811Z ##[error]Process completed with exit code 1.
+2026-12-31T20:19:32.4920321Z ##[group]Run actions/upload-artifact@v4
+2026-12-31T20:19:32.4920638Z with:

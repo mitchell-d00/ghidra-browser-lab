@@ -40,6 +40,7 @@ def build(archive, output, capstone_archive):
             'runtime':{k:encode(v) for k,v in data.items()},
             'runtimeHashes':{k:hashlib.sha256(v).hexdigest() for k,v in data.items()},
             'python':encode(source),'pythonSha256':hashlib.sha256(source).hexdigest(),
+            'scripts':encode((ROOT/'analysis_scripts.py').read_bytes()),'scriptsSha256':hashlib.sha256((ROOT/'analysis_scripts.py').read_bytes()).hexdigest(),
             'worker':(ROOT/'python-worker.js').read_text(),
             'disassembly':(ROOT/'capstone-analysis.js').read_bytes().decode('utf-8'),
             'disassemblySha256':hashlib.sha256((ROOT/'capstone-analysis.js').read_bytes()).hexdigest(),

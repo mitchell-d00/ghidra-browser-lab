@@ -10,7 +10,7 @@ import zipfile
 from build_standalone import ROOT, render
 from build_source_bundle import build as build_sources
 
-ASSETS=('lab-queries.js','lab-api.js','app.js','analyzer.js','ghidra-exchange.js','bounded-ir.js','workspace.js','python-client.js','graph-view.js','ink.js','investigation.js','workbench.js','emulation-ui.js','exchange-ui.js','navigation-ui.js','offline.js','style.css')
+ASSETS=('lab-queries.js','lab-api.js','sprint-ui.js','app.js','analyzer.js','ghidra-exchange.js','bounded-ir.js','analysis-tools.js','workspace.js','python-client.js','graph-view.js','ink.js','investigation.js','workbench.js','emulation-ui.js','exchange-ui.js','navigation-ui.js','offline.js','style.css')
 
 
 def main():

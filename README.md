@@ -249,3 +249,25 @@ This mode holds files in memory; streaming/memory mapping, SharedArrayBuffer/hea
 mode and unlimited-size claims remain future work. Large snapshots/exports make
 additional copies and depend on browser storage/memory capacity. The owner has
 reported iPad and pen usability; the new 32 MiB build is not yet physically qualified.
+
+
+## Three-stage sprint candidate (0.11 / API 1.3)
+
+[Scope, exact bounds and usage](docs/THREE-STAGE-SPRINT.md) · [local qualification](docs/sprint-qualification.json).
+
+This local candidate adds PE/ELF guest data mapping, explicit ABI hook summaries,
+register/memory trace deltas; isolated restricted Python passes; manual structures
+with listing/reference hints; and actual Capstone patch-window comparison. It
+also repairs measured repeat-session guest-memory reuse and contains pinned WASM
+runtime traps by discarding the instance. Retained before/fix evidence stays beside
+the implementation. Wide script integers are transported exactly.
+
+The new **Analysis sprint tools** panel exposes scripts, saved passes, structures,
+patch comparison and operand search. Guest loader/hooks/watches are explicit in
+Unicorn controls. Source labels and limits remain; these are local interpretations
+and bounded models, not a full process debugger, unrestricted Python sandbox,
+whole-program type recovery or a full decompiler. Rich investigations use v3;
+v1/v2 remain readable and nothing executes on import.
+
+Status: local sprint prepared for review, **not pushed or merged by this task**.
+Existing public main remains the publication base until the next explicit push.

@@ -1,0 +1,2 @@
+TypeError: Cannot set properties of undefined (setting 'registerChanges')
+    at /workspace/ghidra-pyodide-lab/tests/guest-sprint.test.js:17:59

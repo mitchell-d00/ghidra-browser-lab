@@ -118,3 +118,14 @@ annotations, IndexedDB and offline archive/worker re-entry. Upper-limit acceptan
 in Node/workspace controls is separate from the >9 MiB browser probe. Neither
 establishes physical iPad capacity, streaming, full-binary recovery or new emulator
 semantics. Earlier qualification files remain the historical pins they describe.
+
+
+## Three-stage local sprint candidate (0.11)
+
+See [THREE-STAGE-SPRINT.md](THREE-STAGE-SPRINT.md) and [sprint-qualification.json](sprint-qualification.json).
+The guest-memory repeat-instance baseline/fix, ordinary guest versus WASM engine
+fault classification, restricted AST tests, wide-integer transport, manual
+structures and rich archive pins have separate bounded checks. Real native
+backend cases and intentionally injected faults are distinguished. Earlier
+qualifications retain their original scope; no physical iPad/pen or native
+Ghidra success is inferred. This candidate remains local for review before push.

@@ -45,6 +45,7 @@ jobs:
           npm run test:disassembly
           npm run test:emulation
           npm run test:analysis
+          npm run test:ir
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

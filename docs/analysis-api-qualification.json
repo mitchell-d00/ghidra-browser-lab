@@ -1,0 +1,142 @@
+{
+  "schema": 1,
+  "slice": "Bounded IR and browser-local GhidraLab API",
+  "apiVersion": "1.0.0",
+  "applicationVersion": "0.7.0",
+  "parentCommit": "11ccadb467140828519b05bd61940f29178cec5c",
+  "parentPullRequest": 6,
+  "status": "LOCAL_PASS_PHYSICAL_NOT_RUN",
+  "recordedAt": "2026-12-31T17:38:39.703654+00:00",
+  "testedAppRevision": "aba10bb2c0bed015ef03",
+  "calculatorReference": {
+    "repository": "https://github.com/mitchell-d00/Mitchell-Tech-V120.2-A-self-teaching-scientific-and-graphing-calculator-",
+    "commit": "d6f6ccb4fddf11890c0b6b5aaa510157e7308ac6",
+    "use": "Design reference: expression trees, formatting, explicit domains and bounded worker lifecycle",
+    "nerdamerCopied": false,
+    "cAdapter": "Not located in inspected advertised refs/history; no C integration claimed"
+  },
+  "executed": {
+    "nodeAndPython": "PASS, 22 Python tests plus original/client/archive/exchange/API Node suites",
+    "actualCapstone": "PASS x86/x86-64/ARM64, high addresses/mappings/CFG limits",
+    "actualUnicorn": "PASS existing guest semantics and memory/stop bounds",
+    "irParity": {
+      "status": "PASS",
+      "specimens": 67,
+      "architectures": [
+        "x86",
+        "x86-64",
+        "arm64"
+      ],
+      "oracle": "actual pinned Unicorn execution, separate from IR implementation",
+      "scope": "finite owned instruction specimens, not a CPU-semantics proof"
+    },
+    "irControls": [
+      "32/64-bit wraparound and zero-extension",
+      "partial-register and unsupported-instruction fact kills",
+      "unknown calls clear facts",
+      "block entries start unknown; no join inference",
+      "exact high-address indirect call candidates",
+      "memory/authenticated targets remain unresolved",
+      "bounded imported ASTs"
+    ],
+    "apiOnlyBrowsers": {
+      "chromium": "PASS",
+      "headlessWebKit": "PASS",
+      "driver": "public GhidraLab API only; DOM reads only for display assertions and screenshots",
+      "checks": [
+        "actual Python + Capstone IR and source pins",
+        "64-bit-safe pseudocode and candidate evidence",
+        "explicit Unicorn run and matching arithmetic result",
+        "supplied-byte loading, navigation and literal notes",
+        "proposal-only Real Ghidra transport, no apply command",
+        "full IR/notes/proposal/trace investigation round trip without VM resume",
+        "patch precondition and report/proposal invalidation",
+        "mutation concurrency refusal and ready-worker cancellation/restart",
+        "invalid limits and architectures rejected",
+        "standalone API after actual HTTP host shutdown"
+      ]
+    },
+    "existingBrowserSuites": {
+      "chromium": [
+        "workbench PASS",
+        "Phase 2 PASS",
+        "Phase 3 PASS",
+        "Stage 4 PASS"
+      ],
+      "headlessWebKit": [
+        "workbench PASS",
+        "Phase 2 PASS",
+        "Phase 3 PASS",
+        "Stage 4 PASS"
+      ]
+    }
+  },
+  "firstFailure": {
+    "record": "analysis-api-evidence/cancel-first-failure.json",
+    "rawLog": "analysis-api-evidence/cancel-first-failure.log",
+    "beforeSource": "analysis-api-evidence/python-client-before.js",
+    "observation": "Ready-worker cancellation between await ready and postMessage produced null-worker error and could retain a pending timer",
+    "repair": "Generation/worker checks immediately before handoff, cleanup if postMessage throws; guest initialization rechecks its serial after digest",
+    "sameAssertionAfterRepair": "PASS: cancellation is reported and analysis restarts; API and Node checks retain the assertion",
+    "pinBoundary": "Pre-commit observation: driver, before-client source and raw trace retained and hashed here; the complete initial UI/runtime bundle was not archived and remains UNPINNED. No byte-for-byte historical full-build replay is claimed."
+  },
+  "testSetupCorrection": "The first new API unit script had a mismatched parenthesis and did not execute. Corrected before its passing run; no product pass claimed for that attempt.",
+  "notRun": [
+    "physical iPadOS Safari/Pencil qualification",
+    "fresh native Ghidra invocation for this slice",
+    "calculator C branch integration",
+    "full SSA, type/signature recovery, memory/flag model, general symbolic execution/decompilation",
+    "new architectures or raised file limit"
+  ],
+  "scope": [
+    "same-page local JS API, not an HTTP service or script sandbox",
+    "no native apply endpoint or automatic bridge POST",
+    "no guest resumes after archive import",
+    "same file/work/guest-memory limits; imported semantic claims not authenticated"
+  ],
+  "sourceSha256": {
+    "bounded-ir.js": "cddb79580f1f042ba36c13c5cedf8f22589536ffa36d45e9149b6899ecb68654",
+    "capstone-analysis.js": "d9860b80317d434dd943b5d905eb91430e396b8d50768386a721dc0594ff02f1",
+    "python-worker.js": "90b119d286cdb13f9cda350d3d07000fca855f95539a3f2f5815fa84d0764be0",
+    "python-client.js": "ff07097dadab67c8711c4ffb7fa22811fb5c7939f2a0c113ab03caedebf852fd",
+    "lab-api.js": "a7a96e1c36adaecb9a6d89539f6a8563b2cf423cd331d86a0544f7a28539d48c",
+    "app.js": "96e41b44a3a367eaeac0c57515a0c09c9fe573b623285cc4c33c059b6a15963d",
+    "workbench.js": "72785a0c92421fe17bafb77b8d925f25aef98412e94557ec0139f4e5e3219bc5",
+    "emulation-ui.js": "fae4fb65f3989b6bb6a0277626d30f26547dc8a82abfbfa1bb79ac4ca047152d",
+    "investigation.js": "6fde7256b87dc5648f0361934aa7b210e4bc8349dd41f218acc1bd810571d299",
+    "workspace.js": "a7aba1510d47b1f48630d42998e625a87f6213ab04107d8d62758d70444ef2e1",
+    "index.html": "fb6e4997e4da5d5a9ad2109878485486bd18841b80bb0229a7175fce1a1174c1",
+    "tests/api.browser.cjs": "efaf98e3488308f7a45823fad226aeeac87a5348224f55737e08a70f07a9358e",
+    "tests/ir.test.js": "d3ed249989ea96c9ec03afa4074ca7f9f2379b87efb098f05d6e5c1348084fcd",
+    "tests/lab-api.test.js": "a53f410a59cc650f841eec13f0d81e37d3ff0cd9ee5e4b8e5f541b75da897bf6",
+    "tests/python-client.test.js": "c4df5d365b9242b2789988ef29084f0054614591f4ba45f9e2fe6541a3d8e042",
+    "tools/build_python_runtime.py": "8a00008021112849b2a9973fb0d7890520682efc383c43b86e5e31cad71b34a6",
+    "tools/build_standalone.py": "cefdf4eacee183e6624431e4a5988d02c81a3f7f7155d0c37fb643b1b8c41e64",
+    "tools/build_distribution.py": "98392996718c58d3bb3bc89ecb7a11a5c0c8b34afcd1e1b2bbfaefcca7fd3439"
+  },
+  "evidenceSha256": {
+    "docs/analysis-api-evidence/api-first-driver.cjs": "715eb0401473ee6aa10fa6d469f7bff21b8b796847bd6a533f4c46af94ca1f05",
+    "docs/analysis-api-evidence/cancel-first-failure.json": "4f52d7d60b4bb6dbdacb07854057dae3eb0e230cc90f9bbe058d399cac99b49e",
+    "docs/analysis-api-evidence/cancel-first-failure.log": "0dd5b0b957d1440821184a82e6c04001dd5f1cb0ad71f1ce29e0ee3db34155fa",
+    "docs/analysis-api-evidence/chromium-api.json": "cd1ccf4e45aba5095c7606bff07cc304a58b75bd94bd6dd8cf46fd6b3ad131e2",
+    "docs/analysis-api-evidence/chromium-api.log": "9663b01ce98e3222cf0faf371bc1157e08a3a923ea0c0324037e68dd38081cc4",
+    "docs/analysis-api-evidence/chromium-phase2.log": "3df80562e59f6f8a03d4a2db438d0e7b19eef9b76a5e039af17769f4312dc896",
+    "docs/analysis-api-evidence/chromium-phase3.log": "fc7cb05a6a5e130932dbeb22e35ee7c1db611953daecf3323ad2357aaf3a8393",
+    "docs/analysis-api-evidence/chromium-stage4.log": "0cad6dc2258de538a0624cb252c712cc2002bd9db6484f7bd7f55ca4032dd37f",
+    "docs/analysis-api-evidence/chromium-ui.log": "1d470f72e8477212b7b17d8296b3ce32e109e6cf06a67a2ca8312da12f492913",
+    "docs/analysis-api-evidence/disassembly.log": "24d57f4da1e7c87b0b332af51987ed0195e0e171ed85c48d45681ff84121da22",
+    "docs/analysis-api-evidence/emulation.log": "a471b11b88f52b2a145aa62ccf85280894729e0d596bcc846d7052a65dc7bb62",
+    "docs/analysis-api-evidence/ir-unicorn-parity.log": "8b111058d4aa5704836dc7eea8dbdbc725442469296f1d0ab317dff3f5942bd1",
+    "docs/analysis-api-evidence/python-client-before.js": "d3e701ea1a84eb0742a2e71b462a1612fda12b4f013088a59546f42ab37149d4",
+    "docs/analysis-api-evidence/repaired-api-investigation.zip": "6302de27b0b1a17fbe1138bb5152bd4d0e495d3ad311611bb89f22afac492592",
+    "docs/analysis-api-evidence/unit.log": "08ed2cbc65021e281cc08ae16d421d123b42f4b93879ff60e5a10d88418c537b",
+    "docs/analysis-api-evidence/webkit-api.json": "449691667d29bdc0c2cd3a4d87818582131795c2075314ece9f93b3881db4d2a",
+    "docs/analysis-api-evidence/webkit-api.log": "51e475e2b3b9e5af2fd468eb436ee9f94634c9acee6b41e6f02e00a9002a7e89",
+    "docs/analysis-api-evidence/webkit-phase2.log": "b79a406c613bff63f94fc990169083d0792d7cd478356c02e054e227a842b80f",
+    "docs/analysis-api-evidence/webkit-phase3.log": "4a955b4d5e6d68f6d3a2e253a54ee25539925584ce9f9bcd5745966cea0d09c5",
+    "docs/analysis-api-evidence/webkit-stage4.log": "fd84374c15ca4bb572a0f5ad068a67db12a7364367aa2a779f28354b05f706ed",
+    "docs/analysis-api-evidence/webkit-ui.log": "6a66417cffc191dda5f3dfae522cf630f217fbf0b3324ef8bdd5a8705c8c319a",
+    "docs/analysis-api-evidence/xrefs.log": "c6b77aca01587b2cbec17b1e2ad29603f0bc737dcec0dcb469c6dc1883e6a5d8"
+  },
+  "artifactBoundary": "Browser checks used the exact engine/UI asset revision above. Later docs/evidence change source/offline ZIPs but not those tested engine/UI bytes. Final distribution hashes are emitted in site/build-manifest.json to avoid a recursive archive hash claim."
+}

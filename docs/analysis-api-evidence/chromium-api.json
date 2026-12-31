@@ -1,0 +1,197 @@
+{
+  "status": "PASS",
+  "browser": "chromium",
+  "apiVersion": "1.0.0",
+  "driver": "GhidraLab commands only; DOM used only for output assertions/screenshot",
+  "checks": [
+    "actual Python + Capstone IR and source pins",
+    "64-bit-safe pseudocode and candidate evidence",
+    "explicit Unicorn run and matching arithmetic result",
+    "supplied-byte loading, navigation and literal notes",
+    "proposal-only Real Ghidra transport, no apply command",
+    "full IR/notes/proposal/trace investigation round trip without VM resume",
+    "patch precondition and report/proposal invalidation",
+    "mutation concurrency refusal and ready-worker cancellation/restart",
+    "invalid limits and architectures rejected",
+    "standalone API after actual HTTP host shutdown"
+  ],
+  "physicalIPad": "NOT_RUN",
+  "physicalPencil": "NOT_RUN",
+  "freshNativeGhidra": "NOT_RUN",
+  "calls": [
+    {
+      "command": "load",
+      "ok": true,
+      "revision": 2
+    },
+    {
+      "command": "readBytes",
+      "ok": true,
+      "revision": 2
+    },
+    {
+      "command": "analyze",
+      "ok": true,
+      "revision": 2
+    },
+    {
+      "command": "recover",
+      "ok": true,
+      "revision": 2
+    },
+    {
+      "command": "pseudocode",
+      "ok": true,
+      "revision": 2
+    },
+    {
+      "command": "select",
+      "ok": true,
+      "revision": 2
+    },
+    {
+      "command": "annotate",
+      "ok": true,
+      "revision": 2
+    },
+    {
+      "command": "emulate",
+      "ok": true,
+      "revision": 2
+    },
+    {
+      "command": "emulate",
+      "ok": true,
+      "revision": 2
+    },
+    {
+      "command": "importGhidraReport",
+      "ok": true,
+      "revision": 2
+    },
+    {
+      "command": "stageGhidraProposal",
+      "ok": true,
+      "revision": 2
+    },
+    {
+      "command": "applyHostEdits",
+      "ok": false,
+      "revision": 2,
+      "error": {
+        "code": "UNKNOWN_COMMAND",
+        "message": "Unknown API command: applyHostEdits"
+      }
+    },
+    {
+      "command": "exportInvestigation",
+      "ok": true,
+      "revision": 2
+    },
+    {
+      "command": "save",
+      "ok": true,
+      "revision": 2
+    },
+    {
+      "command": "loadMission",
+      "ok": true,
+      "revision": 3
+    },
+    {
+      "command": "importInvestigation",
+      "ok": true,
+      "revision": 4
+    },
+    {
+      "command": "report",
+      "ok": true,
+      "revision": 4
+    },
+    {
+      "command": "status",
+      "ok": true,
+      "revision": 4
+    },
+    {
+      "command": "emulate",
+      "ok": false,
+      "revision": 4,
+      "error": {
+        "code": "OPERATION_FAILED",
+        "message": "Emulation session expired; initialize explicitly"
+      }
+    },
+    {
+      "command": "proposal",
+      "ok": true,
+      "revision": 4
+    },
+    {
+      "command": "patch",
+      "ok": false,
+      "revision": 4,
+      "error": {
+        "code": "OPERATION_FAILED",
+        "message": "Expected byte changed; patch rejected"
+      }
+    },
+    {
+      "command": "readBytes",
+      "ok": true,
+      "revision": 4
+    },
+    {
+      "command": "patch",
+      "ok": true,
+      "revision": 5
+    },
+    {
+      "command": "status",
+      "ok": true,
+      "revision": 5
+    },
+    {
+      "command": "status",
+      "ok": true,
+      "revision": 5
+    },
+    {
+      "command": "load",
+      "ok": true,
+      "revision": 6
+    },
+    {
+      "command": "recover",
+      "ok": true,
+      "revision": 6
+    },
+    {
+      "command": "readBytes",
+      "ok": false,
+      "revision": 6,
+      "error": {
+        "code": "INVALID_ARGUMENT",
+        "message": "length must be an integer in [1, 4096]"
+      }
+    },
+    {
+      "command": "load",
+      "ok": false,
+      "revision": 6,
+      "error": {
+        "code": "INVALID_ARGUMENT",
+        "message": "Expected a bounded byte array"
+      }
+    },
+    {
+      "command": "recover",
+      "ok": false,
+      "revision": 6,
+      "error": {
+        "code": "INVALID_ARGUMENT",
+        "message": "Unsupported architecture"
+      }
+    }
+  ]
+}

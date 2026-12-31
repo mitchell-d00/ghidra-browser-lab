@@ -19,24 +19,26 @@
    h.table(box,[['Step','step'],['File offset','offset'],['Guest PC','address'],['Instruction','mnemonic'],['Operands','operands'],['Next PC','next']],r.trace.slice(-80));
   }
   async function request(action,settings={},initial=false){
-   if(busy)return;busy=true;const revision=state.revision,serial=++operationSerial;render();$('emuStatus').textContent='Unicorn WASM · '+action+'…';
+   if(busy)return {ok:false,error:'Emulation operation already in progress'};busy=true;const revision=state.revision,serial=++operationSerial;render();$('emuStatus').textContent='Unicorn WASM · '+action+'…';
    try{
     const r=await GhidraPython.emulate(action,session,settings,initial?state.bytes:undefined,state.name,text=>{if(serial===operationSerial)$('emuStatus').textContent=text;});
     if(serial!==operationSerial||revision!==state.revision)throw Error('Discarded emulation reply: session or bytes changed');
-    if(initial){if(r.sha256!==await h.bytesHash(state.bytes)||revision!==state.revision)throw Error('Emulation input identity changed');session=r.session;}
+    if(initial){if(r.sha256!==await h.bytesHash(state.bytes)||revision!==state.revision||serial!==operationSerial)throw Error('Emulation input identity changed');session=r.session;}
     if(r.schema==='browser-lab-emulation-v1'){
      const {session:unused,...saved}=r;state.emulationResult=saved;state.emulationRestored=false;
      $('emuStatus').textContent='Unicorn WASM · '+r.status+' · '+r.reason;
      h.scheduleSave();if(r.offset!==null)h.selectByte(r.offset);
     }else $('emuMemoryOutput').textContent=r.address+': '+r.hex;
-   }catch(error){if(serial===operationSerial){$('emuStatus').textContent=error.message;session=null;}}
+    const {session:unused,...result}=r;return {ok:true,result};
+   }catch(error){if(serial===operationSerial){$('emuStatus').textContent=error.message;session=null;}return {ok:false,error:error.message};}
    finally{if(serial===operationSerial){busy=false;render();}}
   }
-  function initialize(){session=null;state.emulationResult=null;$('emuMemoryOutput').textContent='';const settings={...h.settings()};if($('emuLength').value.trim())settings.length=Number($('emuLength').value);request('initialize',settings,true);}
+  function initialize(){if(busy)return {ok:false,error:'Emulation operation already in progress'};session=null;state.emulationResult=null;$('emuMemoryOutput').textContent='';const settings={...h.settings()};if($('emuLength').value.trim())settings.length=Number($('emuLength').value);return request('initialize',settings,true);}
   function breaks(){const r=state.emulationResult;return state.annotations.filter(n=>n.kind==='breakpoint').map(n=>String(n.location).match(/^file:(0x[0-9a-f]+|[0-9]+)$/i)?.[1]).filter(Boolean).map(Number).filter(n=>n>=r.fragment.offset&&n<r.fragment.offset+r.fragment.length).map(n=>'0x'+(BigInt(r.fragment.address)+BigInt(n-r.fragment.offset)).toString(16));}
   for(const id of ['analysisArch','analysisStart','analysisBase','emuLength'])$(id).addEventListener('change',()=>{session=null;$('emuStatus').textContent='Configuration changed; initialize a new guest explicitly.';render();});
   $('emuInit').onclick=initialize;$('emuStep').onclick=()=>request('run',{count:1,breaks:breaks()});$('emuRun').onclick=()=>request('run',{count:Number($('emuCount').value),breaks:breaks()});
-  $('emuStop').onclick=()=>{operationSerial++;GhidraPython.cancel('Worker stopped explicitly; initialize Unicorn to run again');session=null;busy=false;$('emuStatus').textContent='Worker stopped; displayed trace is the last saved reply, not a live VM.';render();};
+  function stop(){operationSerial++;GhidraPython.cancel('Worker stopped explicitly; initialize Unicorn to run again');session=null;busy=false;$('emuStatus').textContent='Worker stopped; displayed trace is the last saved reply, not a live VM.';render();}
+  $('emuStop').onclick=stop;
   $('emuRegisterWrite').onclick=()=>request('register',{name:$('emuRegister').value,value:$('emuValue').value.trim()});
   $('emuMemoryRead').onclick=()=>request('memory',{address:$('emuMemoryAddress').value.trim(),length:64});
   $('emuMemoryWrite').onclick=()=>request('writeMemory',{address:$('emuMemoryAddress').value.trim(),hex:$('emuMemoryHex').value.trim()});
@@ -44,7 +46,7 @@
   $('emuExport').onclick=()=>h.exportJSON(state.emulationResult,state.name+'-unicorn-trace.json');
   $('emuDemo').onclick=()=>h.loadFile(new File([new Uint8Array([0xb8,7,0,0,0,0x83,0xc0,5,0xc3])],'unicorn-add.bin'),'x86-64');
   document.addEventListener('keydown',e=>{if(!e.altKey||e.target.matches('input,textarea,select,[contenteditable="true"]'))return;const id={KeyI:'emuInit',KeyS:'emuStep',KeyR:'emuRun',KeyB:'emuBreakpoint'}[e.code];if(id){e.preventDefault();$(id).click();}});
-  return {render,invalidate(){operationSerial++;session=null;busy=false;version=state.revision;state.emulationResult=null;$('emuStatus').textContent='Bytes changed; initialize a new isolated guest explicitly.';render();},restore(){operationSerial++;session=null;busy=false;version=state.revision;$('emuStatus').textContent=state.emulationResult?'Saved Unicorn trace restored; no instructions have run and no VM is resumed.':'Initialize a guest explicitly to run selected instructions.';render();}};
+  return {render,request,initialize,breaks,stop,invalidate(){operationSerial++;session=null;busy=false;version=state.revision;state.emulationResult=null;$('emuStatus').textContent='Bytes changed; initialize a new isolated guest explicitly.';render();},restore(){operationSerial++;session=null;busy=false;version=state.revision;$('emuStatus').textContent=state.emulationResult?'Saved Unicorn trace restored; no instructions have run and no VM is resumed.':'Initialize a guest explicitly to run selected instructions.';render();}};
  }
  root.GhidraEmulationUI={create};
 })(globalThis);

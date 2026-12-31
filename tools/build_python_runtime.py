@@ -43,6 +43,8 @@ def build(archive, output, capstone_archive):
             'worker':(ROOT/'python-worker.js').read_text(),
             'disassembly':(ROOT/'capstone-analysis.js').read_bytes().decode('utf-8'),
             'disassemblySha256':hashlib.sha256((ROOT/'capstone-analysis.js').read_bytes()).hexdigest(),
+            'ir':(ROOT/'bounded-ir.js').read_text(),
+            'irSha256':hashlib.sha256((ROOT/'bounded-ir.js').read_bytes()).hexdigest(),
             'capstone':{'packageVersion':CAPSTONE_VERSION,'archiveSha256':CAPSTONE_SHA256,'upstreamCommit':CAPSTONE_COMMIT,
                         'assets':{k:encode(v) for k,v in capstone.items()},'hashes':{k:hashlib.sha256(v).hexdigest() for k,v in capstone.items()}},
             'unicorn':unicorn,

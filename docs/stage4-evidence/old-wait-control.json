@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "scope": "synthetic task flows, not human users",
+  "browser": "chromium",
+  "physicalIPad": "NOT_RUN",
+  "physicalPencil": "NOT_RUN",
+  "nativeGhidraInvocation": "NOT_RUN (synthetic transport snapshot)",
+  "cases": [
+    {
+      "name": "tablet-triager",
+      "start": "2026-12-31T16:58:37.468Z",
+      "status": "PASS"
+    },
+    {
+      "name": "host-reviewer",
+      "start": "2026-12-31T16:58:44.760Z",
+      "status": "FAIL",
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\nfalse !== true\n\n    at /workspace/ghidra-pyodide-lab/tests/stage4-old-wait-control.cjs:41:201\n    at async task (/workspace/ghidra-pyodide-lab/tests/stage4-old-wait-control.cjs:13:77)\n    at async /workspace/ghidra-pyodide-lab/tests/stage4-old-wait-control.cjs:30:3"
+    }
+  ],
+  "status": "FAIL"
+}

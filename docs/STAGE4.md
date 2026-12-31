@@ -114,7 +114,9 @@ a **test-harness correction**, not a physical-pencil repair or a new device pass
 The initial probe also needed system `/usr/bin/chromium` because the default
 Playwright Chromium download was absent; that setup failure is not a product test.
 
-The final [Chromium](stage4-evidence/chromium-literal-review.json) and [WebKit](stage4-evidence/webkit-literal-review.json) runs repeat all three tasks after the literal-review presentation change; earlier passing receipts remain on their earlier app revision.
+CI additionally caught an [import acknowledgment race in the harness](stage4-evidence/ci-import-race.json): waiting for any enabled editor could return before the wrong-byte file finished loading. The unchanged rejection assertion now waits for the expected imported annotation snapshot as well as editor readiness. A deliberate 150 ms file-read delay exercises that window. The [old wait fails under that control](stage4-evidence/old-wait-control.json), while the repaired [Chromium](stage4-evidence/chromium-delayed-import.json) and [WebKit](stage4-evidence/webkit-delayed-import.json) runs pass the same rejection assertion. The [failed CI log](stage4-evidence/ci-first-failed.log) is retained. Cloud artifact download returned 403, so no CI screenshot was retrieved.
+
+The [literal-review Chromium](stage4-evidence/chromium-literal-review.json) and [WebKit](stage4-evidence/webkit-literal-review.json) runs repeated all three tasks after the presentation change; the delayed-import receipts above are the latest harness. Earlier passing receipts remain on their earlier source/app revisions.
 
 Current run/source identities and retained-member hashes are in
 [stage4-qualification.json](stage4-qualification.json). See the separate

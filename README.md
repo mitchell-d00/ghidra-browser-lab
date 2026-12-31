@@ -21,7 +21,7 @@ The Python worker runs **the same `lab_analysis.py` implementation used by the C
 ## iPad and offline use
 
 1. Open the HTTPS workbench and choose **Unicode Trail** to try the new Python mission. Run Python, find the UTF-16 marker, then verify the answer. The original Vault, Signal Gate, Branch Flip and Hidden Marker missions remain available without Python.
-2. Use **Open file** with the iPad file picker. Files are limited to 8 MiB. Run Python, optionally with a byte pattern such as `48 ?? C3`. `??` matches one byte; this is not a regular-expression console.
+2. Use **Open file** with the iPad file picker. Local inspection supports files up to 32 MiB; the optional native bridge is capped at 8 MiB. Run Python, optionally with a byte pattern such as `48 ?? C3`. `??` matches one byte; this is not a regular-expression console.
 3. Annotate locations as file offsets or program addresses. The hex editor always uses **file offsets**; program virtual addresses in reports are separate.
 4. Wait for **Offline app cache ready** before disconnecting. The static deployment caches its local Python runtime and app files. First-time Python startup takes longer than later runs. Stop terminates the worker; the next run starts a new one.
 5. Export a workspace backup. IndexedDB stores the current bytes, original bytes, annotations, analyses, view and journal; named snapshots keep separate investigations. Storage belongs to this browser profile and origin. Browser eviction, clearing site data, or private browsing can remove it; there is no cloud sync.
@@ -48,7 +48,7 @@ Keyboard shortcuts (outside text controls): Alt/Option+D recover, +G graph, +N n
 
 **Export investigation ZIP** is separate from the application’s offline download. It includes `current.bin`, `original.bin`, `workspace.json` (project name, notes, vector marks, reports and view settings), `REVIEW.md` (readable candidates, layout/ink inventory and NOT APPLIED proposals), and `manifest.json`. The manifest records file sizes/SHA-256, selected architecture, report engines, available source/version pins and which analysis reports are included. Export does not rerun an analysis or attest that an imported report was truly executed by its claimed producer.
 
-Use Import workspace to open either the ZIP or the earlier base64 JSON format. New investigation exports use v2; this reader accepts earlier four-file v1 investigations, while old v1 readers cannot import v2. This tool reads only its bounded, uncompressed investigation format: fixed paths, no duplicate entries, verified ZIP records/CRC and manifest SHA-256, at most 40 MiB. It rejects a stale report against different bytes. This is integrity checking, not signing or origin authentication. Original and current binaries remain separate, so patch comparisons and annotations survive transfer.
+Use Import workspace to open either the ZIP or the earlier base64 JSON format. New investigation exports use v2; this reader accepts earlier four-file v1 investigations, while old v1 readers cannot import v2. This tool reads only its bounded, uncompressed investigation format: fixed paths, no duplicate entries, verified ZIP records/CRC and manifest SHA-256, at most 128 MiB (32 MiB per binary entry). It rejects a stale report against different bytes. This is integrity checking, not signing or origin authentication. Original and current binaries remain separate, so patch comparisons and annotations survive transfer.
 
 ## Optional native Ghidra
 
@@ -97,7 +97,7 @@ The CLI refuses to overwrite an existing output file. UI reports and full worksp
 
 The parsers are bounded inspection helpers, not complete loaders. ELF extended numbering and dynamic-linker resolution, Mach-O universal slice selection and x86-64/ARM64 LC_UNIXTHREAD entry decoding are supported; dyld binding/export tries, chained fixups and signature verification are not implemented. Symbol and import tables may be absent or stripped. UTF-16 scanning currently recognizes printable ASCII-range characters encoded as UTF-16; overlapping candidates are possible. Entropy describes byte distribution and establishes neither encryption nor maliciousness. The original Python/browser toy decoders leave unsupported bytes as `db`. Capstone supplies real instruction decoding, but recovery is partial: jump tables, indirect calls, exception edges, stripped boundaries and architecture-specific loader behavior are not fully reconstructed. ARM/Thumb, big-endian ARM64 and other Capstone architectures are not exposed or qualified in this slice. Real Unicorn supplies explicitly bounded fragment emulation. The bounded CFG IR/pseudocode is limited to supported register forms and local equality guards; general symbolic execution, full SSA/type recovery and on-device source decompilation are not implemented.
 
-Reports cap tables at 512 rows and patterns at 512 hits. Capstone recovery caps executable ranges at 256 KiB around the entry/requested start, 64 candidates, 4,096 total instruction visits, 1,024 instructions and 128 blocks per candidate. The file limit remains 8 MiB pending physical-device performance work; this is not whole-binary recovery. The Ghidra export caps 50 functions, 120 instructions/function, 256 references/blocks/call links/variables per function and 512 symbols/memory regions. It reports truncation. Decompilation has a five-second per-function budget; the overall bridge invocation is bounded at 360 seconds. The UI rejects delayed reports after the loaded bytes change.
+Reports cap tables at 512 rows and patterns at 512 hits. Capstone recovery caps executable ranges at 256 KiB around the entry/requested start, 64 candidates, 4,096 total instruction visits, 1,024 instructions and 128 blocks per candidate. The local file bound is 32 MiB; the native bridge remains 8 MiB. Capstone work limits stay fixed, so this is not whole-binary recovery. Physical-device capacity at the new limit remains unqualified. The Ghidra export caps 50 functions, 120 instructions/function, 256 references/blocks/call links/variables per function and 512 symbols/memory regions. It reports truncation. Decompilation has a five-second per-function budget; the overall bridge invocation is bounded at 360 seconds. The UI rejects delayed reports after the loaded bytes change.
 
 ```sh
 npm ci
@@ -231,3 +231,21 @@ remote transport, embedded model or host-apply endpoint has been added.
 Run `npm run test:queries` (also `BROWSER=webkit`) for the repeatable API-driven
 inspection, UI-origin comparison, archive review and disconnected standalone
 flow. The owner reports **“Pen works iPad works”** (USER_REPORTED_WORKING, exact build unspecified). Direct physical qualification of this new API build and the detailed task worksheet remain pending.
+
+
+## Larger files and windowed inspection (0.10.0)
+
+[Contract, memory limits and repeatable probe](docs/LARGER-FILES.md) · [qualification](docs/large-file-qualification.json).
+
+Local uploads/API/Python/workspaces accept up to **32 MiB**. Capstone listings
+render **128 rows** with previous/next controls; following a graph/reference/API
+selection brings its instruction into view. Hex remains a 256-byte page. Browser
+ASCII-string and changed-byte scans are cached by byte identity/revision, so
+navigation reuses results and a patch refreshes them.
+
+The Python suite keeps its table/string/entropy caps, and Capstone/IR/Unicorn keep
+their existing work and guest-memory limits. Native Ghidra uploads remain 8 MiB.
+This mode holds files in memory; streaming/memory mapping, SharedArrayBuffer/heavy
+mode and unlimited-size claims remain future work. Large snapshots/exports make
+additional copies and depend on browser storage/memory capacity. The owner has
+reported iPad and pen usability; the new 32 MiB build is not yet physically qualified.

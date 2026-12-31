@@ -1,0 +1,18 @@
+
+> ghidra-browser-lab@0.10.0 test:large
+> node tests/large.browser.cjs
+
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.waitForEvent: Timeout 90000ms exceeded while waiting for event "download"
+=========================== logs ===========================
+waiting for event "download"
+============================================================
+    at /workspace/ghidra-pyodide-lab/tests/large.browser.cjs:22:23 {
+  log: [],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.3

@@ -1,0 +1,5 @@
+
+> ghidra-browser-lab@0.10.0 test:emulation
+> node tests/emulation.test.js
+
+PASS real Unicorn x86/x64/ARM64, high addresses, calls, flags, breakpoints, memory protection, faults, policy and work limits

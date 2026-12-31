@@ -1,7 +1,7 @@
 /* Portable, uncompressed ZIP investigations. Reads only this bounded, hash-checked format. */
 (function(root){
  'use strict';
- const enc=new TextEncoder(),dec=new TextDecoder('utf-8',{fatal:true}),MAX=40*1024*1024;
+ const enc=new TextEncoder(),dec=new TextDecoder('utf-8',{fatal:true}),MAX=128*1024*1024;
  const crcTable=Array.from({length:256},(_,n)=>{let c=n;for(let i=0;i<8;i++)c=c&1?0xedb88320^(c>>>1):c>>>1;return c>>>0;});
  function crc(bytes){let c=0xffffffff;for(const b of bytes)c=crcTable[(c^b)&255]^(c>>>8);return (c^0xffffffff)>>>0;}
  async function sha(bytes){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');}
@@ -15,7 +15,7 @@
   const size=central.reduce((n,b)=>n+b.byteLength,0),end=header(22);end.setUint32(0,0x06054b50,true);end.setUint16(8,files.size,true);end.setUint16(10,files.size,true);end.setUint32(12,size,true);end.setUint32(16,offset,true);return new Blob([...chunks,...central,end.buffer],{type:'application/zip'});
  }
  function unzip(buffer){
-  if(!(buffer instanceof ArrayBuffer)||buffer.byteLength<22||buffer.byteLength>MAX)throw Error('Investigation ZIP exceeds 40 MiB or is invalid');
+  if(!(buffer instanceof ArrayBuffer)||buffer.byteLength<22||buffer.byteLength>MAX)throw Error('Investigation ZIP exceeds 128 MiB or is invalid');
   const v=new DataView(buffer),bytes=new Uint8Array(buffer),end=buffer.byteLength-22,files=new Map(),records=new Map();
   if(v.getUint32(end,true)!==0x06054b50||v.getUint16(end+4,true)||v.getUint16(end+6,true)||v.getUint16(end+20,true))throw Error('Unsupported ZIP structure');
   const count=v.getUint16(end+10,true),start=v.getUint32(end+16,true),size=v.getUint32(end+12,true);
@@ -26,7 +26,7 @@
    const flags=v.getUint16(pos+6,true),method=v.getUint16(pos+8,true),length=v.getUint32(pos+18,true),unpacked=v.getUint32(pos+22,true),n=v.getUint16(pos+26,true),extra=v.getUint16(pos+28,true),checksum=v.getUint32(pos+14,true),data=pos+30+n+extra;
    if(flags!==0x800||method!==0||length!==unpacked||extra!==0||data+length>start)throw Error('Only bounded, stored investigation entries are supported');
    const name=dec.decode(bytes.subarray(pos+30,pos+30+n));if(!['manifest.json','workspace.json','current.bin','original.bin','REVIEW.md'].includes(name)||files.has(name))throw Error('Unexpected or duplicate investigation path');
-   if((name.endsWith('.bin')&&length>8*1024*1024)||(name==='manifest.json'&&length>4096))throw Error('Oversized investigation entry');
+   if((name.endsWith('.bin')&&length>32*1024*1024)||(name==='manifest.json'&&length>4096))throw Error('Oversized investigation entry');
    const content=bytes.slice(data,data+length);if(crc(content)!==checksum)throw Error('Investigation entry checksum mismatch: '+name);
    files.set(name,content);records.set(name,{offset:pos,length,checksum});pos=data+length;
   }
@@ -68,7 +68,7 @@
   if(snapshot.ghidraProposal){await GhidraExchange.check(snapshot.ghidraProposal,snapshot.realResult);if(snapshot.ghidraProposal.inputSha256!==manifest.files['current.bin'].sha256)throw Error('Stale Ghidra proposal');manifest.proposedChanges=[{kind:'ghidra-annotations',inputSha256:snapshot.ghidraProposal.inputSha256,basisReportSha256:snapshot.ghidraProposal.basisReportSha256,edits:snapshot.ghidraProposal.edits.length,status:'proposal-included-not-applied',path:'workspace.json#/ghidraProposal'}];}
   manifest.savedObjects={irRows:(snapshot.disassemblyResult?.functions||[]).reduce((n,f)=>n+(f.lifted?.rows.length||0),0),cfgBlocks:(snapshot.disassemblyResult?.functions||[]).reduce((n,f)=>n+(f.lifted?.dataflow?.blocks.length||0),0),references:snapshot.disassemblyResult?.crossReferences?.length||0,unresolvedReferences:snapshot.disassemblyResult?.unresolvedReferences?.length||0,annotations:snapshot.annotations?.length||0,patchRecords:snapshot.patchHistory?.length||0,patchHistoryDropped:snapshot.patchHistoryDropped||0,ink:snapshot.ink?.length||0,layoutPath:'workspace.json#/panelCollapsed',referencePath:'workspace.json#/disassemblyResult/crossReferences',status:'saved-not-rerun-not-applied'};
   files.set('REVIEW.md',review(snapshot,manifest.files));const content=files.get('REVIEW.md');manifest.files['REVIEW.md']={bytes:content.length,sha256:await sha(content)};
-  files.set('manifest.json',json(manifest));if(files.get('manifest.json').length>4096)throw Error('Investigation manifest exceeds 4096 bytes');const blob=zip(files);if(blob.size>MAX)throw Error('Investigation exceeds 40 MiB');return blob;
+  files.set('manifest.json',json(manifest));if(files.get('manifest.json').length>4096)throw Error('Investigation manifest exceeds 4096 bytes');const blob=zip(files);if(blob.size>MAX)throw Error('Investigation exceeds 128 MiB');return blob;
  }
  async function unpack(buffer){
   const files=unzip(buffer),manifest=JSON.parse(dec.decode(files.get('manifest.json')));

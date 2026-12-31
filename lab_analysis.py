@@ -12,7 +12,7 @@ from pathlib import Path
 import re
 import struct
 
-MAX_BYTES = 8 * 1024 * 1024
+MAX_BYTES = 32 * 1024 * 1024
 MAX_ROWS = 512
 SOURCE_SHA256 = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
 
@@ -408,7 +408,7 @@ def decode_x86(data, start=0, limit=128, bits=64):
 
 def analyze(data, filename='sample.bin', pattern='', original=None, slice_index=None):
     if not isinstance(data,bytes):data=bytes(data)
-    if not 0<len(data)<=MAX_BYTES:raise ValueError('Input must be between 1 byte and 8 MiB')
+    if not 0<len(data)<=MAX_BYTES:raise ValueError('Input must be between 1 byte and 32 MiB')
     result={'schema':'browser-lab-python-v1','engine':'Python static suite','analysisVersion':'0.4.0','sourceSha256':SOURCE_SHA256,'filename':str(filename)[:130],
             'size':len(data),'sha256':hashlib.sha256(data).hexdigest(),'entropy':entropy(data),
             'format':'Raw bytes','architecture':'Unknown','sections':[],'segments':[],
@@ -454,7 +454,7 @@ def main():
     parser.add_argument('file',type=Path);parser.add_argument('--pattern',default='')
     parser.add_argument('--output',type=Path);parser.add_argument('--slice-index',type=int)
     args=parser.parse_args()
-    if args.file.stat().st_size>MAX_BYTES:parser.error('Input exceeds 8 MiB')
+    if args.file.stat().st_size>MAX_BYTES:parser.error('Input exceeds 32 MiB')
     try:result=analyze(args.file.read_bytes(),args.file.name,args.pattern,slice_index=args.slice_index)
     except ValueError as e:parser.error(str(e))
     text=json.dumps(result,ensure_ascii=False,indent=2)+'\n'

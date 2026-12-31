@@ -1,4 +1,4 @@
-# GhidraLab JavaScript API 1.1.0
+# GhidraLab JavaScript API 1.2.0
 
 `window.GhidraLab` is the supported browser-local workbench API. An LLM instance
 can drive it through a browser automation connection capable of executing
@@ -63,8 +63,8 @@ All command methods and `request(name, params)` return Promises with independent
 copies. Editing a returned report cannot edit the workbench. Results have:
 
 ```js
-{ok: true, apiVersion: '1.1.0', revision: 3, result: /* command value */}
-{ok: false, apiVersion: '1.1.0', revision: 3,
+{ok: true, apiVersion: '1.2.0', revision: 3, result: /* command value */}
+{ok: false, apiVersion: '1.2.0', revision: 3,
  error: {code: 'INVALID_ARGUMENT', message: '...'}}
 ```
 
@@ -90,7 +90,7 @@ are also callable as `request('command', params)`.
 | --- | --- |
 | `status` | Lightweight file, revision, view, storage/report presence and NOT APPLIED proposal summary; source labels remain explicit |
 | `missions` | Five built-in mission IDs/names/types; no solving implied |
-| `load` | Required `bytes`; optional `name`, `settings`. Accepts Uint8Array, array of integer bytes, or canonical base64; copies input; 1 byte–8 MiB |
+| `load` | Required `bytes`; optional `name`, `settings`. Accepts Uint8Array, array of integer bytes, or canonical base64; copies input; 1 byte–32 MiB |
 | `loadMission` | Required `id` from `missions()` |
 | `readBytes` | `offset=0`, `length=min(256, remaining)`; returns hex, never an unbounded dump; maximum 4096 bytes |
 | `analyze` | Optional `pattern`, `settings`; actual Pyodide report |
@@ -105,7 +105,7 @@ are also callable as `request('command', params)`.
 | `stageGhidraProposal` | Required exact exported hex `address` (without `0x`), `field` (`name`, `eol`, `plate`, `poi`), and `value` (string or null). Same report/byte/value preconditions as UI; returns **NOT APPLIED** |
 | `proposal` | Included proposal and NOT APPLIED state; no host mutation |
 | `exportInvestigation` | Returns `{name, mime, encoding:'base64', sha256, data}` for the same bounded, hash-checked v2 ZIP as UI; no download-dialog dependency |
-| `importInvestigation` | Required `bytes` (same encodings), ≤40 MiB; validates/restores reports, refs, IR, layout, notes, ink and proposals; does not execute them |
+| `importInvestigation` | Required `bytes` (same encodings), ≤128 MiB; validates/restores reports, refs, IR, layout, notes, ink and proposals; does not execute them |
 | `save` | Optional project `name`; creates a named IndexedDB snapshot and returns its ID. Opening/deleting named snapshots remains in UI in v1; ZIP transfer is available through API |
 | `cancel` | Stops the shared Python/Capstone/Unicorn worker; pending API operation returns an error, not a result from a replacement worker |
 
@@ -175,3 +175,24 @@ Named `save()` is separate from the debounced current-workspace autosave used on
 reload. Creating a named snapshot does not promise that a subsequent immediate
 reload opens that snapshot. Export/import an investigation for explicit transfer;
 wait for the current-workspace autosave acknowledgment when qualifying reload.
+
+
+## Larger local files and bounded listing windows (0.10 / API 1.2)
+
+[Current size, memory and rendering contract](LARGER-FILES.md). `commands()` now
+reports `maxInputBytes: 33554432`, `maxInvestigationBytes: 134217728`,
+`nativeBridgeMaxBytes: 8388608` and `listingWindowRows: 128`. Envelopes report API
+1.2.0; the current bounds supersede the earlier API 1.1 input limits. `status`
+adds `browserInspection`: scan count, byte revision and the browser's retained
+string cap, for inspecting cache reuse without private state access.
+
+`load`, offsets, the Python suite and workspace binaries support up to 32 MiB.
+Investigation and base64-workspace imports cap at 128 MiB; encoded size is separate
+from input-binary size. Native bridge uploads remain capped at 8 MiB, and Unicorn
+fragment/work limits remain unchanged. Old readers can refuse files above their
+old bound. New query page/scan limits and cursor behavior remain unchanged.
+
+Capstone listing navigation shows 128 instructions at a time. API `select` follows
+a late instruction into its window and hex page. `disassembleRange` still returns
+at most 50 saved instructions and does not depend on the visible window. This is
+a bounded in-memory increase, with no SharedArrayBuffer or streaming-file mode.

@@ -41,6 +41,10 @@
    if(b.length>=4&&['cffaedfe','cefaedfe','feedfacf','feedface','cafebabe'].includes(Array.from(b.subarray(0,4)).map(x=>x.toString(16).padStart(2,'0')).join(''))){r.format='Mach-O / Fat';r.details='Mach-O header; entry mapping is not implemented';}
    return r;
  }
+ function createInspectionCache(){
+  let current=null,baseline=null,version=-1,cached=null,scans=0;
+  return {get(bytes,original,revision){if(bytes!==current||original!==baseline||revision!==version){current=bytes;baseline=original;version=revision;let modified=0;for(let i=0;i<bytes.length;i++)if(bytes[i]!==original[i])modified++;cached={modified,strings:strings(bytes)};scans++;}return cached;},stats(){return {scans,byteRevision:version,stringLimit:200,meaning:'Browser scan cache for the current bytes; not a full Python string inventory'};}};
+ }
  function strings(b,min=4,limit=200){const out=[];let from=-1;for(let i=0;i<=b.length;i++){
    const ok=i<b.length&&b[i]>=32&&b[i]<=126;
    if(ok&&from<0)from=i;
@@ -94,6 +98,6 @@
   const n=/^0x[\da-f]+$/i.test(answer.trim())?parseInt(answer,16):/^\d+$/.test(answer.trim())?parseInt(answer,10):NaN;
   return n===parseInt(challenge.answer,16)
  };
- const api={fmt,info,strings,decode,pseudo,hexdump,challenges,parseHex,validate};
+ const api={createInspectionCache,fmt,info,strings,decode,pseudo,hexdump,challenges,parseHex,validate};
  if(typeof module==='object'&&module.exports)module.exports=api;root.GhidraLensCore=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

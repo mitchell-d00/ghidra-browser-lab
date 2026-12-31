@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "binaryBytes": 9438208,
+  "memberHashesVerified": 4,
+  "changedByteCount": 1,
+  "patchOffset": 9437934,
+  "originalSha256": "a63f7bb82740de4808fcc4b18dacb4e524ff7f2580a92e42786ad0fb2bb92734",
+  "currentSha256": "6e812864ba00a00d1003d58e2c3641180b4ca49de1f6df553ff07106f5a4cd04"
+}

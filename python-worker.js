@@ -97,7 +97,7 @@ self.onmessage = event => {
         }else throw Error('Unknown emulation operation');
         postMessage({id,result});return;
       }
-      if (!(bytes instanceof ArrayBuffer) || bytes.byteLength < 1 || bytes.byteLength > 8*1024*1024 ||
+      if (!(bytes instanceof ArrayBuffer) || bytes.byteLength < 1 || bytes.byteLength > 32*1024*1024 ||
           (operation==='analyze'&&(!(original instanceof ArrayBuffer) || original.byteLength !== bytes.byteLength))) throw Error('Invalid byte input');
       py.FS.writeFile('/input.bin', new Uint8Array(bytes));
       if(operation==='analyze')py.FS.writeFile('/original.bin', new Uint8Array(original));

@@ -38,3 +38,14 @@ html{scroll-padding-top:var(--work-nav-height,150px)}#sourceName,#hexRows,#annot
 .emulation-controls details[open]{display:grid;gap:.65rem}
 .emulation-controls details label{display:grid;gap:.35rem}
 .emulation-controls details button{justify-self:start}
+
+/* Persistent tool arrangements and searchable analysis; no hover interaction. */
+.panel-toggle{margin-left:auto;min-height:44px}.tool-controls[hidden]{display:none!important}
+.analysis-navigator input,.analysis-navigator select,.exchange-controls select,.exchange-controls button{min-height:44px}
+.exchange-controls label{display:grid;gap:.4rem;margin:.6rem 0}
+.exchange-controls label:has(input[type=checkbox]){display:block}
+.exchange-controls textarea{width:100%;box-sizing:border-box}
+.search-result{padding:.65rem 0;border-bottom:1px solid var(--border,#26334d);overflow-wrap:anywhere}
+.search-result p{margin:.4rem 0}.search-result .action{margin-right:.5rem;min-height:44px}
+#analysisSearchResults{max-height:30rem;overflow:auto}#hostAnnotationReport .table-scroll{max-height:25rem;overflow:auto}
+#exchangeExpected{white-space:pre-wrap;overflow-wrap:anywhere}

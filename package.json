@@ -1,13 +1,15 @@
 {
   "name": "ghidra-browser-lab",
   "private": true,
-  "version": "0.4.0",
+  "version": "0.5.0",
   "scripts": {
-    "test": "node tests/browser.test.js && node tests/python-client.test.js && node tests/investigation.test.js && python3 -m unittest discover -s tests -p '*test*.py'",
+    "test": "node tests/browser.test.js && node tests/python-client.test.js && node tests/investigation.test.js && python3 -m unittest discover -s tests -p '*test*.py' && node tests/exchange.test.js",
     "test:phase2": "node tests/phase2.browser.cjs",
     "test:browser": "node tests/workbench.browser.cjs",
     "test:emulation": "node tests/emulation.test.js",
-    "test:disassembly": "node tests/disassembly.test.js"
+    "test:disassembly": "node tests/disassembly.test.js",
+    "test:analysis": "node tests/xrefs.test.js",
+    "test:phase3": "node tests/phase3.browser.cjs"
   },
   "devDependencies": {
     "playwright": "1.62.1"

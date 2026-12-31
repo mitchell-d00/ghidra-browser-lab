@@ -49,6 +49,7 @@
    if(report[hashField]!==manifest.files['current.bin'].sha256)throw Error('Stale analysis report cannot be exported against different bytes: '+id);
    manifest.analysisPasses.push({id,engine:report.runtime||report.engine,inputSha256:report[hashField],architecture:report.architecture||null,version:report.capstonePackage||report.packageVersion||report.ghidraVersion||report.analysisVersion||null,sourceSha256:report.recoverySourceSha256||report.sourceSha256||null,upstreamCommit:report.upstreamCommit||null,reportPath:'workspace.json#/'+(id==='python-static'?'pythonResult':id==='capstone-recovery'?'disassemblyResult':id==='unicorn-fragment'?'emulationResult':'realResult'),status:'report-included-not-rerun'});
   }
+  if(snapshot.ghidraProposal){await GhidraExchange.check(snapshot.ghidraProposal,snapshot.realResult);if(snapshot.ghidraProposal.inputSha256!==manifest.files['current.bin'].sha256)throw Error('Stale Ghidra proposal');manifest.proposedChanges=[{kind:'ghidra-annotations',inputSha256:snapshot.ghidraProposal.inputSha256,basisReportSha256:snapshot.ghidraProposal.basisReportSha256,edits:snapshot.ghidraProposal.edits.length,status:'proposal-included-not-applied',path:'workspace.json#/ghidraProposal'}];}
   files.set('manifest.json',json(manifest));const blob=zip(files);if(blob.size>MAX)throw Error('Investigation exceeds 40 MiB');return blob;
  }
  async function unpack(buffer){

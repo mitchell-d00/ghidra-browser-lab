@@ -10,7 +10,7 @@ import zipfile
 from build_standalone import ROOT, render
 from build_source_bundle import build as build_sources
 
-ASSETS=('app.js','analyzer.js','workspace.js','python-client.js','graph-view.js','ink.js','investigation.js','workbench.js','emulation-ui.js','offline.js','style.css')
+ASSETS=('app.js','analyzer.js','ghidra-exchange.js','workspace.js','python-client.js','graph-view.js','ink.js','investigation.js','workbench.js','emulation-ui.js','exchange-ui.js','navigation-ui.js','offline.js','style.css')
 
 
 def main():
@@ -53,7 +53,8 @@ self.addEventListener('fetch',event=>{
     source_sha=build_sources(source_archive)
     archive=out/'Ghidra_Browser_Lab_Offline.zip'
     with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
-        entries={'Ghidra_Browser_Lab_Source.zip':source_archive,'DISTRIBUTION-LICENSE.md':ROOT/'DISTRIBUTION-LICENSE.md','docs/PHASE2.md':ROOT/'docs/PHASE2.md','Ghidra_Browser_Lab.html':out/'Ghidra_Browser_Lab.html','README.md':ROOT/'README.md','LICENSE':ROOT/'LICENSE','docs/VALIDATION.md':ROOT/'docs/VALIDATION.md','docs/phase1-qualification.json':ROOT/'docs/phase1-qualification.json','tests/fixtures/workbench.c':ROOT/'tests/fixtures/workbench.c'}
+        entries={'Ghidra_Browser_Lab_Source.zip':source_archive,'DISTRIBUTION-LICENSE.md':ROOT/'DISTRIBUTION-LICENSE.md','docs/PHASE2.md':ROOT/'docs/PHASE2.md','docs/PHASE3.md':ROOT/'docs/PHASE3.md','Ghidra_Browser_Lab.html':out/'Ghidra_Browser_Lab.html','README.md':ROOT/'README.md','LICENSE':ROOT/'LICENSE','docs/VALIDATION.md':ROOT/'docs/VALIDATION.md','docs/phase1-qualification.json':ROOT/'docs/phase1-qualification.json','tests/fixtures/workbench.c':ROOT/'tests/fixtures/workbench.c'}
+        entries.update({str(p.relative_to(ROOT)):p for p in (ROOT/'docs').rglob('*') if p.is_file()})
         entries.update({str(p.relative_to(ROOT)):p for p in (ROOT/'browser/licenses').glob('*.txt')})
         for name,path in sorted(entries.items()):
             info=zipfile.ZipInfo(name,date_time=(2020,1,1,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED;info.external_attr=0o100644<<16

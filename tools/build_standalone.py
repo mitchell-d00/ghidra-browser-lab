@@ -1,17 +1,48 @@
 #!/usr/bin/env python3
-"""Create a single-file offline HTML app, as in the MPLPB browser distribution."""
+"""Build a full offline HTML, or an explicitly requested lightweight JS edition."""
+import argparse
 from pathlib import Path
-root = Path(__file__).resolve().parent.parent
-page = (root/'index.html').read_text(encoding='utf-8')
-css=(root/'style.css').read_text(encoding='utf-8')
-core=(root/'analyzer.js').read_text(encoding='utf-8')
-app=(root/'app.js').read_text(encoding='utf-8')
-assert '</style' not in css.lower()
-assert '</script' not in core.lower()+app.lower()
-page=page.replace('<link rel="stylesheet" href="style.css">','<style>'+css+'</style>')
-page=page.replace('<script src="analyzer.js"></script>','<script>'+core+'</script>')
-page=page.replace('<script src="app.js"></script>','<script>'+app+'</script>')
-assert 'src="app.js"' not in page and 'href="style.css"' not in page
-path=root/'Ghidra_Browser_Lab.html'
-path.write_text(page,encoding='utf-8')
-print(f'Built {path.name} ({path.stat().st_size:,} bytes)')
+
+ROOT=Path(__file__).resolve().parents[1]
+SCRIPTS=('analyzer.js','workspace.js','python-client.js','app.js')
+
+
+def render(python_bundle=None, lightweight=False):
+    page=(ROOT/'index.html').read_text()
+    page=page.replace('id="offlineDownload"','id="offlineDownload" hidden')
+    css=(ROOT/'style.css').read_text()
+    assert '</style' not in css.lower()
+    page=page.replace('<link rel="stylesheet" href="style.css">','<style>'+css+'</style>')
+    for name in SCRIPTS:
+        source=(ROOT/name).read_text()
+        assert '</script' not in source.lower()
+        prefix=''
+        if name=='python-client.js' and not lightweight:
+            if python_bundle is None or not python_bundle.is_file():
+                raise ValueError('Build tools/build_python_runtime.py first, provide --python-bundle, or explicitly choose --lightweight.')
+            payload=python_bundle.read_text()
+            assert '</script' not in payload.lower()
+            prefix='<script>'+payload+'</script>'
+        page=page.replace('<script src="'+name+'"></script>',prefix+'<script>'+source+'</script>')
+    if lightweight:
+        page=page.replace('The first run starts the bundled Python runtime.','This explicit lightweight edition does not include Python. Use the full offline download for Python analysis.')
+    return page
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--python-bundle',type=Path,default=ROOT/'dist/python-runtime.bundle.js')
+    parser.add_argument('--lightweight',action='store_true')
+    parser.add_argument('--output',type=Path)
+    parser.add_argument('--check',action='store_true')
+    args=parser.parse_args()
+    output=args.output or ROOT/('Ghidra_Browser_Lab_Light.html' if args.lightweight else 'Ghidra_Browser_Lab.html')
+    page=render(args.python_bundle,args.lightweight)
+    if args.check:
+        if not output.is_file() or output.read_text()!=page:parser.exit(1,'Standalone HTML is stale; rebuild it.\n')
+    else:
+        output.parent.mkdir(parents=True,exist_ok=True);output.write_text(page)
+    print(('Verified ' if args.check else 'Built ')+output.name+' ('+str(output.stat().st_size)+' bytes)')
+
+
+if __name__=='__main__':main()

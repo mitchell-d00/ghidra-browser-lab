@@ -1,61 +1,95 @@
 # Ghidra Browser Lab
 
-**[Open the live browser site](https://mitchell-d00.github.io/ghidra-browser-lab/)**
+[Open the workbench](https://mitchell-d00.github.io/ghidra-browser-lab/) · [Full offline ZIP](https://mitchell-d00.github.io/ghidra-browser-lab/Ghidra_Browser_Lab_Offline.zip) · [Standalone HTML](https://mitchell-d00.github.io/ghidra-browser-lab/Ghidra_Browser_Lab.html)
 
-A **browser-based, MPLPB-style reverse-engineering workbench** inspired by Ghidra, with the same delivery shape as your uploaded MPLPB project: a root `index.html`, a single-file HTML export, an optional Python localhost launcher, and a bridge to the **original tool** where possible.
+A touch-friendly static binary-inspection workbench with real Python in the browser and an optional installed-Ghidra connection. Open the site in iPad Safari, choose a file, and press **Run Python analysis**. No Python installation, account, server, or CDN is required for this everyday path. Nothing executes the inspected program.
 
-**Important:** This does **not** convert the NSA's Java Ghidra desktop application to JavaScript or run the JVM in HTML. The browser can inspect binary bytes, decode a limited subset of x86 instructions, patch and export bytes, and solve four built-in challenges. For **real Ghidra decompilation**, a local Python server invokes an actual installed Ghidra `analyzeHeadless` Java process and displays its output. It never runs a binary being inspected.
+## Three capability levels
 
-## Launch / play now
-
-- **No installs:** Open `Ghidra_Browser_Lab.html` in any modern browser. Everything in browser mode works offline. Double-click it; no Python or server required. Or deploy the root `index.html` plus its `app.js`, `analyzer.js`, and `style.css` on GitHub Pages.
-- **Windows local server:** Double-click `Launch_Browser_Lab.bat`.
-- **Mac/Linux local server:** Run `sh Launch_Browser_Lab.sh`.
-- **From terminal:** `python3 launch.py`. Browse to `http://127.0.0.1:8767`.
-
-The launcher works without Ghidra and serves the same gameplay; actual Ghidra engine connectivity stays disabled until configured.
-
-## Optional: connect real Ghidra
-
-1. Download the official Ghidra release from https://github.com/NationalSecurityAgency/ghidra/releases and follow its current JDK installation requirements (the inspected master README specifies **JDK 25**).
-2. Extract Ghidra. Make sure the directory contains `support/analyzeHeadless` (or `support/analyzeHeadless.bat` on Windows).
-3. Run `python3 launch.py --ghidra-home /absolute/path/to/ghidra` or set `GHIDRA_HOME` and run the normal launcher. Windows: `py -3 launch.py --ghidra-home "C:\\path\\to\\ghidra"`.
-4. In the browser, open an **ELF, PE, or Mach-O** executable and click **Analyze with real Ghidra**. Pick a function from the new selector; inspect real instruction listing and pseudocode. The user interface marks genuine results separately from the browser decoder.
-
-The Java exporter source is `bridge/WebExport.java`. It is executed by Ghidra as a Java GhidraScript after Ghidra's normal headless analysis. **The full Ghidra desktop experience (debugger, graphs, plugins, bulk analysis, and project editing) is not available in this app.** Real Ghidra is an optional local dependency, not shipped in this archive.
-
-## Interactive challenges
-
-| Mission | Goal | Feature |
+| Result label | Execution | Available tools |
 | --- | --- | --- |
-| The Vault | Find the input for the simple access check | Disassembly / compares |
-| Signal Gate | Decode a 32-bit comparison constant | Little-endian immediates |
-| Branch Flip | Patch jump opcode at offset `0x03` from `75` to `74` | Hex editor |
-| Hidden Marker | Find the `MAINT_KEY` value | Strings |
+| **Browser decoder** | JavaScript on the device; always available | Hex editor, limited x86 decoder, heuristic pseudocode, ASCII strings, patches and binary export; the original four challenges |
+| **Pyodide Python** | Pinned CPython/WebAssembly in a Web Worker on the device | PE, ELF and thin Mach-O structures, sections, segments, file-backed entry points, symbols, PE imports/exports, ASCII and ASCII-range UTF-16 candidates, magic bytes, entropy profile, wildcard byte search, limited linear x86 decoding, patch comparison and JSON reports |
+| **Real Ghidra** | Optional localhost bridge invoking an independently installed Java Ghidra | Actual instruction listings and decompilation, signatures, parameters/locals, callers/callees, references to function entries, basic blocks/destinations, symbols and memory regions |
 
-Solved levels and theme are saved in browser local storage. Uploaded binary content and analysis results are not saved in local storage. You can export a modified binary. This is a **learning workbench**, not a complete disassembler. Unsupported opcodes render as `db`; heuristic pseudocode is never labeled as real Ghidra.
+The Python worker runs **the same `lab_analysis.py` implementation used by the CLI**. It is not a JavaScript imitation of Python or a port of Ghidra. Python and Ghidra results occupy separate labeled sections. A Python startup failure stays visible; it never becomes a claimed Ghidra result. Saved/imported reports say **not rerun**.
 
-## Publish (GitHub Pages)
+## iPad and offline use
 
-A workflow is provided at `.github/workflows/pages.yml`. Push this folder to a GitHub repo, open **Settings → Pages**, select **GitHub Actions** as the source and run the workflow. Only the four public static files are deployed. This supports the four game missions and browser inspection. **GitHub Pages cannot host a Java Ghidra server or run `analyzeHeadless`.** Real analysis requires the localhost bridge (or a separately designed secure backend).
+1. Open the HTTPS workbench and choose **Unicode Trail** to try the new Python mission. Run Python, find the UTF-16 marker, then verify the answer. The original Vault, Signal Gate, Branch Flip and Hidden Marker missions remain available without Python.
+2. Use **Open file** with the iPad file picker. Files are limited to 8 MiB. Run Python, optionally with a byte pattern such as `48 ?? C3`. `??` matches one byte; this is not a regular-expression console.
+3. Annotate locations as file offsets or program addresses. The hex editor always uses **file offsets**; program virtual addresses in reports are separate.
+4. Wait for **Offline app cache ready** before disconnecting. The static deployment caches its local Python runtime and app files. First-time Python startup takes longer than later runs. Stop terminates the worker; the next run starts a new one.
+5. Export a workspace backup. IndexedDB stores the current bytes, original bytes, annotations, analyses, view and journal; named snapshots keep separate investigations. Storage belongs to this browser profile and origin. Browser eviction, clearing site data, or private browsing can remove it; there is no cloud sync.
 
-## Security and privacy
+The full offline ZIP includes `Ghidra_Browser_Lab.html`, README and license. The HTML embeds the Python runtime, application code and runtime license notices; it needs no sibling runtime files. Local `file://` loading depends on the browser/file viewer's WebAssembly, Worker and storage policies. **For iPad, HTTPS followed by the offline-ready indicator is the supported starting path.** Files/Quick Look is not a full Safari execution environment. A lightweight HTML without Python is also generated explicitly; it never silently substitutes for the full edition.
 
-- By default browser mode handles chosen files entirely in your device's browser; no uploads or external requests are required, except an innocuous status request when served via HTTP.
-- The server binds **only** to `127.0.0.1`, checks cross-origin API requests, accepts at most 8 MiB, and uses disposable project folders. Do not expose this development bridge to the internet.
-- Ghidra parses untrusted executable formats. Do not analyze suspected malware outside a disposable virtual machine and do not use a sensitive workstation for that job. Review Ghidra security advisories.
-- The tool never launches, executes, or emulates the uploaded binary. The patch feature edits bytes and exports a copy only.
+An imported report's SHA-256 must match the loaded bytes. This prevents accidental file/report mismatch; it does **not** authenticate who produced an imported report. Saving a report is not a new analysis run.
 
-## Implementation / verification
+## Optional native Ghidra
 
-- `analyzer.js`: actual byte and header parsing, string scanner, limited decoder, hexdump and mission validator.
-- `app.js`: responsive browser UI, state, patches, score and local bridge connectivity.
-- `style.css` + `index.html`: MPLPB-like explorer, workbench, inspector and journal layout.
-- `launch.py`: small Python 3 standard-library localhost server and Ghidra process wrapper.
-- `bridge/WebExport.java`: Ghidra Java post-script, exports up to 50 functions and 120 instructions per function to structured JSON.
-- `tests/`: Node and Python offline checks. Run `node tests/browser.test.js` and `python3 -m unittest discover -s tests`.
-- `tools/build_standalone.py`: rebuild the offline single HTML distribution.
+Install an official [Ghidra release](https://github.com/NationalSecurityAgency/ghidra/releases) and the JDK required by that release. The exporter has been exercised against **Ghidra 12.2 with JDK 25**. Ghidra binaries are not bundled.
 
-### License and provenance
+```sh
+python3 launch.py --ghidra-home /absolute/path/to/ghidra
+```
 
-The Ghidra project is produced by the US National Security Agency and released under Apache-2.0. This lab is a new front end; it **does not distribute Ghidra source or binaries, or claim to be an official NSA/Ghidra UI**. It is compatible with connecting an independently installed official release. The delivered lab source is under the MIT license in this project.
+Open `http://127.0.0.1:8767/` **on that machine**, load an ELF, PE or Mach-O file, and choose **Analyze with Real Ghidra**. A function selector drives decompilation, References and Basic blocks. The bridge imports bytes into a disposable project and runs `bridge/WebExport.java` after normal headless analysis. It never launches the inspected program.
+
+The bridge binds to `127.0.0.1` and rejects cross-origin API requests. It is not an internet backend. **An iPad cannot reach another computer's localhost.** To use deeper native results on the iPad, export the Ghidra JSON report on the host, transfer it and the identical binary, then choose **Open Ghidra report** on the iPad. This displays a saved report; it does not run Java Ghidra on the tablet.
+
+For browser + Python on a local host, build `python-runtime.bundle.js` as below, or serve the built `site/` directory. The original launchers still work for the browser decoder without that optional build. If the full standalone HTML is served through `launch.py`, its embedded Python also works.
+
+## Build and run
+
+Python 3.12+ and Node 24 are used for development. The Python analysis module itself uses only the standard library.
+
+```sh
+python3 tools/build_python_runtime.py
+python3 tools/build_standalone.py
+python3 tools/build_distribution.py
+```
+
+The first build downloads **Pyodide 314.0.7**, verifies the pinned core archive SHA-256, and bundles its CPython 3.14.2 runtime, standard library, worker and shared analysis module. No `micropip`, remote packages or arbitrary Python console are enabled. Later builds can use `--core-archive PATH` with the same pinned archive. The bundle records per-file hashes and verifies the runtime assets and Python source before execution.
+
+- `dist/python-runtime.bundle.js`: generated local bundle; ignored in Git.
+- `Ghidra_Browser_Lab.html`: committed full, self-contained artifact.
+- `site/`: deployable static directory, service worker, full and lightweight HTML, offline ZIP, notices and `build-manifest.json` with artifact hashes.
+- `python3 tools/build_standalone.py --lightweight`: explicit browser-only edition.
+- `python3 tools/build_standalone.py --check`: rejects a stale committed full HTML.
+- For the source localhost launcher: use `--output python-runtime.bundle.js` when building the runtime. This generated file is ignored in Git.
+
+The Pages workflow builds this complete distribution and deploys **only `site/`**. GitHub Pages does not host Python or Java processes; client-side Python runs in the visitor's browser.
+
+The same Python suite runs directly:
+
+```sh
+python3 lab_analysis.py sample.elf --pattern "90 ?? C3" --output report.json
+```
+
+The CLI refuses to overwrite an existing output file. UI reports and full workspaces can also be exported as JSON.
+
+## Limits and verification
+
+The parsers are bounded inspection helpers, not complete loaders. ELF extended numbering and dynamic-linker resolution, Mach-O universal slice selection and LC_UNIXTHREAD entry decoding are not implemented. Symbol and import tables may be absent or stripped. UTF-16 scanning currently recognizes printable ASCII-range characters encoded as UTF-16; overlapping candidates are possible. Entropy describes byte distribution and establishes neither encryption nor maliciousness. The small Python and browser decoders leave unsupported bytes as `db`; neither provides Ghidra-quality disassembly or decompilation.
+
+Reports cap tables at 512 rows and patterns at 512 hits. The Ghidra export caps 50 functions, 120 instructions/function, 256 references/blocks/call links/variables per function and 512 symbols/memory regions. It reports truncation. Decompilation has a five-second per-function budget; the overall bridge invocation is bounded at 360 seconds. The UI rejects delayed reports after the loaded bytes change.
+
+```sh
+npm ci
+npm test
+npx playwright install --with-deps chromium webkit
+# Build the runtime/distribution first:
+npm run test:browser
+BROWSER=webkit npm run test:browser
+# Optional, actual native installation (also requires gcc for the owned fixture):
+GHIDRA_HOME=/path/to/ghidra python3 tests/native_ghidra_smoke.py
+```
+
+Browser checks use actual Pyodide, compare its report against native Python, restore IndexedDB annotations, check stale-result rejection and patch invalidation, and exercise offline and self-contained HTML operation at a touch viewport. Native qualification compiles the repository's own C fixture **without executing it**, then checks the actual Java exporter and Ghidra decompiler. Mocked bridge failure controls are separate from that real native check. See [validation record](docs/VALIDATION.md) for observed coverage and limits. Headless WebKit is useful coverage; it is not a physical iPad Safari certification.
+
+## License and provenance
+
+Lab source: MIT. Pyodide: MPL-2.0; CPython and its bundled standard library retain their included notices under [`browser/licenses/`](browser/licenses/). These notices are also embedded in the full HTML. The runtime core is pinned to SHA-256 `2abdcc2e35208af406e07724cffa85bc582ced97e9028383ecf5462541393f95` from the [official release](https://github.com/pyodide/pyodide/releases/tag/314.0.7). Runtime notices originate from the Pyodide license and CPython 3.14.2 license; they do not relicense third-party components.
+
+Ghidra is an NSA project released under Apache-2.0. This independent front end is not an official Ghidra/NSA product. Its optional connector uses an independently installed Ghidra. Do not expose the local development bridge to the internet; inspect hostile files only in a suitable disposable environment.

@@ -1,0 +1,54 @@
+(function(root) {
+  'use strict';
+  let worker, bundlePromise, readyPromise, serial=0, generation=0;
+  const pending = new Map();
+  function stop(message='Python analysis cancelled') {
+    generation++;
+    if (worker) worker.terminate();
+    worker=null; readyPromise=null;
+    for (const request of pending.values()) { clearTimeout(request.timer); request.reject(Error(message)); }
+    pending.clear();
+  }
+  function bundle() {
+    if (root.GhidraPythonBundle) return Promise.resolve(root.GhidraPythonBundle);
+    if (!bundlePromise) bundlePromise = new Promise((resolve,reject) => {
+      const script=document.createElement('script');
+      script.src=new URL('python-runtime.bundle.js',document.baseURI).href;
+      script.onload=()=>root.GhidraPythonBundle ? resolve(root.GhidraPythonBundle) : reject(Error('Python bundle is invalid'));
+      script.onerror=()=>{script.remove();bundlePromise=null;reject(Error('Python runtime is not bundled here. Open the full offline download or build it with tools/build_python_runtime.py.'));};
+      document.head.append(script);
+    });
+    return bundlePromise;
+  }
+  function call(operation, payload, progress, timeout=30000) {
+    return new Promise((resolve,reject) => {
+      const id=++serial;
+      const timer=setTimeout(()=>stop('Python timed out. Its worker was stopped; the browser decoder is still available.'),timeout);
+      pending.set(id,{resolve,reject,progress,timer});
+      worker.postMessage({id,operation,...payload});
+    });
+  }
+  async function ready(progress=()=>{}) {
+    if (!readyPromise) {const token=generation;readyPromise=(async()=>{
+      progress('Loading bundled Python runtime');
+      const data=await bundle();
+      if(token!==generation)throw Error('Python analysis cancelled');
+      const url=URL.createObjectURL(new Blob([data.worker],{type:'text/javascript'}));
+      try { worker=new Worker(url,{type:'module'}); } catch(error) { URL.revokeObjectURL(url); throw error; }
+      worker.onmessage=({data})=>{
+        const request=pending.get(data.id);if(!request)return;
+        if(data.progress){request.progress?.(data.progress);return;}
+        clearTimeout(request.timer);pending.delete(data.id);
+        if(data.error)request.reject(Error(data.error));else request.resolve(data.result);
+      };
+      worker.onerror=()=>stop('Python worker failed. No Python result was produced.');
+      try { return await call('initialize',{bundle:data},progress,90000); }
+      finally { URL.revokeObjectURL(url); }
+    })().catch(error=>{if(token===generation)stop(error.message);throw error;});}
+    return readyPromise;
+  }
+  root.GhidraPython={ready, cancel:stop, async analyze(bytes, original, filename, pattern, progress) {
+    await ready(progress);
+    return call('analyze',{bytes:bytes.slice().buffer,original:original.slice().buffer,filename,pattern});
+  }};
+})(globalThis);

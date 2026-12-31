@@ -92,7 +92,7 @@ class AnalysisTests(unittest.TestCase):
     def test_macho_sections_symbols_and_entry(self):
         r=lab.analyze(macho_fixture());self.assertEqual(r['entryOffset'],0x100)
         self.assertEqual(r['sections'][0]['name'],'__TEXT,__text')
-        self.assertEqual(r['symbols'][0]['name'],'_main')
+        self.assertEqual(r['symbols'][0]['name'],'_main');self.assertEqual(r['entryAddress'],'0x100000100')
 
     def test_malformed_structures_do_not_invent_parsed_sections(self):
         for data in (b'MZ',b'\x7fELF',b'\xcf\xfa\xed\xfe'+b'\0'*7):
@@ -119,10 +119,15 @@ class AnalysisTests(unittest.TestCase):
         self.assertEqual(lab.entropy(bytes(range(256))),8)
         r=lab.analyze(b'abc',original=b'axc');self.assertEqual(r['changes']['offsets'],[1])
         self.assertIn('not evidence',r['limits']['entropy'])
+        changes=lab.analyze(b'a'*8192,original=b'b'*8192)['changes']
+        self.assertEqual(changes['changedByteCount'],8192);self.assertEqual(len(changes['offsets']),512)
+        self.assertTrue(changes['truncated'])
 
     def test_decoder_does_not_overread_truncated_operands(self):
         self.assertEqual(lab.decode_x86(b'\xe8\x01')[0]['mnemonic'],'db')
         self.assertEqual(lab.decode_x86(b'\xeb\xfe')[0]['targetOffset'],0)
+        self.assertEqual(lab.decode_x86(b'\x55',bits=32)[0]['operands'],'ebp')
+        self.assertEqual(lab.decode_x86(b'\x55',bits=64)[0]['operands'],'rbp')
 
     def test_cli_and_library_have_same_results_and_do_not_overwrite(self):
         with tempfile.TemporaryDirectory() as tmp:

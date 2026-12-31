@@ -47,7 +47,8 @@ def entropy(data):
     if not data:
         return 0.0
     n = len(data)
-    return round(-sum((v/n) * math.log2(v/n) for v in Counter(data).values()), 5)
+    value = round(-sum((v/n) * math.log2(v/n) for v in Counter(data).values()), 5)
+    return 0.0 if value == 0 else value
 
 
 def scan_strings(data, minimum=4, limit=MAX_ROWS):
@@ -265,6 +266,11 @@ def parse_macho(data):
             off=r.number('Q',p+8)
             result['entryOffset']=off if off<len(data) else None
         p+=length
+    if result['entryOffset'] is not None:
+        for segment in result['segments']:
+            off=result['entryOffset']
+            if segment['offset']<=off<segment['offset']+segment['size']:
+                result['entryAddress']=hex(int(segment['address'],16)+off-segment['offset']);break
     if symtab:
         off,count,strings,size=symtab;table=r.span(strings,size);stride=16 if bits==64 else 12
         for i in range(min(count,MAX_ROWS)):
@@ -275,19 +281,19 @@ def parse_macho(data):
     return result
 
 
-def decode_x86(data, start=0, limit=128):
+def decode_x86(data, start=0, limit=128, bits=64):
     """Small linear decoder. Unknown bytes are db, never inferred instructions."""
     out=[];p=start
     while p<len(data) and len(out)<limit:
         op=data[p];length=1;mn='db';operand=hex(op);target=None
-        if op in (0x90,0xc3,0xcc,0x55,0x5d):mn,operand={0x90:('nop',''),0xc3:('ret',''),0xcc:('int3',''),0x55:('push','rbp'),0x5d:('pop','rbp')}[op]
+        if op in (0x90,0xc3,0xcc,0x55,0x5d):mn,operand={0x90:('nop',''),0xc3:('ret',''),0xcc:('int3',''),0x55:('push','rbp' if bits==64 else 'ebp'),0x5d:('pop','rbp' if bits==64 else 'ebp')}[op]
         elif 0xb8<=op<=0xbf and p+5<=len(data):
             length=5;mn='mov';operand=['eax','ecx','edx','ebx','esp','ebp','esi','edi'][op-0xb8]+', '+hex(struct.unpack_from('<I',data,p+1)[0])
         elif op in (0xe8,0xe9) and p+5<=len(data):
             length=5;mn='call' if op==0xe8 else 'jmp';target=p+5+struct.unpack_from('<i',data,p+1)[0];operand=hex(target)
         elif op in (0xeb,0x74,0x75) and p+2<=len(data):
             length=2;mn={0xeb:'jmp',0x74:'je',0x75:'jne'}[op];target=p+2+struct.unpack_from('b',data,p+1)[0];operand=hex(target)
-        elif data[p:p+3]==b'\x48\x89\xe5':length=3;mn='mov';operand='rbp, rsp'
+        elif bits==64 and data[p:p+3]==b'\x48\x89\xe5':length=3;mn='mov';operand='rbp, rsp'
         out.append({'offset':p,'bytes':data[p:p+length].hex(' '),'mnemonic':mn,'operands':operand,'targetOffset':target})
         p+=length
     return out
@@ -319,16 +325,20 @@ def analyze(data, filename='sample.bin', pattern='', original=None):
     stride=max(256,math.ceil(len(data)/64))
     result['entropyProfile']=[{'offset':p,'size':len(data[p:p+stride]),'entropy':entropy(data[p:p+stride])} for p in range(0,len(data),stride)]
     if result['architecture'] in ('x86','x86-64') and result.get('entryOffset') is not None:
-        result['linearDecode']=decode_x86(data,result['entryOffset'])
+        result['linearDecode']=decode_x86(data,result['entryOffset'],bits=result.get('bits',64))
     else:result['linearDecode']=[]
     result['limits']={'tableRows':MAX_ROWS,'stringsPerEncoding':MAX_ROWS,'patternMatches':MAX_ROWS,
                       'decode':'Limited x86 subset; unknown bytes are db. No decompilation or execution.',
                       'entropy':'Descriptive distribution only; not evidence of encryption or maliciousness.'}
     if original is not None:
         original=bytes(original)
-        changed=[i for i in range(min(len(data),len(original))) if data[i]!=original[i]]
-        result['changes']={'originalSha256':hashlib.sha256(original).hexdigest(),'changedByteCount':len(changed)+abs(len(data)-len(original)),
-                           'offsets':changed[:MAX_ROWS],'truncated':len(changed)>MAX_ROWS,'lengthDelta':len(data)-len(original)}
+        changed=[];count=0
+        for i,(current,previous) in enumerate(zip(data,original)):
+            if current!=previous:
+                count+=1
+                if len(changed)<MAX_ROWS:changed.append(i)
+        result['changes']={'originalSha256':hashlib.sha256(original).hexdigest(),'changedByteCount':count+abs(len(data)-len(original)),
+                           'offsets':changed,'truncated':count>MAX_ROWS,'lengthDelta':len(data)-len(original)}
     return result
 
 

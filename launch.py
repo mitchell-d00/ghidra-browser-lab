@@ -4,6 +4,7 @@
 No third-party Python packages required. Does not execute inspected binaries.
 """
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -37,8 +38,10 @@ def is_executable(data):
     return data[:4] in (b"\xfe\xed\xfa\xce", b"\xfe\xed\xfa\xcf", b"\xce\xfa\xed\xfe", b"\xcf\xfa\xed\xfe", b"\xca\xfe\xba\xbe")
 
 
-def analyze(data, filename, analyzer, seconds=130):
+def analyze(data, filename, analyzer, seconds=360):
     """Import one executable into a disposable Ghidra project and export up to 50 funcs."""
+    if not 0 < len(data) <= MAX_BYTES:
+        raise ValueError("Binary must be between 1 byte and 8 MiB")
     if not is_executable(data):
         raise ValueError("Real Ghidra mode expects a recognized executable (PE, ELF or Mach-O). For raw bytes use Browser Mode.")
     suffix = Path(filename).suffix.lower()
@@ -56,12 +59,16 @@ def analyze(data, filename, analyzer, seconds=130):
                '-scriptPath', str(ROOT / 'bridge'), '-max-cpu', '2', '-deleteProject']
         proc = subprocess.run(cmd, cwd=str(work), capture_output=True, text=True,
                               timeout=seconds, check=False, errors='replace')
-        if not outfile.is_file():
+        if proc.returncode != 0 or not outfile.is_file():
             tail = ('\n'.join((proc.stdout + '\n' + proc.stderr).splitlines()[-12:]))[-1400:]
             raise RuntimeError('Ghidra could not analyze this file. Check that your Ghidra and JDK versions match.\n' + tail)
         if outfile.stat().st_size > 9 * 1024 * 1024:
             raise RuntimeError('Ghidra analysis output exceeded the safe response size.')
-        return json.loads(outfile.read_text(encoding='utf-8'))
+        result = json.loads(outfile.read_text(encoding='utf-8'))
+        if not isinstance(result, dict) or result.get('schema') != 'browser-lab-ghidra-v1' or not isinstance(result.get('functions'), list) or len(result['functions']) > 50:
+            raise RuntimeError('Ghidra exporter returned an invalid report')
+        result.update(engine='Real Ghidra', inputSha256=hashlib.sha256(data).hexdigest(), inputSize=len(data), inputName=Path(filename).name[:130])
+        return result
 
 
 class Handler(SimpleHTTPRequestHandler):

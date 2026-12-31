@@ -46,6 +46,7 @@ jobs:
           npm run test:emulation
           npm run test:analysis
           npm run test:ir
+          npm run test:cfg
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

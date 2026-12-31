@@ -148,3 +148,7 @@ This API is first introduced after Stage 4. Older deployed builds do not expose
 [analysis/API qualification](analysis-api-qualification.json) identifies its tested
 source and retained first failure. The original internal objects remain available
 for backward compatibility; only this documented API has the v1 contract.
+
+## 0.8 analysis reports
+
+API methods/envelopes remain version 1.0.0. Current Capstone recovery includes [CFG IR v2](CFG-DATAFLOW.md), with predecessor-agreement constants, local guards and explicit fallback/work counts under `functions[].lifted.dataflow`. Older IR v1 investigations remain saved v1 results; they are not recomputed during import. New v2 IR needs the current reader. No MCP/WebSocket/WebLLM transport or bounded/paginated query command set is added by this report extension.

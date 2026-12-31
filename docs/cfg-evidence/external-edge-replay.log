@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "scope": "controlled frozen-module replay under current pinned harness",
+  "before": {
+    "status": "converged",
+    "returnConstants": [
+      "0x7"
+    ]
+  },
+  "after": {
+    "status": "block-local-fallback",
+    "returnConstants": [
+      null
+    ]
+  }
+}

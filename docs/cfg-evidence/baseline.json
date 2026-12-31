@@ -1,0 +1,15 @@
+{
+  "baselineCommit": "15411dc755681ee630f68f3cae778c4d7a0897a1",
+  "inputHex": "b807000000eb00c3",
+  "settings": {
+    "architecture": "x86-64",
+    "base": "0x100000"
+  },
+  "requestedBehavior": "Retain constant RAX=7 through a known unconditional edge",
+  "observedReturnConstants": [
+    null
+  ],
+  "status": "FEATURE_GAP_UNDER_NEW_REQUEST",
+  "earlierContract": "Expected under block-local IR v1, not a prior contract failure",
+  "physicalIPad": "NOT_RUN"
+}

@@ -1,0 +1,9 @@
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
++   '0x7'
+-   null
+  ]
+
+    at /workspace/ghidra-pyodide-lab/tests/ir.test.js:13:50

@@ -38,11 +38,12 @@ jobs:
           npm run test:emulation
           npm run test:analysis
           npm run test:ir
+          npm run test:cfg
       - run: npx playwright install --with-deps chromium webkit
       - name: Chromium actual WebAssembly, offline and touch controls
-        run: npm run test:browser && npm run test:phase2 && npm run test:phase3 && npm run test:stage4 && npm run test:api
+        run: npm run test:browser && npm run test:phase2 && npm run test:phase3 && npm run test:stage4 && npm run test:api && npm run test:cfg-browser
       - name: WebKit actual WebAssembly, offline and touch controls
-        run: BROWSER=webkit npm run test:browser && BROWSER=webkit npm run test:phase2 && BROWSER=webkit npm run test:phase3 && BROWSER=webkit npm run test:stage4 && BROWSER=webkit npm run test:api
+        run: BROWSER=webkit npm run test:browser && BROWSER=webkit npm run test:phase2 && BROWSER=webkit npm run test:phase3 && BROWSER=webkit npm run test:stage4 && BROWSER=webkit npm run test:api && BROWSER=webkit npm run test:cfg-browser
       - uses: actions/upload-artifact@v4
         if: always()
         with:

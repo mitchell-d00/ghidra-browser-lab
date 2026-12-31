@@ -10,7 +10,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),flow=require('.
  assert.deepEqual(returns(analyze('b807000000b009c3')),[null]); // Unsupported AL write kills the known bank.
  assert.deepEqual(returns(analyze('b8070000000fa2c3')),[null]); // CPUID is opaque, not silently preserved.
  assert.deepEqual(returns(analyze('31c0c3')),['0x0']);assert.deepEqual(returns(analyze('29c0c3')),['0x0']);
- const joined=analyze('b807000000eb00c3');assert.deepEqual(returns(joined),[null]); // no inherited join facts.
+ const joined=analyze('b807000000eb00c3');assert.deepEqual(returns(joined),['0x7']);assert.equal(joined.functions[0].lifted.dataflow.status,'converged'); // V2 preserves agreement through the known edge.
  const called=analyze('b807000000e801000000c3c3');assert.deepEqual(returns(called),[null]);
  const bytes=Buffer.alloc(64,0xcc);Buffer.from('48b82000100000000000ffd0c3','hex').copy(bytes);Buffer.from('b807000000c3','hex').copy(bytes,32);r=analyze(bytes);assert.equal(r.functions.length,2);assert.equal(r.functions[1].evidence,'block-local indirect call constant');assert.equal(r.functions[0].lifted.indirectCandidates[0].to,'0x100020');assert.equal(r.functions[0].lifted.indirectCandidates[0].admittedAsSeed,true);assert.ok(r.unresolvedReferences.some(x=>x.kind==='call'));
  // Constants from unsupported memory loads, authenticated calls, or out-of-range targets cannot add a seed.

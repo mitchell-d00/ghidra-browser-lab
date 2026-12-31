@@ -1,0 +1,5 @@
+
+> ghidra-browser-lab@0.8.0 test:disassembly
+> node tests/disassembly.test.js
+
+PASS: actual Capstone WASM x86/x64/ARM64, high addresses, direct calls, conditional CFG, unresolved branches, mapping and work bounds

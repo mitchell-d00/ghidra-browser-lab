@@ -1,0 +1,296 @@
+{
+  "crossReferences": [
+    {
+      "from": "0x100005",
+      "fromOffset": 5,
+      "functionEntry": "0x100000",
+      "to": "0x100007",
+      "targetOffset": 7,
+      "kind": "branch",
+      "evidence": "Capstone direct target",
+      "mapped": true,
+      "ambiguousMapping": false,
+      "targetFunction": null,
+      "targetName": null,
+      "stringCandidate": null
+    }
+  ],
+  "unresolvedReferences": [],
+  "functionIndex": [
+    {
+      "entry": "0x100000",
+      "name": "sub_100000",
+      "incomingCalls": 0,
+      "outgoingCalls": 0,
+      "dataReferences": 0
+    }
+  ],
+  "referenceLimits": {
+    "resolved": 4096,
+    "unresolved": 4096,
+    "stringCandidates": 2048
+  },
+  "referenceTruncated": false,
+  "referenceMethod": "Browser Lab bounded static index over Capstone text; data references and function boundaries are candidates, not value-flow analysis",
+  "analysisVersion": "0.7.0",
+  "schema": "browser-lab-disassembly-v1",
+  "engine": "Capstone WASM",
+  "recovery": "Browser Lab bounded recursive descent + block-local IR call candidates",
+  "architecture": "x86-64",
+  "architectureSource": "manual selection",
+  "regions": [
+    {
+      "offset": 0,
+      "size": 8,
+      "address": "0x100000"
+    }
+  ],
+  "functions": [
+    {
+      "name": "sub_100000",
+      "entry": "0x100000",
+      "offset": 0,
+      "evidence": "manual range start",
+      "instructions": [
+        {
+          "offset": 0,
+          "address": "0x100000",
+          "size": 5,
+          "bytes": "b8 07 00 00 00",
+          "mnemonic": "mov",
+          "operands": "eax, 7",
+          "groups": [],
+          "call": false,
+          "jump": false,
+          "ret": false,
+          "stop": false,
+          "conditional": false,
+          "targetAddress": null
+        },
+        {
+          "offset": 5,
+          "address": "0x100005",
+          "size": 2,
+          "bytes": "eb 00",
+          "mnemonic": "jmp",
+          "operands": "0x100007",
+          "groups": [
+            "jump"
+          ],
+          "call": false,
+          "jump": true,
+          "ret": false,
+          "stop": false,
+          "conditional": false,
+          "targetAddress": "0x100007"
+        },
+        {
+          "offset": 7,
+          "address": "0x100007",
+          "size": 1,
+          "bytes": "c3",
+          "mnemonic": "ret",
+          "operands": "",
+          "groups": [
+            "return"
+          ],
+          "call": false,
+          "jump": false,
+          "ret": true,
+          "stop": true,
+          "conditional": false,
+          "targetAddress": null
+        }
+      ],
+      "blocks": [
+        {
+          "id": "0x100000",
+          "start": "0x100000",
+          "fileOffset": 0,
+          "instructions": [
+            {
+              "offset": 0,
+              "address": "0x100000",
+              "size": 5,
+              "bytes": "b8 07 00 00 00",
+              "mnemonic": "mov",
+              "operands": "eax, 7",
+              "groups": [],
+              "call": false,
+              "jump": false,
+              "ret": false,
+              "stop": false,
+              "conditional": false,
+              "targetAddress": null
+            },
+            {
+              "offset": 5,
+              "address": "0x100005",
+              "size": 2,
+              "bytes": "eb 00",
+              "mnemonic": "jmp",
+              "operands": "0x100007",
+              "groups": [
+                "jump"
+              ],
+              "call": false,
+              "jump": true,
+              "ret": false,
+              "stop": false,
+              "conditional": false,
+              "targetAddress": "0x100007"
+            }
+          ],
+          "edges": [
+            {
+              "kind": "jump",
+              "to": "0x100007",
+              "targetAddress": "0x100007",
+              "resolved": true
+            }
+          ],
+          "end": "0x100006"
+        },
+        {
+          "id": "0x100007",
+          "start": "0x100007",
+          "fileOffset": 7,
+          "instructions": [
+            {
+              "offset": 7,
+              "address": "0x100007",
+              "size": 1,
+              "bytes": "c3",
+              "mnemonic": "ret",
+              "operands": "",
+              "groups": [
+                "return"
+              ],
+              "call": false,
+              "jump": false,
+              "ret": true,
+              "stop": true,
+              "conditional": false,
+              "targetAddress": null
+            }
+          ],
+          "edges": [],
+          "end": "0x100007"
+        }
+      ],
+      "references": [
+        {
+          "from": "0x100005",
+          "to": "0x100007",
+          "kind": "branch",
+          "targetOffset": 7,
+          "resolved": true
+        }
+      ],
+      "warnings": [],
+      "truncated": false,
+      "lifted": {
+        "schema": "browser-lab-block-ir-v1",
+        "engine": "Browser Lab bounded IR",
+        "scope": "Block-local bit-vectors; no cross-block phi, memory model, source-type or signature recovery",
+        "rows": [
+          {
+            "address": "0x100000",
+            "offset": 0,
+            "operation": "assign",
+            "ast": {
+              "kind": "move",
+              "width": 32,
+              "operands": [
+                {
+                  "text": "0x7",
+                  "constant": "0x7",
+                  "bits": 32,
+                  "kind": "constant",
+                  "definition": null
+                }
+              ]
+            },
+            "bits": 32,
+            "destination": "b0_rax_1",
+            "expression": "0x7",
+            "constant": "0x7",
+            "uses": [],
+            "text": "u32 b0_rax_1 = u32(0x7); // 0x7",
+            "evidence": "Exact width-bounded assignment for this supported operand form; local to this block",
+            "indirectTarget": null,
+            "block": "0x100000"
+          },
+          {
+            "address": "0x100005",
+            "offset": 5,
+            "operation": "branch",
+            "ast": null,
+            "bits": null,
+            "destination": null,
+            "expression": "0x100007",
+            "constant": null,
+            "uses": [],
+            "text": "goto L_100007;",
+            "evidence": "Capstone direct control target",
+            "indirectTarget": null,
+            "block": "0x100000"
+          },
+          {
+            "address": "0x100007",
+            "offset": 7,
+            "operation": "return",
+            "ast": null,
+            "bits": null,
+            "destination": null,
+            "expression": "input_rax",
+            "constant": null,
+            "uses": [],
+            "text": "return_site(input_rax); // conventional return register, signature unknown",
+            "evidence": "Return register shown by conventional ABI only; no recovered signature",
+            "indirectTarget": null,
+            "block": "0x100007"
+          }
+        ],
+        "indirectCandidates": [],
+        "coverage": {
+          "rows": 3,
+          "lifted": 3,
+          "opaque": 0
+        },
+        "truncated": false
+      },
+      "ranking": {
+        "score": 20,
+        "signals": [
+          {
+            "name": "seed",
+            "value": 20
+          },
+          {
+            "name": "incoming-direct-calls",
+            "value": 0
+          },
+          {
+            "name": "string-reference-candidates",
+            "value": 0
+          }
+        ],
+        "meaning": "Navigation evidence score, not probability or proof of a function"
+      }
+    }
+  ],
+  "decodedInstructions": 3,
+  "truncated": false,
+  "limits": {
+    "functions": 64,
+    "instructions": 4096,
+    "instructionsPerFunction": 1024,
+    "blocksPerFunction": 128,
+    "rangeBytes": 262144
+  },
+  "warnings": [
+    "Manual architecture/range: code and data are not distinguished automatically.",
+    "Function candidates come from the entry/start, symbols, direct calls and bounded register-held call constants. Indirect branches, jump tables, exceptions and stripped function boundaries are not fully recovered."
+  ]
+}

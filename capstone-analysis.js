@@ -119,7 +119,7 @@
  }
  function analyze(cs,bytes,metadata,options={}){
   const c=configuration(bytes,metadata,options),d=decoder(cs,c.architecture,c.endian),seeds=new Map(),functions=[],cache=new Map(),owners=new Map(),warnings=[];
-  let work=0,truncated=false;
+  let work=0,truncated=false;const irBudget={remaining:IR.FLOW_LIMITS.sharedInstructionVisits};
   function seed(offset,reason,name){if(offset===null||offset===undefined||!c.addressOf(offset))return;if(c.architecture==='arm64'&&BigInt(c.addressOf(offset))%4n)return;if(seeds.size>=LIMITS.functions&&!seeds.has(offset)){truncated=true;return;}const old=seeds.get(offset);if(!old)seeds.set(offset,{offset,reason,name:name||'sub_'+c.addressOf(offset).slice(2)});else if(name)old.name=name;}
   seed(c.start,c.manual||options.start?'manual range start':metadata.entryOffset===c.start?'entry point':'executable range start');
   for(const s of [...(metadata.symbols||[]),...(metadata.exports||[])])if(s.address&&(s.kind!=='import')&&(metadata.format!=='ELF'||s.type===2||s.ordinal!==undefined))seed(c.offsetOf(s.address),'symbol/export',s.name);
@@ -157,13 +157,13 @@
     const references=instructions.filter(i=>i.call||i.jump).map(i=>({from:i.address,to:i.targetAddress,kind:i.call?'call':'branch',targetOffset:i.targetAddress?c.offsetOf(i.targetAddress):null,resolved:!!i.targetAddress&&c.offsetOf(i.targetAddress)!==null}));
     const f={name:candidate.name,entry:c.addressOf(candidate.offset),offset:candidate.offset,evidence:candidate.reason,instructions,blocks:blocks.slice(0,LIMITS.blocksPerFunction),references,warnings:[...new Set(issues)].slice(0,32),truncated:!!pending.length||visited.size>=LIMITS.instructionsPerFunction||blocks.length>LIMITS.blocksPerFunction};
     if(!IR)throw Error('Bounded IR module is unavailable; no substitute analysis was run');
-    f.lifted=IR.liftFunction(f,c.architecture);
+    f.lifted=IR.liftFunction(f,c.architecture,{budget:irBudget});
     for(const target of f.lifted.indirectCandidates){
      const n=BigInt(target.to),offsets=[...new Set(c.regions.filter(r=>n>=r.address&&n<r.address+BigInt(r.size)).map(r=>r.offset+Number(n-r.address)))];
      if(offsets.length!==1||c.architecture==='arm64'&&n%4n)continue;
      const offset=offsets[0];if(owners.has(offset)&&owners.get(offset)!==offset)continue;
      target.targetOffset=offset;
-     if(target.kind==='call-candidate'){seed(offset,'block-local indirect call constant');target.admittedAsSeed=seeds.has(offset);}
+     if(target.kind==='call-candidate'){seed(offset,target.provenance==='cfg-agreement'?'CFG-agreed indirect call constant':'block-local indirect call constant');target.admittedAsSeed=seeds.has(offset);}
     }
     functions.push(f);
    }
@@ -172,9 +172,10 @@
   if(!functions.length)warnings.push('No seed produced a decoded function candidate. Check the architecture and mapped start.');
   warnings.push('Function candidates come from the entry/start, symbols, direct calls and bounded register-held call constants. Indirect branches, jump tables, exceptions and stripped function boundaries are not fully recovered.');
   if(truncated||work>=LIMITS.instructions)warnings.push('Recovery reached a declared work or function limit.');
+  if(functions.some(f=>f.lifted.dataflow.status==='budget-fallback'))warnings.push('CFG constant propagation reached a declared budget; affected functions retain only block-local facts.');
   const index=referenceIndex(bytes,metadata,c,functions);
-  for(const f of functions){const incoming=index.crossReferences.filter(r=>r.kind==='call'&&r.targetFunction===f.entry).length,strings=index.crossReferences.filter(r=>r.functionEntry===f.entry&&r.stringCandidate).length;const signals=[{name:'seed',value:f.evidence==='block-local indirect call constant'?5:20},{name:'incoming-direct-calls',value:Math.min(incoming,10)*2},{name:'string-reference-candidates',value:Math.min(strings,10)}];f.ranking={score:signals.reduce((n,s)=>n+s.value,0),signals,meaning:'Navigation evidence score, not probability or proof of a function'};}
-  return {...index,analysisVersion:'0.7.0',schema:'browser-lab-disassembly-v1',engine:'Capstone WASM',recovery:'Browser Lab bounded recursive descent + block-local IR call candidates',architecture:c.architecture,architectureSource:c.manual?'manual selection':'file headers',regions:c.regions.map(r=>({...r,address:hex(r.address)})),functions,decodedInstructions:work,truncated:truncated||work>=LIMITS.instructions,limits:LIMITS,warnings};
+  for(const f of functions){const incoming=index.crossReferences.filter(r=>r.kind==='call'&&r.targetFunction===f.entry).length,strings=index.crossReferences.filter(r=>r.functionEntry===f.entry&&r.stringCandidate).length;const signals=[{name:'seed',value:f.evidence.endsWith('indirect call constant')?5:20},{name:'incoming-direct-calls',value:Math.min(incoming,10)*2},{name:'string-reference-candidates',value:Math.min(strings,10)}];f.ranking={score:signals.reduce((n,s)=>n+s.value,0),signals,meaning:'Navigation evidence score, not probability or proof of a function'};}
+  return {...index,irWorkBudget:{limit:IR.FLOW_LIMITS.sharedInstructionVisits,used:IR.FLOW_LIMITS.sharedInstructionVisits-irBudget.remaining},analysisVersion:'0.8.0',schema:'browser-lab-disassembly-v1',engine:'Capstone WASM',recovery:'Browser Lab bounded recursive descent + bounded CFG-agreed IR call candidates',architecture:c.architecture,architectureSource:c.manual?'manual selection':'file headers',regions:c.regions.map(r=>({...r,address:hex(r.address)})),functions,decodedInstructions:work,truncated:truncated||work>=LIMITS.instructions,limits:LIMITS,warnings};
  }
  const api={analyze,configuration,decoder,referenceIndex,LIMITS};root.GhidraDisassembly=api;if(typeof module==='object'&&module.exports)module.exports=api;
 })(globalThis);

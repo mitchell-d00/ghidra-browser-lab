@@ -53,6 +53,7 @@
     }
     if(c.unresolvedReferences!==undefined&&(!Array.isArray(c.unresolvedReferences)||c.unresolvedReferences.length>4096||c.unresolvedReferences.some(r=>!r||!address(r.from)||!address(r.functionEntry)||!offset(r.fromOffset)||typeof r.kind!=='string'||r.kind.length>40||typeof r.reason!=='string'||r.reason.length>200)))throw Error('Invalid unresolved references');
     if(c.functionIndex!==undefined&&(!Array.isArray(c.functionIndex)||c.functionIndex.length>64||c.functionIndex.some(f=>!f||!address(f.entry)||typeof f.name!=='string'||f.name.length>1024||['incomingCalls','outgoingCalls','dataReferences'].some(k=>!Number.isInteger(f[k])||f[k]<0||f[k]>4096))))throw Error('Invalid function index');
+    if(c.irWorkBudget){const b=c.irWorkBudget,visits=c.functions.reduce((n,f)=>n+(f.lifted?.dataflow?.instructionVisits||0),0);if(b.limit!==131072||!Number.isInteger(b.used)||b.used<0||b.used>b.limit||b.used!==visits)throw Error('Invalid shared CFG work budget');}
     if(total>4096)throw Error('Oversized disassembly report');return c;
   }
   function validateEmulation(r,length){

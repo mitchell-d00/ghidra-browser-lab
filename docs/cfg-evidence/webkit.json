@@ -1,0 +1,44 @@
+{
+  "status": "PASS",
+  "browser": "webkit",
+  "checks": [
+    "old IR v1 investigation preserved, not recomputed",
+    "API v1 high-address CFG agreement and branch guards",
+    "visible touch demo, merge-block selection and source views",
+    "v2 IR bindings/guards/work pins in investigation and literal review",
+    "independent Python ZIP/member-hash inspection",
+    "fresh-context standalone import after actual HTTP shutdown",
+    "fresh CFG v2 analysis and export after disconnect",
+    "no host writes, external requests or page errors"
+  ],
+  "physicalIPad": "NOT_RUN",
+  "physicalPencil": "NOT_RUN",
+  "freshNativeGhidra": "NOT_RUN",
+  "buildManifest": {
+    "schema": 1,
+    "appRevision": "a94483ffeb3bc447df40",
+    "assets": {
+      "index.html": "9750670cb82f489f55dd00fa40f7261fded23088d1d7b59f72d284b19c0892f8",
+      "lab-api.js": "a7a96e1c36adaecb9a6d89539f6a8563b2cf423cd331d86a0544f7a28539d48c",
+      "app.js": "96e41b44a3a367eaeac0c57515a0c09c9fe573b623285cc4c33c059b6a15963d",
+      "analyzer.js": "a9507c3bda40725909f672639aa4055c36e7327b57bfb953ca1f5c06df549375",
+      "ghidra-exchange.js": "85bf679a7f1e9874bcaff459f9544dce2c5c50d94e5e2200afdf0a0cc300bb3d",
+      "bounded-ir.js": "9650b4bdc0d6afb37cc22e1d35f45037a867bd26c6e50521e4a05905768cc35f",
+      "workspace.js": "4da29ba59240320a6c04c52999c13faa1d3322606d7f6596771e0d1f10ab6cb3",
+      "python-client.js": "ff07097dadab67c8711c4ffb7fa22811fb5c7939f2a0c113ab03caedebf852fd",
+      "graph-view.js": "d7c2ae6c59d2992bd88e3df5c6dcf59424081a46d7a84a520f30cfb69ad15d29",
+      "ink.js": "6bae37c837878934e1bd7af2b0fedb84df296379e073f03296463020befa40b2",
+      "investigation.js": "0fa5058dd9c6e0e90bb6124e756c57b6c1b4d27975f7acccb9fa92d3699e7182",
+      "workbench.js": "833fc45a11cf635facb6e704f370015d8eccd0ad303ffc786fb4b29e27bb5510",
+      "emulation-ui.js": "fae4fb65f3989b6bb6a0277626d30f26547dc8a82abfbfa1bb79ac4ca047152d",
+      "exchange-ui.js": "1e5b3cfea6f2c6f37b78d32ce402c2133192c8f4b9db5771d8c6441ec5f6dc5a",
+      "navigation-ui.js": "d838ca9523af2b966c9fb04e2c549d929e46e52d663195a69873e39523e1fcd2",
+      "offline.js": "64c7becc0acd766663643fa35a36ddf41d5a4836ee945d59de5aabbb68a6cb85",
+      "style.css": "de0929475fb09386b5fc9e5faac6e1c7dce8b08c282447a4e35083c38cb789c3",
+      "python-runtime.bundle.js": "32325aa8f1b8cc1e2bee95b56f5359073b1ce7ac2bbc7f999bba169e8b4c3171"
+    },
+    "standaloneSha256": "96902ba4cbf326cd6d11781a593b1fc1631c7df19bff69ea6a13b811a300e6d1",
+    "sourceZipSha256": "b9ba02396440a3446f7404d6d33dfdb40795bc60a92830d0f813c87bc9b83468",
+    "offlineZipSha256": "e78b3b515b241e906e38f77f77bc7fb63058682c5cc336bbd74bf365d5a9bf1d"
+  }
+}

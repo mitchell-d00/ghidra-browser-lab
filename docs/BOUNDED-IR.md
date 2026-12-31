@@ -1,5 +1,7 @@
 # Bounded IR and candidate pseudocode, first slice
 
+This is the retained 0.7/block-local v1 account. Current 0.8 production adds the separate [CFG agreement and local-guard contract](CFG-DATAFLOW.md); its new source/schema does not retroactively change these v1 limits or qualification.
+
 Parent: Stage 4 source `11ccadb467140828519b05bd61940f29178cec5c` (PR #6, open at
 entry). This work is a separate version/stacked change, not a rewrite of retained
 Phase 1–4 qualification. The existing engines, file/work bounds, source labels,

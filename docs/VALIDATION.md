@@ -84,3 +84,7 @@ See [Stage 4](STAGE4.md), its [qualification receipt](stage4-qualification.json)
 ## Bounded IR and public automation API
 
 The [IR guide](BOUNDED-IR.md), [API contract](JAVASCRIPT-API.md), and [qualification receipt](analysis-api-qualification.json) describe the post-Stage-4 slice. The API-only browser driver uses actual Python/Capstone/Unicorn and completes after disconnection. Block-local arithmetic has 67 finite actual-Unicorn parity specimens, not general CPU-semantic proof. The first ready-worker cancellation failure and generation-guard repair are retained. Physical iPad/Pencil and a fresh native Ghidra invocation remain NOT_RUN.
+
+## Bounded CFG agreement and local guards
+
+See [CFG-DATAFLOW.md](CFG-DATAFLOW.md) and [cfg-qualification.json](cfg-qualification.json). The slice extends the pinned v1 baseline with declared agreement/fallback behavior and schema v2, retaining an isolated before/after external-edge module replay. The 152 concrete Unicorn path checks are separate from the prior 67 arithmetic specimens. Physical iPad/Pencil and fresh native Ghidra execution remain NOT_RUN.

@@ -1,0 +1,13 @@
+{
+  "scope": "pre-publication boundary probe",
+  "moduleSha256": "dc75261fb2bd5d8444c0928f20bc0d1264a469b5e4e0b1f1326b8ed9914b6928",
+  "inputHex": "b807000000747fc3",
+  "expected": "block-local fallback for an explicit branch destination missing from retained graph",
+  "observed": {
+    "status": "converged",
+    "returnConstants": [
+      "0x7"
+    ]
+  },
+  "limitation": "Observation under the earlier retained-explicit-edge model; not a complete native control-flow or historical replay claim"
+}

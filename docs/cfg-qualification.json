@@ -1,0 +1,168 @@
+{
+  "schema": 1,
+  "applicationVersion": "0.8.0",
+  "apiVersion": "1.0.0",
+  "irSchema": "browser-lab-cfg-ir-v2",
+  "parentCommit": "15411dc755681ee630f68f3cae778c4d7a0897a1",
+  "parentPullRequest": 7,
+  "status": "LOCAL_PASS_PHYSICAL_NOT_RUN",
+  "recordedAt": "2026-12-31T18:30:50.690987+00:00",
+  "testedAppRevision": "a94483ffeb3bc447df40",
+  "newCapabilities": [
+    "agreement-only register constants across retained resolved CFG edges",
+    "explicit predecessor bindings, conflicts and work counters",
+    "local CMP/TEST EQ/NE and ARM64 CBZ/CBNZ guards, no edge pruning",
+    "CFG-origin indirect call candidates under existing admission checks",
+    "visible four-block touch demo",
+    "v1 reader compatibility; v2 metadata in archives and literal review"
+  ],
+  "limits": {
+    "functions": 64,
+    "recoveryInstructionVisits": 4096,
+    "rowsPerFunction": 1024,
+    "blocksPerFunction": 128,
+    "cfgTransfersPerFunction": 2048,
+    "cfgExtraInstructionVisitsPerFunction": 32768,
+    "cfgExtraInstructionVisitsShared": 131072,
+    "fileBytes": 8388608
+  },
+  "fallbacks": [
+    "truncated/missing entry or incomplete block coverage",
+    "unresolved indirect branch",
+    "branch destination outside retained graph",
+    "incomplete fallthrough",
+    "work budget; discard all propagated cross-block facts"
+  ],
+  "executed": {
+    "cfgNative": {
+      "status": "PASS",
+      "nativePaths": 152,
+      "architectures": [
+        "x86",
+        "x86-64",
+        "arm64"
+      ],
+      "checks": [
+        "equal and conflicting joins",
+        "entry unknown and loop convergence",
+        "known guards do not prune edges",
+        "unsupported/call fact kills",
+        "bounded fallback drops transient facts",
+        "local CMP/TEST and ARM CBZ guards",
+        "x86 flag invalidation versus MOV preservation",
+        "CFG-origin call candidate seed",
+        "old IR v1 reader compatibility",
+        "import and global work-budget bounds"
+      ],
+      "physicalIPad": "NOT_RUN"
+    },
+    "priorIR": "67 actual-Unicorn arithmetic specimens and targeted controls PASS; separate count, not added to 152",
+    "nodePython": "PASS existing Node/browser-client/archive/exchange/API suites and 22 Python tests",
+    "engines": "PASS real Capstone/xref/Unicorn regression suites",
+    "browserCFG": {
+      "chromium": "PASS",
+      "headlessWebKit": "PASS",
+      "checks": [
+        "old IR v1 investigation preserved, not recomputed",
+        "API v1 high-address CFG agreement and branch guards",
+        "visible touch demo, merge-block selection and source views",
+        "v2 IR bindings/guards/work pins in investigation and literal review",
+        "independent Python ZIP/member-hash inspection",
+        "fresh-context standalone import after actual HTTP shutdown",
+        "fresh CFG v2 analysis and export after disconnect",
+        "no host writes, external requests or page errors"
+      ]
+    },
+    "browserRegressions": {
+      "chromium": [
+        "API-only PASS",
+        "workbench PASS",
+        "Phase 2 PASS",
+        "Phase 3 PASS",
+        "Stage 4 PASS"
+      ],
+      "headlessWebKit": [
+        "API-only PASS",
+        "workbench PASS",
+        "Phase 2 PASS",
+        "Phase 3 PASS",
+        "Stage 4 PASS"
+      ]
+    }
+  },
+  "retainedRecords": {
+    "baseline": "cfg-evidence/baseline.json; block-local v1 contract, requested extension rather than historical failure",
+    "legacyExpectation": "cfg-evidence/legacy-expectation-stop.log; first old producer assertion expected null, now v2 requires 7; frozen v1 reader check retained",
+    "externalEdge": "cfg-evidence/external-edge-before.json; initial explicit-edge-only model did not force fallback",
+    "pairedModuleReplay": "cfg-evidence/external-edge-replay.log; frozen before-module plus current harness; not a full historical UI/runtime replay"
+  },
+  "compatibility": {
+    "readsIR": [
+      "browser-lab-block-ir-v1",
+      "browser-lab-cfg-ir-v2"
+    ],
+    "v1ReportsRecomputedOnImport": false,
+    "old07ReaderCanReadV2": false,
+    "investigationFormat": "browser-lab-investigation-v2 unchanged",
+    "apiCommandsAndEnvelope": "1.0.0 unchanged"
+  },
+  "notRun": [
+    "physical iPadOS Safari qualification",
+    "physical Apple Pencil behavior",
+    "fresh native Ghidra invocation"
+  ],
+  "sourceSha256": {
+    "bounded-ir.js": "9650b4bdc0d6afb37cc22e1d35f45037a867bd26c6e50521e4a05905768cc35f",
+    "capstone-analysis.js": "7d7b4879b7e77bd223e883dae8825e184aa4207e5e060843037738a023436d17",
+    "workbench.js": "833fc45a11cf635facb6e704f370015d8eccd0ad303ffc786fb4b29e27bb5510",
+    "workspace.js": "4da29ba59240320a6c04c52999c13faa1d3322606d7f6596771e0d1f10ab6cb3",
+    "index.html": "b26a3fcead38427fa0f5a06d97524cf925ffcef36be18f8be3317408c2fd383c",
+    "investigation.js": "0fa5058dd9c6e0e90bb6124e756c57b6c1b4d27975f7acccb9fa92d3699e7182",
+    "tests/cfg.test.js": "e0d73fc06349f060aabe7ea66a88332910e89af48f0cdd22b31630e3cba2c20c",
+    "tests/cfg.browser.cjs": "bfc39fb3c16a49ae16fae26ad1e9e48257e9b942ac14a16dc6ddb657516d19c9",
+    "tests/ir.test.js": "cbdbb717d374bc52275b75b4e5b3ab6c8aa74a511b1dbe8d964eab5294db7192",
+    "tests/fixtures/ir-v1-jump-report.json": "255b06d69201f56bebe924979daa856f21a68c873788017b6b6801688ee292ff",
+    ".github/workflows/tests.yml": "dbcaa012484ac7c5eab0691693d126699a71bec247870055f5106761eebb195f",
+    ".github/workflows/pages.yml": "ddf84db3e66d01f0ece608982482c5d5449f42171492bcacb974a9008d37308e"
+  },
+  "evidenceSha256": {
+    "docs/cfg-evidence/baseline-report.json": "255b06d69201f56bebe924979daa856f21a68c873788017b6b6801688ee292ff",
+    "docs/cfg-evidence/baseline.json": "a00c02ecf6b5631da53bd80b69d3c65882fc9c1be11e9e02e9d046f8443eaee9",
+    "docs/cfg-evidence/bounded-ir-before-external-barrier.js": "dc75261fb2bd5d8444c0928f20bc0d1264a469b5e4e0b1f1326b8ed9914b6928",
+    "docs/cfg-evidence/cfg-investigation.zip": "9c3c34ccaffdc1f15eeac878564a08c9c3f1b914c2aa034dc43d1c64f5e2ad58",
+    "docs/cfg-evidence/chromium-api.log": "925a9dfd128ee7fc8d2d43428401dde1ad634d4bc97d8b101bd27a7e45807989",
+    "docs/cfg-evidence/chromium-outside-browser.json": "ff5b00918cc0953432623158b785164febb5eac87e222227ff3093a4b7440a1a",
+    "docs/cfg-evidence/chromium-phase2.log": "999fcbbbe0136292bd5af836ed7be293f4db690e437105cf156d837a8e179059",
+    "docs/cfg-evidence/chromium-phase3.log": "cc85ab578b2734615fdd2a1c6b53f22665f5a267efbec72197b834d8d7e78847",
+    "docs/cfg-evidence/chromium-stage4.log": "29fc08a04483bd6261af6d3fd7e3a93de87d853457a5c674a35532523d8ea91d",
+    "docs/cfg-evidence/chromium-workbench.log": "1bcb3e8b4ad9df6dd274701358acc3fba9eeec25f67accd6916b44d5184ff8e9",
+    "docs/cfg-evidence/chromium.json": "3027a60eac4a9a20f9fe9f3fa72844c432afa4cb4261585953fe3208188bde84",
+    "docs/cfg-evidence/disassembly.log": "c7420d73b6dc58e0747435111dd2b7c5c8dcb2e0a57883ca3309dabcb5d6b0a8",
+    "docs/cfg-evidence/emulation.log": "5fcdfd432c68d29ac8093f332e6717600a8e5044670a9ee9a9e0aaa1be4f0879",
+    "docs/cfg-evidence/external-edge-before.json": "662d0d828139cdaae2d9ae61bb738796f2867977f796882895dc9f927d0a50d6",
+    "docs/cfg-evidence/external-edge-replay.log": "89bb72ea95ed9ece6bc2388642a7f966d06c5e2bfb96dc8b63965b0e53388b59",
+    "docs/cfg-evidence/ir-regression.log": "3b3b2b3737128e5be25f83101a07012ff70eff549173edbdda88611444c7f460",
+    "docs/cfg-evidence/legacy-expectation-stop.log": "b14967050860c6088c16ae0df11450a0da3eb216571fddcab2e7cca4dae46244",
+    "docs/cfg-evidence/native-paths.json": "17e7dfa6d3cb84790f3f734212e21c3f1bb0c3ccb56aa6440d8561a941c786e4",
+    "docs/cfg-evidence/native-paths.log": "17e7dfa6d3cb84790f3f734212e21c3f1bb0c3ccb56aa6440d8561a941c786e4",
+    "docs/cfg-evidence/replay-external-barrier.cjs": "2717902eabac99690f3421f6614dabcab3d3d882d0f50eb21299e79170c26cfb",
+    "docs/cfg-evidence/unit.log": "ecba30b519755cc7edd0eed09942c501a07c9836f51d50c041f1b0bc8d04e472",
+    "docs/cfg-evidence/webkit-api.log": "3be3381dc976a2ba175ba49a3ba77fb97661fc282d326c82ddb58b7237396f11",
+    "docs/cfg-evidence/webkit-outside-browser.json": "ff5b00918cc0953432623158b785164febb5eac87e222227ff3093a4b7440a1a",
+    "docs/cfg-evidence/webkit-phase2.log": "16c558630d01096328a7fe0bc7f81c3505210b46bfc9ce9a31acb0921d1d04b4",
+    "docs/cfg-evidence/webkit-phase3.log": "dd79416b198664c98dacc73e9de1de5ebbdf4e04c7c2c6ae1fd592347fa4619e",
+    "docs/cfg-evidence/webkit-stage4.log": "ff0f851f5d065a420863288cbb40ed1e55fcb0e2be84ab339f8d4693d1eafe44",
+    "docs/cfg-evidence/webkit-workbench.log": "48a14e4df5daf34655dde25b1f7b1f69e60a16fde0bbaa428ee3542e7a7c8cdf",
+    "docs/cfg-evidence/webkit.json": "030f4ea48350f403498fd8cf54ba458aae9c160728d13693691f64408cdec97c",
+    "docs/cfg-evidence/xrefs.log": "c3c54d77ba04658a7e083aadb0ef4c0a8bf2dd553bca5285ab41d4eacd102d64"
+  },
+  "artifactBoundary": "Browser receipts retain their test-time build manifest. Later documentation/evidence changes source/offline ZIP identities but not the tested UI/engine asset revision. Final package hashes live in site/build-manifest.json, not recursively in this receipt.",
+  "notImplemented": [
+    "new architectures",
+    "larger-file/heavy mode",
+    "loaders/hooks",
+    "source-type recovery or general SSA/decompilation",
+    "WebLLM, MCP/WebSocket or cross-device control transport",
+    "new token-paginated query or agent-provenance API extension"
+  ]
+}

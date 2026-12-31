@@ -10,11 +10,11 @@ A touch-friendly static binary-inspection workbench with real Python in the brow
 | --- | --- | --- | --- |
 | 1 | **Browser decoder** | JavaScript on the device | Hex editor, limited x86 decoder, heuristic pseudocode, ASCII strings, patches and export; original four challenges |
 | 2 | **Pyodide Python** | Pinned CPython/WebAssembly in a Web Worker | PE, ELF and thin/universal Mach-O structures, mapped entries, symbols, PE imports/exports, ASCII/UTF-16 candidates, entropy, byte patterns and JSON reports |
-| 2 | **Capstone WASM** | Native Capstone decoder in that same worker | x86, x86-64 and little-endian ARM64 decoding; separately labeled, bounded Browser Lab function candidates, direct-call references and basic-block graphs; block-local bit-vector IR, candidate pseudocode and register-held call candidates |
+| 2 | **Capstone WASM** | Native Capstone decoder in that same worker | x86, x86-64 and little-endian ARM64 decoding; separately labeled, bounded Browser Lab function candidates, direct-call references and basic-block graphs; bounded CFG-agreed bit-vector IR, local branch guards, candidate pseudocode and register-held call candidates |
 | 2 | **Unicorn WASM** | Real Unicorn in that same worker, explicitly initialized | Bounded x86/x64/ARM64 guest stepping, registers, stack/scratch memory, breakpoints and saved traces; no OS or process loader |
 | 3 | **Real Ghidra** | Optional localhost connection to installed Java Ghidra | Genuine host-side decompilation, instruction listings, signatures/variables, callers/callees, references, basic blocks, symbols and memory regions; bounded annotation snapshots plus reviewed native-script proposal application |
 
-The middle tier has separately labeled engines with separate source labels. Capstone is an instruction decoder, not a decompiler or a complete function-recovery system. The Browser Lab recovery pass keeps indirect/out-of-window gaps explicit; a separate block-local IR pass can queue supported register-held call constants as candidates, with evidence retained. Engine selection is visible in the instruction-listing selector; the original decoder remains available.
+The middle tier has separately labeled engines with separate source labels. Capstone is an instruction decoder, not a decompiler or a complete function-recovery system. The Browser Lab recovery pass keeps indirect/out-of-window gaps explicit; a separate bounded IR pass can queue supported register-held call constants as candidates, with evidence retained. Engine selection is visible in the instruction-listing selector; the original decoder remains available.
 
 The Python worker runs **the same `lab_analysis.py` implementation used by the CLI**. It is not a JavaScript imitation of Python or a port of Ghidra. Python and Ghidra results occupy separate labeled sections. A Python startup failure stays visible; it never becomes a claimed Ghidra result. Saved/imported reports say **not rerun**.
 
@@ -95,7 +95,7 @@ The CLI refuses to overwrite an existing output file. UI reports and full worksp
 
 ## Limits and verification
 
-The parsers are bounded inspection helpers, not complete loaders. ELF extended numbering and dynamic-linker resolution, Mach-O universal slice selection and x86-64/ARM64 LC_UNIXTHREAD entry decoding are supported; dyld binding/export tries, chained fixups and signature verification are not implemented. Symbol and import tables may be absent or stripped. UTF-16 scanning currently recognizes printable ASCII-range characters encoded as UTF-16; overlapping candidates are possible. Entropy describes byte distribution and establishes neither encryption nor maliciousness. The original Python/browser toy decoders leave unsupported bytes as `db`. Capstone supplies real instruction decoding, but recovery is partial: jump tables, indirect calls, exception edges, stripped boundaries and architecture-specific loader behavior are not fully reconstructed. ARM/Thumb, big-endian ARM64 and other Capstone architectures are not exposed or qualified in this slice. Real Unicorn supplies explicitly bounded fragment emulation. The new block-local IR/pseudocode is limited to supported register forms; general symbolic execution, full SSA/type recovery and on-device source decompilation are not implemented.
+The parsers are bounded inspection helpers, not complete loaders. ELF extended numbering and dynamic-linker resolution, Mach-O universal slice selection and x86-64/ARM64 LC_UNIXTHREAD entry decoding are supported; dyld binding/export tries, chained fixups and signature verification are not implemented. Symbol and import tables may be absent or stripped. UTF-16 scanning currently recognizes printable ASCII-range characters encoded as UTF-16; overlapping candidates are possible. Entropy describes byte distribution and establishes neither encryption nor maliciousness. The original Python/browser toy decoders leave unsupported bytes as `db`. Capstone supplies real instruction decoding, but recovery is partial: jump tables, indirect calls, exception edges, stripped boundaries and architecture-specific loader behavior are not fully reconstructed. ARM/Thumb, big-endian ARM64 and other Capstone architectures are not exposed or qualified in this slice. Real Unicorn supplies explicitly bounded fragment emulation. The bounded CFG IR/pseudocode is limited to supported register forms and local equality guards; general symbolic execution, full SSA/type recovery and on-device source decompilation are not implemented.
 
 Reports cap tables at 512 rows and patterns at 512 hits. Capstone recovery caps executable ranges at 256 KiB around the entry/requested start, 64 candidates, 4,096 total instruction visits, 1,024 instructions and 128 blocks per candidate. The file limit remains 8 MiB pending physical-device performance work; this is not whole-binary recovery. The Ghidra export caps 50 functions, 120 instructions/function, 256 references/blocks/call links/variables per function and 512 symbols/memory regions. It reports truncation. Decompilation has a five-second per-function budget; the overall bridge invocation is bounded at 360 seconds. The UI rejects delayed reports after the loaded bytes change.
 
@@ -106,6 +106,7 @@ npm test
 npm run test:disassembly
 npm run test:emulation
 npm run test:ir
+npm run test:cfg
 npx playwright install --with-deps chromium webkit
 # Build the runtime/distribution first:
 npm run test:browser
@@ -201,3 +202,9 @@ Reference search results now offer a one-tap local candidate note and, with an e
 [JavaScript API 1.0.0](docs/JAVASCRIPT-API.md) · [IR/operand scope](docs/BOUNDED-IR.md) · [qualification and first failure](docs/analysis-api-qualification.json)
 
 An LLM with page-JavaScript access can call `await GhidraLab.ready()`, inspect `GhidraLab.commands()`, load supplied bytes and use the same workers as the UI. Results use copied, versioned success/error envelopes. Host annotations remain proposals; the API has no host-apply or arbitrary-script command. Candidate pseudocode now displays width-bounded expression ASTs and constant facts with source links, opaque operations and explicit block boundaries. General decompilation, loaders, new architectures and larger-file support remain future work.
+
+## CFG agreement and local branch guards (0.8.0)
+
+[Guide and bounds](docs/CFG-DATAFLOW.md) · [qualification](docs/cfg-qualification.json)
+
+Choose **CFG agreement demo** to inspect a four-block join, explicit-width merge bindings and readable local guards. The worklist retains a register constant only when every retained reachable predecessor agrees. Conflicts remain unknown; incomplete control flow and work limits trigger a declared block-local fallback. The existing `GhidraLab` API and portable investigations expose the same facts. Source types, general SSA/decompilation, larger files and remote-control transports remain future work.

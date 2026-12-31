@@ -20,12 +20,12 @@
     });
     return bundlePromise;
   }
-  function call(operation, payload, progress, timeout=30000) {
+  function call(operation, payload, progress, timeout=30000, transfer=[]) {
     return new Promise((resolve,reject) => {
       const id=++serial;
       const timer=setTimeout(()=>stop('Python timed out. Its worker was stopped; the browser decoder is still available.'),timeout);
       pending.set(id,{resolve,reject,progress,timer});
-      worker.postMessage({id,operation,...payload});
+      worker.postMessage({id,operation,...payload},transfer);
     });
   }
   async function ready(progress=()=>{}) {
@@ -49,6 +49,7 @@
   }
   root.GhidraPython={ready, cancel:stop, async analyze(bytes, original, filename, pattern, progress) {
     await ready(progress);
-    return call('analyze',{bytes:bytes.slice().buffer,original:original.slice().buffer,filename,pattern});
-  }};
+    const input=bytes.slice().buffer,prior=original.slice().buffer;
+    return call('analyze',{bytes:input,original:prior,filename,pattern},progress,30000,[input,prior]);
+  },async disassemble(bytes,filename,settings,progress){await ready(progress);const input=bytes.slice().buffer;return call('disassemble',{bytes:input,filename,settings},progress,30000,[input]);}};
 })(globalThis);

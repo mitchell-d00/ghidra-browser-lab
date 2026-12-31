@@ -21,14 +21,17 @@ jobs:
       - run: npm test
       - uses: actions/cache@v4
         with:
-          path: .cache/pyodide-core-314.0.7.tar.bz2
-          key: pyodide-314.0.7-2abdcc2e35208af4
+          path: |
+            .cache/pyodide-core-314.0.7.tar.bz2
+            .cache/capstone-js-5.0.9.tgz
+          key: workbench-pyodide-314.0.7-capstone-5.0.9
       - name: Build and check the pinned full runtime
         run: |
           python3 tools/build_python_runtime.py
           python3 tools/build_standalone.py --check
           python3 tools/build_distribution.py
           node --check site/service-worker.js
+          npm run test:disassembly
       - run: npx playwright install --with-deps chromium webkit
       - name: Chromium actual WebAssembly, offline and touch controls
         run: npm run test:browser

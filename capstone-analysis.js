@@ -1,0 +1,121 @@
+/* Bounded function candidates and control flow over the actual Capstone WASM C API. */
+(function(root){
+ 'use strict';
+ const LIMITS={functions:64,instructions:4096,instructionsPerFunction:1024,blocksPerFunction:128,rangeBytes:262144};
+ const U64=(1n<<64n)-1n,hex=n=>'0x'+BigInt(n).toString(16);
+ function integer(value,label){try{const n=BigInt(String(value));if(n<0n||n>U64)throw Error();return n;}catch{throw Error('Invalid '+label+'; use a nonnegative decimal or hex value');}}
+ function decoder(cs,architecture,endian){
+  if(cs.version()!==0x500)throw Error('Unsupported Capstone C API version');
+  if(architecture==='arm64'&&endian==='big')throw Error('Big-endian ARM64 decoding is not qualified by this workbench');
+  const modes={'x86':[cs.ARCH_X86,cs.MODE_32],'x86-64':[cs.ARCH_X86,cs.MODE_64],'arm64':[cs.ARCH_ARM64,cs.MODE_ARM|(endian==='big'?cs.MODE_BIG_ENDIAN:0)]};
+  if(!modes[architecture])throw Error('Supported architectures: x86, x86-64 and ARM64');
+  const d=new cs.Capstone(...modes[architecture]);d.option(cs.OPT_DETAIL,cs.OPT_ON);
+  const handle=cs.getValue(d.handle_ptr,'i32'),code=cs._malloc(16),cp=cs._malloc(4),sp=cs._malloc(4),ap=cs._malloc(8),ins=cs._cs_malloc(handle);
+  if(!ins){[code,cp,sp,ap].forEach(cs._free);d.close();throw Error('Capstone allocation failed');}
+  const api={one(bytes,offset,address){
+   const raw=bytes.subarray(offset,offset+(architecture==='arm64'?4:15));if(!raw.length)return null;
+   cs.writeArrayToMemory(raw,code);cs.setValue(cp,code,'i32');cs.setValue(sp,raw.length,'i32');cs.setValue(ap,address,'i64');
+   if(!cs._cs_disasm_iter(handle,cp,sp,ap,ins))return null;
+   // cs_insn's stable v5 prefix; architecture details are queried through the native C API.
+   const size=cs.getValue(ins+16,'i16');if(size<1||size>raw.length)throw Error('Invalid Capstone instruction size');
+   const mnemonic=cs.UTF8ToString(ins+42),operands=cs.UTF8ToString(ins+74);
+   const groups=[[cs.GRP_JUMP,'jump'],[cs.GRP_CALL,'call'],[cs.GRP_RET,'return'],[cs.GRP_IRET,'interrupt-return'],[cs.GRP_INT,'interrupt'],[cs.GRP_PRIVILEGE,'privileged']].filter(([id])=>id!==undefined&&cs._cs_insn_group(handle,ins,id)).map(([,name])=>name);
+   const call=groups.includes('call'),jump=groups.includes('jump'),ret=groups.includes('return')||groups.includes('interrupt-return');
+   const stop=ret||/^(?:hlt|ud2|int3|brk|udf)$/.test(mnemonic),unconditional=/^(?:jmp|ljmp|b|br|braa|brab)$/.test(mnemonic);
+   let target=null;if((call||jump)&&!/^(?:lcall|ljmp)$/.test(mnemonic)){
+    const operand=operands.split(',').at(-1).trim(),match=operand.match(/^#?(0x[0-9a-f]+|[0-9]+)$/i);
+    if(match){const n=BigInt(match[1]);if(n<=U64)target=hex(n);}
+   }
+   return {offset,address:hex(address),size,bytes:Array.from(raw.subarray(0,size),v=>v.toString(16).padStart(2,'0')).join(' '),mnemonic,operands,groups,call,jump,ret,stop,conditional:jump&&!unconditional,targetAddress:target};
+  },close(){cs._cs_free(ins,1);[code,cp,sp,ap].forEach(cs._free);d.close();}};
+  api.nextInstruction=(bytes,offset,address=BigInt(offset))=>{if(!(bytes instanceof Uint8Array)||!Number.isInteger(offset)||offset<0||offset>=bytes.length)throw Error('Invalid instruction file offset');const addr=integer(address,'program address');if(architecture==='arm64'&&addr%4n)throw Error('ARM64 address must be aligned to four bytes');return api.one(bytes,offset,addr);};
+  api.getGroups=instruction=>instruction.groups.slice();
+  api.disassembleRange=(bytes,{offset=0,length=bytes.length-offset,address=BigInt(offset),count=512}={})=>{
+   if(!Number.isInteger(offset)||offset<0||!Number.isInteger(length)||length<1||length>LIMITS.rangeBytes||offset+length>bytes.length||!Number.isInteger(count)||count<1||count>LIMITS.instructions)throw Error('Invalid disassembly range or instruction count');
+   let addr=integer(address,'program address'),at=offset;const rows=[],end=offset+length;
+   if(addr+BigInt(length)-1n>U64)throw Error('Program address range exceeds 64 bits');
+   while(at<end&&rows.length<count){const i=api.one(bytes,at,addr);if(!i||at+i.size>end)break;rows.push(i);at+=i.size;addr+=BigInt(i.size);}return rows;
+  };
+  return api;
+ }
+ function configuration(bytes,metadata,options={}){
+  const selected=options.architecture||'auto',architecture=selected==='auto'?({'AArch64':'arm64','x86':'x86','x86-64':'x86-64'}[metadata.architecture]):selected;
+  if(!architecture)throw Error('Architecture is unknown. Choose x86, x86-64 or ARM64 explicitly for raw bytes.');
+  const explicitStart=String(options.start??'').trim(),explicitBase=String(options.base??'').trim();
+  let regions=[],start;
+  if(selected!=='auto'||explicitBase){
+   start=explicitStart?Number(integer(explicitStart,'file offset')):(metadata.entryOffset??0);
+   if(!Number.isSafeInteger(start)||start<0||start>=bytes.length)throw Error('Start file offset is outside the file');
+   let address=explicitBase?integer(explicitBase,'program address'):metadata.entryOffset===start&&metadata.entryAddress?integer(metadata.entryAddress,'entry address'):BigInt(start);
+   regions=[{offset:start,size:Math.min(bytes.length-start,LIMITS.rangeBytes),address}];
+  }else{
+   for(const s of metadata.sections||[]){
+    const flags=BigInt(s.flags||0),code=metadata.format==='ELF'?!!(flags&4n):metadata.format==='PE'?!!(flags&0x20000000n):metadata.format==='Mach-O'?!!(flags&0x80000400n):false;
+    if(code&&s.size&&s.address)regions.push({offset:s.offset,size:s.size,address:BigInt(s.address)});
+   }
+   if(!regions.length&&metadata.format==='ELF')for(const s of metadata.segments||[])if(s.flags&1&&s.size)regions.push({offset:s.offset,size:s.size,address:BigInt(s.address)});
+   regions=regions.filter(r=>Number.isSafeInteger(r.offset)&&Number.isSafeInteger(r.size)&&r.offset>=0&&r.size>0&&r.offset+r.size<=bytes.length).slice(0,128);
+   start=explicitStart?Number(integer(explicitStart,'file offset')):metadata.entryOffset;
+   if(start===null||start===undefined)start=regions[0]?.offset;
+   const primary=regions.find(r=>start>=r.offset&&start<r.offset+r.size);
+   if(!primary)throw Error('Entry/start is not in a supported, file-backed executable range. Select a manual architecture and range to inspect raw code.');
+   let budget=LIMITS.rangeBytes;
+   regions=[primary,...regions.filter(r=>r!==primary)].map(r=>{const begin=r===primary?Math.max(r.offset,start-65536):r.offset,size=Math.min(r.offset+r.size-begin,budget);budget-=size;return {offset:begin,size,address:r.address+BigInt(begin-r.offset)};}).filter(r=>r.size>0);
+  }
+  if(!regions.length)throw Error('No supported executable ranges');
+  for(const r of regions)if(r.address+BigInt(r.size)-1n>U64)throw Error('Program address range exceeds 64 bits');
+  const atOffset=offset=>regions.find(r=>offset>=r.offset&&offset<r.offset+r.size);
+  const atAddress=address=>{const n=BigInt(address);return regions.find(r=>n>=r.address&&n<r.address+BigInt(r.size));};
+  const addressOf=offset=>{const r=atOffset(offset);return r?hex(r.address+BigInt(offset-r.offset)):null;};
+  const offsetOf=address=>{const r=atAddress(address);return r?r.offset+Number(BigInt(address)-r.address):null;};
+  if(architecture==='arm64'&&BigInt(addressOf(start))%4n)throw Error('ARM64 start address must be aligned to four bytes');
+  return {architecture,endian:metadata.endian||'little',regions,start,addressOf,offsetOf,manual:selected!=='auto'||!!explicitBase};
+ }
+ function analyze(cs,bytes,metadata,options={}){
+  const c=configuration(bytes,metadata,options),d=decoder(cs,c.architecture,c.endian),seeds=new Map(),functions=[],cache=new Map(),owners=new Map(),warnings=[];
+  let work=0,truncated=false;
+  function seed(offset,reason,name){if(offset===null||offset===undefined||!c.addressOf(offset))return;if(c.architecture==='arm64'&&BigInt(c.addressOf(offset))%4n)return;if(seeds.size>=LIMITS.functions&&!seeds.has(offset)){truncated=true;return;}const old=seeds.get(offset);if(!old)seeds.set(offset,{offset,reason,name:name||'sub_'+c.addressOf(offset).slice(2)});else if(name)old.name=name;}
+  seed(c.start,c.manual||options.start?'manual range start':metadata.entryOffset===c.start?'entry point':'executable range start');
+  for(const s of [...(metadata.symbols||[]),...(metadata.exports||[])])if(s.address&&(s.kind!=='import')&&(metadata.format!=='ELF'||s.type===2||s.ordinal!==undefined))seed(c.offsetOf(s.address),'symbol/export',s.name);
+  try{
+   for(const candidate of seeds.values()){
+    if(functions.length>=LIMITS.functions||work>=LIMITS.instructions){truncated=true;break;}
+    const visited=new Map(),pending=[candidate.offset],issues=[];
+    while(pending.length&&visited.size<LIMITS.instructionsPerFunction&&work<LIMITS.instructions){
+     let offset=pending.pop();
+     while(!visited.has(offset)&&visited.size<LIMITS.instructionsPerFunction&&work<LIMITS.instructions){
+      const address=c.addressOf(offset);if(!address)break;
+      if(owners.has(offset)&&owners.get(offset)!==offset){issues.push('Overlapping instruction target at '+hex(offset));break;}
+      let ins=cache.get(offset);
+      if(ins===undefined){ins=d.one(bytes,offset,BigInt(address));if(ins&&(!c.addressOf(offset+ins.size-1)||c.addressOf(offset+ins.size-1)!==hex(BigInt(address)+BigInt(ins.size-1))))ins=null;cache.set(offset,ins);if(ins&&Array.from({length:ins.size},(_,n)=>offset+n).some(n=>owners.has(n)&&owners.get(n)!==offset))ins=null;if(ins)for(let n=offset;n<offset+ins.size;n++)owners.set(n,offset);}
+      if(!ins){issues.push('Decode stopped at file offset '+hex(offset));break;}
+      visited.set(offset,ins);work++;
+      const target=ins.targetAddress?c.offsetOf(ins.targetAddress):null;
+      if(ins.call)seed(target,'direct call');
+      if(ins.jump){if(target!==null)pending.push(target);if(!ins.conditional)break;}
+      if(ins.stop)break;
+      offset+=ins.size;
+     }
+    }
+    if(!visited.size)continue;
+    const instructions=[...visited.values()].sort((a,b)=>a.offset-b.offset),leaders=new Set([candidate.offset]);
+    for(const i of instructions){if(i.jump){const to=i.targetAddress?c.offsetOf(i.targetAddress):null;if(visited.has(to))leaders.add(to);if(visited.has(i.offset+i.size))leaders.add(i.offset+i.size);}if((i.stop||i.jump&&!i.conditional)&&visited.has(i.offset+i.size))leaders.add(i.offset+i.size);}
+    const blocks=[];let block;
+    for(const i of instructions){if(!block||leaders.has(i.offset)||block.lastOffset!==i.offset){block={id:i.address,start:i.address,fileOffset:i.offset,instructions:[],edges:[]};blocks.push(block);}block.instructions.push(i);block.end=hex(BigInt(i.address)+BigInt(i.size-1));block.lastOffset=i.offset+i.size;if(i.jump||i.stop)block=null;}
+    const starts=new Map(blocks.map(b=>[b.fileOffset,b.id]));
+    for(const b of blocks){const last=b.instructions.at(-1);delete b.lastOffset;
+     if(last.jump){const offset=last.targetAddress?c.offsetOf(last.targetAddress):null;b.edges.push({kind:last.conditional?'taken':'jump',to:starts.get(offset)||null,targetAddress:last.targetAddress,resolved:starts.has(offset)});}
+     if(!last.stop&&(!last.jump||last.conditional)){const to=starts.get(last.offset+last.size);if(to)b.edges.push({kind:last.jump?'fallthrough':'flow',to,targetAddress:to,resolved:true});}
+    }
+    const references=instructions.filter(i=>i.call||i.jump).map(i=>({from:i.address,to:i.targetAddress,kind:i.call?'call':'branch',targetOffset:i.targetAddress?c.offsetOf(i.targetAddress):null,resolved:!!i.targetAddress&&c.offsetOf(i.targetAddress)!==null}));
+    functions.push({name:candidate.name,entry:c.addressOf(candidate.offset),offset:candidate.offset,evidence:candidate.reason,instructions,blocks:blocks.slice(0,LIMITS.blocksPerFunction),references,warnings:[...new Set(issues)].slice(0,32),truncated:!!pending.length||visited.size>=LIMITS.instructionsPerFunction||blocks.length>LIMITS.blocksPerFunction});
+   }
+  }finally{d.close();}
+  if(c.manual)warnings.push('Manual architecture/range: code and data are not distinguished automatically.');
+  if(!functions.length)warnings.push('No seed produced a decoded function candidate. Check the architecture and mapped start.');
+  warnings.push('Function candidates come from the entry/start, symbols and resolved direct calls. Indirect branches, jump tables, exceptions and stripped function boundaries are not fully recovered.');
+  if(truncated||work>=LIMITS.instructions)warnings.push('Recovery reached a declared work or function limit.');
+  return {schema:'browser-lab-disassembly-v1',engine:'Capstone WASM',recovery:'Browser Lab bounded recursive descent',architecture:c.architecture,architectureSource:c.manual?'manual selection':'file headers',regions:c.regions.map(r=>({...r,address:hex(r.address)})),functions,decodedInstructions:work,truncated:truncated||work>=LIMITS.instructions,limits:LIMITS,warnings};
+ }
+ const api={analyze,configuration,decoder,LIMITS};root.GhidraDisassembly=api;if(typeof module==='object'&&module.exports)module.exports=api;
+})(globalThis);

@@ -14,6 +14,7 @@ import struct
 
 MAX_BYTES = 8 * 1024 * 1024
 MAX_ROWS = 512
+SOURCE_SHA256 = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
 
 
 class FormatError(ValueError):
@@ -302,7 +303,7 @@ def decode_x86(data, start=0, limit=128, bits=64):
 def analyze(data, filename='sample.bin', pattern='', original=None):
     if not isinstance(data,bytes):data=bytes(data)
     if not 0<len(data)<=MAX_BYTES:raise ValueError('Input must be between 1 byte and 8 MiB')
-    result={'schema':'browser-lab-python-v1','engine':'Python static suite','filename':str(filename)[:130],
+    result={'schema':'browser-lab-python-v1','engine':'Python static suite','analysisVersion':'0.3.0','sourceSha256':SOURCE_SHA256,'filename':str(filename)[:130],
             'size':len(data),'sha256':hashlib.sha256(data).hexdigest(),'entropy':entropy(data),
             'format':'Raw bytes','architecture':'Unknown','sections':[],'segments':[],
             'symbols':[],'imports':[],'exports':[],'warnings':[]}

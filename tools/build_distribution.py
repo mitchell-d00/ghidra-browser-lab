@@ -9,7 +9,7 @@ import zipfile
 
 from build_standalone import ROOT, render
 
-ASSETS=('app.js','analyzer.js','workspace.js','python-client.js','style.css')
+ASSETS=('app.js','analyzer.js','workspace.js','python-client.js','graph-view.js','ink.js','investigation.js','workbench.js','offline.js','style.css')
 
 
 def main():
@@ -24,14 +24,20 @@ def main():
     (out/'Ghidra_Browser_Lab.html').write_text(render(args.python_bundle))
     (out/'Ghidra_Browser_Lab_Light.html').write_text(render(lightweight=True))
     shutil.copyfile(ROOT/'LICENSE',out/'LICENSE')
+    shutil.copytree(ROOT/'docs',out/'docs',dirs_exist_ok=True)
     shutil.copytree(ROOT/'browser/licenses',out/'browser/licenses',dirs_exist_ok=True)
     names=['index.html',*ASSETS,'python-runtime.bundle.js']
     hashes={name:hashlib.sha256((out/name).read_bytes()).hexdigest() for name in names}
     revision=hashlib.sha256(json.dumps(hashes,sort_keys=True).encode()).hexdigest()[:20]
+    stamped=page.replace('data-offline-cache="true"','data-offline-cache="true" data-offline-revision="'+revision+'"',1)
+    (out/'index.html').write_text(stamped)
+    hashes['index.html']=hashlib.sha256((out/'index.html').read_bytes()).hexdigest()
     (out/'service-worker.js').write_text('const CACHE='+json.dumps('ghidra-lab-'+revision)+''';
 const ASSETS='''+json.dumps(['./'+n for n in names])+''';
-self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('ghidra-lab-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+async function announce(data){for(const client of await self.clients.matchAll({includeUncontrolled:true}))client.postMessage({cache:CACHE,...data});}
+self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);let done=0;for(const asset of ASSETS){await cache.add(new Request(new URL(asset,self.location.href),{cache:'reload'}));await announce({type:'OFFLINE_PROGRESS',done:++done,total:ASSETS.length});}await self.skipWaiting();})()));
+self.addEventListener('message',event=>{if(event.data?.type!=='OFFLINE_STATUS'||!event.ports[0])return;event.waitUntil((async()=>{const cache=await caches.open(CACHE),present=await Promise.all(ASSETS.map(name=>cache.match(new URL(name,self.location.href))));event.ports[0].postMessage({cache:CACHE,ready:event.data.expected===CACHE&&present.every(Boolean),assets:ASSETS.length});})());});
+self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('ghidra-lab-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()).then(()=>announce({type:'OFFLINE_READY'}))));
 self.addEventListener('fetch',event=>{
  if(event.request.method!=='GET')return;
  const url=new URL(event.request.url),base=new URL('./',self.location.href);
@@ -43,8 +49,11 @@ self.addEventListener('fetch',event=>{
 ''')
     archive=out/'Ghidra_Browser_Lab_Offline.zip'
     with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
-        z.write(out/'Ghidra_Browser_Lab.html','Ghidra_Browser_Lab.html')
-        z.write(ROOT/'README.md','README.md');z.write(ROOT/'LICENSE','LICENSE')
+        entries={'Ghidra_Browser_Lab.html':out/'Ghidra_Browser_Lab.html','README.md':ROOT/'README.md','LICENSE':ROOT/'LICENSE','docs/VALIDATION.md':ROOT/'docs/VALIDATION.md','docs/phase1-qualification.json':ROOT/'docs/phase1-qualification.json','tests/fixtures/workbench.c':ROOT/'tests/fixtures/workbench.c'}
+        entries.update({str(p.relative_to(ROOT)):p for p in (ROOT/'browser/licenses').glob('*.txt')})
+        for name,path in sorted(entries.items()):
+            info=zipfile.ZipInfo(name,date_time=(2020,1,1,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED;info.external_attr=0o100644<<16
+            z.writestr(info,path.read_bytes(),compresslevel=9)
     manifest={'schema':1,'appRevision':revision,'assets':hashes,
               'standaloneSha256':hashlib.sha256((out/'Ghidra_Browser_Lab.html').read_bytes()).hexdigest(),
               'offlineZipSha256':hashlib.sha256(archive.read_bytes()).hexdigest()}

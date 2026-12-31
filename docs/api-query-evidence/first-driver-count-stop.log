@@ -1,0 +1,9 @@
+
+> ghidra-browser-lab@0.9.0 test:queries
+> node tests/queries.browser.cjs
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+true !== false
+
+    at /workspace/ghidra-pyodide-lab/tests/queries.browser.cjs:23:202

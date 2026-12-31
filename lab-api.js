@@ -1,9 +1,10 @@
 /* Supported same-page automation API. Not an HTTP service or a script sandbox. */
 (function(root){
  'use strict';
- const VERSION='1.0.0',MAX_BYTES=8*1024*1024;
- const READS=new Set(['status','missions','readBytes','report','pseudocode']);
- const COMMANDS=['status','missions','readBytes','report','pseudocode','load','loadMission','analyze','recover','select','annotate','patch','emulate','importGhidraReport','stageGhidraProposal','proposal','exportInvestigation','importInvestigation','save','cancel'];
+ const Q=root.GhidraLabQueries||(typeof module==='object'&&module.exports?require('./lab-queries.js'):null);
+ const VERSION='1.1.0',MAX_BYTES=8*1024*1024;
+ const READS=new Set(['status','missions','readBytes','report','pseudocode',...Q.COMMANDS]);
+ const COMMANDS=['status','missions','readBytes','report','pseudocode','load','loadMission','analyze','recover','select','annotate','patch','emulate','importGhidraReport','stageGhidraProposal','proposal','exportInvestigation','importInvestigation','save','cancel',...Q.COMMANDS];
  const fail=(message,code='INVALID_ARGUMENT')=>{throw Object.assign(Error(message),{code});};
  const object=p=>{if(!p||typeof p!=='object'||Array.isArray(p))fail('Parameters must be an object');return p;};
  const number=(v,name,min,max)=>{if(!Number.isSafeInteger(v)||v<min||v>max)fail(name+' must be an integer in ['+min+', '+max+']');return v;};
@@ -23,6 +24,7 @@
  }return result;}
  function validate(command,p){
   object(p);
+  if(Q.COMMANDS.includes(command))return Q.validate(command,p);
   switch(command){
    case 'load':return {name:string(p.name??'agent.bin','name',130),bytes:bytes(p.bytes),settings:settings(p.settings)};
    case 'loadMission':return {id:string(p.id,'id',80)};
@@ -60,7 +62,7 @@
     const result=await host.execute(command,parsed);return response(true,result);
    }catch(error){return response(false,error);}finally{if(acquired)busy=null;}
   }
-  const api={version:VERSION,commands:()=>({apiVersion:VERSION,commands:COMMANDS.slice(),access:'same-page JavaScript; no remote HTTP API',maxInputBytes:MAX_BYTES,hostEdits:'proposals only; no apply endpoint'}),request,ready:()=>request('status')};
+  const api={version:VERSION,commands:()=>({apiVersion:VERSION,commands:COMMANDS.slice(),access:'same-page JavaScript; no remote HTTP API',maxInputBytes:MAX_BYTES,hostEdits:'proposals only; no apply endpoint',queries:{...Q.LIMITS,cursors:'page-session and evidence-epoch bound'},originLabels:'unverified local routes; not authenticated agent identity'}),request,ready:()=>request('status')};
   for(const command of COMMANDS)api[command]=params=>request(command,params);
   return Object.freeze(api);
  }

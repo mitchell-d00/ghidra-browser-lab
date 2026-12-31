@@ -1,0 +1,407 @@
+{
+  "status": "PASS",
+  "browser": "chromium",
+  "apiVersion": "1.1.0",
+  "driver": "Public GhidraLab API for agent task; touch controls only for UI-origin comparison/undo; DOM output assertions",
+  "checks": [
+    "actual Python/Capstone retained report queries, exact high addresses",
+    "bounded string pages, graph and instruction slices",
+    "bounded wildcard byte scan with continuation",
+    "cursor query/evidence/session semantics",
+    "API/UI origins for notes, patches and NOT APPLIED host proposals",
+    "IndexedDB reload, legacy unknown origins and ZIP/hash/readable review",
+    "actual patch rejection/invalidation, UI undo, capped history with disclosed drops",
+    "fresh analysis/queries in standalone after actual HTTP shutdown",
+    "no host writes, external requests or page errors"
+  ],
+  "physicalIPad": "NOT_RUN_BY_THIS_DRIVER",
+  "physicalPencil": "NOT_RUN_BY_THIS_DRIVER",
+  "freshNativeGhidra": "NOT_RUN",
+  "calls": [
+    {
+      "command": "status",
+      "ok": true,
+      "bytes": 554
+    },
+    {
+      "command": "load",
+      "ok": true,
+      "bytes": 568
+    },
+    {
+      "command": "searchStrings",
+      "ok": false,
+      "error": {
+        "code": "NO_REPORT",
+        "message": "No current pythonResult; run or import its matching analysis explicitly"
+      },
+      "bytes": 159
+    },
+    {
+      "command": "getCandidateGraph",
+      "ok": false,
+      "error": {
+        "code": "NO_REPORT",
+        "message": "No current disassemblyResult; run or import its matching analysis explicitly"
+      },
+      "bytes": 164
+    },
+    {
+      "command": "getSummary",
+      "ok": true,
+      "bytes": 2898
+    },
+    {
+      "command": "searchStrings",
+      "ok": true,
+      "bytes": 12429,
+      "items": 100
+    },
+    {
+      "command": "searchStrings",
+      "ok": true,
+      "bytes": 3424,
+      "items": 25
+    },
+    {
+      "command": "searchStrings",
+      "ok": true,
+      "bytes": 473,
+      "items": 0
+    },
+    {
+      "command": "searchStrings",
+      "ok": true,
+      "bytes": 597,
+      "items": 1
+    },
+    {
+      "command": "searchBytes",
+      "ok": true,
+      "bytes": 554,
+      "items": 1
+    },
+    {
+      "command": "searchBytes",
+      "ok": true,
+      "bytes": 532,
+      "items": 0
+    },
+    {
+      "command": "listFunctions",
+      "ok": true,
+      "bytes": 804,
+      "items": 1
+    },
+    {
+      "command": "listFunctions",
+      "ok": true,
+      "bytes": 676,
+      "items": 1
+    },
+    {
+      "command": "disassembleRange",
+      "ok": true,
+      "bytes": 948,
+      "items": 1
+    },
+    {
+      "command": "disassembleRange",
+      "ok": true,
+      "bytes": 965,
+      "items": 1
+    },
+    {
+      "command": "disassembleRange",
+      "ok": false,
+      "error": {
+        "code": "INVALID_CURSOR",
+        "message": "Cursor belongs to different query parameters"
+      },
+      "bytes": 137
+    },
+    {
+      "command": "getCandidateGraph",
+      "ok": true,
+      "bytes": 887,
+      "items": 1
+    },
+    {
+      "command": "getReferences",
+      "ok": true,
+      "bytes": 904,
+      "items": 1
+    },
+    {
+      "command": "select",
+      "ok": false,
+      "error": {
+        "code": "OPERATION_FAILED",
+        "message": "Unknown view"
+      },
+      "bytes": 107
+    },
+    {
+      "command": "select",
+      "ok": true,
+      "bytes": 85
+    },
+    {
+      "command": "disassembleRange",
+      "ok": true,
+      "bytes": 965,
+      "items": 1
+    },
+    {
+      "command": "disassembleRange",
+      "ok": false,
+      "error": {
+        "code": "STALE_CURSOR",
+        "message": "Evidence changed or cursor belongs to another page session; restart the query"
+      },
+      "bytes": 168
+    },
+    {
+      "command": "listFunctions",
+      "ok": true,
+      "bytes": 804,
+      "items": 1
+    },
+    {
+      "command": "annotate",
+      "ok": true,
+      "bytes": 221
+    },
+    {
+      "command": "listFunctions",
+      "ok": false,
+      "error": {
+        "code": "STALE_CURSOR",
+        "message": "Evidence changed or cursor belongs to another page session; restart the query"
+      },
+      "bytes": 168
+    },
+    {
+      "command": "listAnnotations",
+      "ok": true,
+      "bytes": 556,
+      "items": 2
+    },
+    {
+      "command": "importGhidraReport",
+      "ok": true,
+      "bytes": 123
+    },
+    {
+      "command": "stageGhidraProposal",
+      "ok": true,
+      "bytes": 765
+    },
+    {
+      "command": "applyHostEdits",
+      "ok": false,
+      "error": {
+        "code": "UNKNOWN_COMMAND",
+        "message": "Unknown API command: applyHostEdits"
+      },
+      "bytes": 129
+    },
+    {
+      "command": "exportInvestigation",
+      "ok": true,
+      "bytes": 452566
+    },
+    {
+      "command": "save",
+      "ok": true,
+      "bytes": 143
+    },
+    {
+      "command": "listAnnotations",
+      "ok": true,
+      "bytes": 556,
+      "items": 2
+    },
+    {
+      "command": "proposal",
+      "ok": true,
+      "bytes": 765
+    },
+    {
+      "command": "importInvestigation",
+      "ok": true,
+      "bytes": 549
+    },
+    {
+      "command": "listAnnotations",
+      "ok": true,
+      "bytes": 383,
+      "items": 1
+    },
+    {
+      "command": "importInvestigation",
+      "ok": true,
+      "bytes": 560
+    },
+    {
+      "command": "patch",
+      "ok": false,
+      "error": {
+        "code": "OPERATION_FAILED",
+        "message": "Expected byte changed; patch rejected"
+      },
+      "bytes": 132
+    },
+    {
+      "command": "patchHistory",
+      "ok": true,
+      "bytes": 316,
+      "items": 0
+    },
+    {
+      "command": "patch",
+      "ok": true,
+      "bytes": 92
+    },
+    {
+      "command": "getSummary",
+      "ok": true,
+      "bytes": 999
+    },
+    {
+      "command": "getSummary",
+      "ok": true,
+      "bytes": 999
+    },
+    {
+      "command": "patchHistory",
+      "ok": true,
+      "bytes": 454,
+      "items": 1
+    },
+    {
+      "command": "searchBytes",
+      "ok": false,
+      "error": {
+        "code": "STALE_CURSOR",
+        "message": "Evidence changed or cursor belongs to another page session; restart the query"
+      },
+      "bytes": 168
+    },
+    {
+      "command": "getCandidateGraph",
+      "ok": false,
+      "error": {
+        "code": "NO_REPORT",
+        "message": "No current disassemblyResult; run or import its matching analysis explicitly"
+      },
+      "bytes": 164
+    },
+    {
+      "command": "patchHistory",
+      "ok": true,
+      "bytes": 570,
+      "items": 2
+    },
+    {
+      "command": "patch",
+      "ok": true,
+      "bytes": 91
+    },
+    {
+      "command": "patchHistory",
+      "ok": true,
+      "bytes": 570,
+      "items": 2
+    },
+    {
+      "command": "exportInvestigation",
+      "ok": true,
+      "bytes": 381698
+    },
+    {
+      "command": "importInvestigation",
+      "ok": true,
+      "bytes": 567
+    },
+    {
+      "command": "patch",
+      "ok": true,
+      "bytes": 90
+    },
+    {
+      "command": "patch",
+      "ok": true,
+      "bytes": 92
+    },
+    {
+      "command": "patch",
+      "ok": true,
+      "bytes": 92
+    },
+    {
+      "command": "patchHistory",
+      "ok": true,
+      "bytes": 3173,
+      "items": 20
+    },
+    {
+      "command": "patchHistory",
+      "ok": true,
+      "bytes": 3173,
+      "items": 20
+    },
+    {
+      "command": "importInvestigation",
+      "ok": true,
+      "bytes": 573
+    },
+    {
+      "command": "patch",
+      "ok": false,
+      "error": {
+        "code": "OPERATION_FAILED",
+        "message": "Patch history counter exhausted"
+      },
+      "bytes": 127
+    },
+    {
+      "command": "readBytes",
+      "ok": true,
+      "bytes": 90
+    },
+    {
+      "command": "patchHistory",
+      "ok": true,
+      "bytes": 3186,
+      "items": 20
+    },
+    {
+      "command": "status",
+      "ok": true,
+      "bytes": 536
+    },
+    {
+      "command": "importInvestigation",
+      "ok": true,
+      "bytes": 542
+    },
+    {
+      "command": "getSummary",
+      "ok": true,
+      "bytes": 3150
+    },
+    {
+      "command": "listAnnotations",
+      "ok": true,
+      "bytes": 556,
+      "items": 2
+    },
+    {
+      "command": "getReferences",
+      "ok": true,
+      "bytes": 904,
+      "items": 1
+    }
+  ]
+}

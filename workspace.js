@@ -65,7 +65,7 @@
   }
   function validate(value) {
     if(!value || value.schema!==1 || !(value.bytes instanceof ArrayBuffer) || !(value.original instanceof ArrayBuffer) ||
-      value.bytes.byteLength<1 || value.bytes.byteLength>8*1024*1024 || value.original.byteLength!==value.bytes.byteLength ||
+      value.bytes.byteLength<1 || value.bytes.byteLength>32*1024*1024 || value.original.byteLength!==value.bytes.byteLength ||
       typeof value.name!=='string' || value.name.length>130 || !Array.isArray(value.annotations) || value.annotations.length>500)
       throw Error('Invalid or oversized workspace');
     for(const n of value.annotations){GhidraExchange.validateOrigin(n?.origin);if(!n || typeof n.location!=='string'||n.location.length>100||typeof n.text!=='string'||n.text.length>2000)throw Error('Invalid annotation');}

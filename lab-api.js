@@ -2,7 +2,7 @@
 (function(root){
  'use strict';
  const Q=root.GhidraLabQueries||(typeof module==='object'&&module.exports?require('./lab-queries.js'):null);
- const VERSION='1.1.0',MAX_BYTES=8*1024*1024;
+ const VERSION='1.2.0',MAX_BYTES=32*1024*1024;
  const READS=new Set(['status','missions','readBytes','report','pseudocode',...Q.COMMANDS]);
  const COMMANDS=['status','missions','readBytes','report','pseudocode','load','loadMission','analyze','recover','select','annotate','patch','emulate','importGhidraReport','stageGhidraProposal','proposal','exportInvestigation','importInvestigation','save','cancel',...Q.COMMANDS];
  const fail=(message,code='INVALID_ARGUMENT')=>{throw Object.assign(Error(message),{code});};
@@ -43,7 +43,7 @@
     if(p.action==='register'){result.name=string(p.name,'name',8);result.value=string(p.value,'value',30);}
     if(['memory','writeMemory'].includes(p.action)){result.address=string(p.address,'address',30);if(p.action==='memory')result.length=number(p.length??64,'length',1,256);else result.hex=string(p.hex,'hex',768);}return result;
    }
-   case 'importInvestigation':return {bytes:bytes(p.bytes,40*1024*1024)};
+   case 'importInvestigation':return {bytes:bytes(p.bytes,128*1024*1024)};
    case 'importGhidraReport':return {report:structuredClone(object(p.report))};
    case 'stageGhidraProposal':return {address:string(p.address,'address',16),field:string(p.field,'field',8),value:p.value===null?null:string(p.value,'value')};
    case 'save':return {name:p.name===undefined?undefined:string(p.name,'name',120)};
@@ -62,7 +62,7 @@
     const result=await host.execute(command,parsed);return response(true,result);
    }catch(error){return response(false,error);}finally{if(acquired)busy=null;}
   }
-  const api={version:VERSION,commands:()=>({apiVersion:VERSION,commands:COMMANDS.slice(),access:'same-page JavaScript; no remote HTTP API',maxInputBytes:MAX_BYTES,hostEdits:'proposals only; no apply endpoint',queries:{...Q.LIMITS,cursors:'page-session and evidence-epoch bound'},originLabels:'unverified local routes; not authenticated agent identity'}),request,ready:()=>request('status')};
+  const api={version:VERSION,commands:()=>({apiVersion:VERSION,commands:COMMANDS.slice(),access:'same-page JavaScript; no remote HTTP API',maxInputBytes:MAX_BYTES,nativeBridgeMaxBytes:8*1024*1024,maxInvestigationBytes:128*1024*1024,listingWindowRows:128,hostEdits:'proposals only; no apply endpoint',queries:{...Q.LIMITS,cursors:'page-session and evidence-epoch bound'},originLabels:'unverified local routes; not authenticated agent identity'}),request,ready:()=>request('status')};
   for(const command of COMMANDS)api[command]=params=>request(command,params);
   return Object.freeze(api);
  }

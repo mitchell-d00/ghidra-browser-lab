@@ -1,0 +1,135 @@
+{
+  "schema": "browser-lab-large-file-qualification-v1",
+  "status": "LOCAL_PASS_PHYSICAL_NEW_BUILD_NOT_RUN",
+  "applicationVersion": "0.10.0",
+  "apiVersion": "1.2.0",
+  "sourceParent": "b4edbcb9fc215ac052b8e9f42bd57cb134fd762c",
+  "mergedParent": "92880cff3a7d868b08793fdb469bb3a2a4b7e5fb",
+  "sourceIdentity": "Resolve the enclosing Git commit for this receipt; listed source hashes pin the tested implementation. Parent is API 1.1, whose merge has an identical qualified tree.",
+  "appRevision": "a7ce349d1dc3a1668ea7",
+  "standaloneSha256": "0cdb0d428cbf70668bab59ef07b3986f814988ca378fab5355b878d58c95f518",
+  "sources": {
+    "analyzer.js": "a6766fed8e9a468a19a39011866a7d9b47104857ac60ec5773e10c5030990896",
+    "app.js": "47e40802f4dee2fe4d837482171db4f54d2d386a9b00b30665ab2124455d6cb0",
+    "workbench.js": "1980e9273b242ad0c678d156750d468b15996bd7bee0a0517a5d1c77246213b4",
+    "style.css": "3ae9efcb6609e0983d5f7b9ae5fe31e1b283722a490781e5ba4fd519d0041871",
+    "lab-api.js": "2e1cc23ed4d6cabdd01430c7ca971b051c17cea84c8face353244e3690c4e7a4",
+    "lab-queries.js": "7c08ac2e1bcb65491fa2c9d3234d85a3e0503164ceb2951c1148ce4393ae8526",
+    "workspace.js": "647e63c2e13396589b267b758b8533626a437a1c1b0aa09d071c6c155affc7fa",
+    "investigation.js": "995df44ad7b65d0b25888893bddcdce512ef18f79031638b903bcd8f7b54afbc",
+    "lab_analysis.py": "d7d20dd35d3a7cd3c3cce55309ef1ccc2d8254d517873345756e41dad7790936",
+    "python-worker.js": "b90ae9613697f4f37d173e3820577e0d76a9f5b914cf5ccce04eda752ef27d21",
+    "tests/large.test.js": "ade2bceb192388608c57336ddd28be5142d1d6f2a7d9de881a1af95e9f83b312",
+    "tests/test_large_analysis.py": "a6ea49beda3b2e9123401bb827ff1651329436e6884bef538ac832f8b3b2a53a",
+    "tests/large.browser.cjs": "31fc50c14f5e8b4958fc2b3185c58a2e4a949c0f81414ab279af1719e416ac00",
+    "tools/replay_large_boundary.cjs": "5ef1ea9c881a58e6f026024c9e06b3ebaa6272ad2102684e4583038bc3e6bcdd",
+    "tools/verify_large_investigation.py": "a82e917cc9de7eaf6a0a6603ab1e040ee95749dbd31be46877c7918c0eb2c638"
+  },
+  "bounds": {
+    "localInputBytes": 33554432,
+    "nativeBridgeUploadBytes": 8388608,
+    "investigationContainerBytes": 134217728,
+    "listingRenderedRows": 128,
+    "hexPageBytes": 256,
+    "browserRetainedAsciiCandidates": 200,
+    "queryInstructionRows": 50,
+    "capstoneRangeBytes": 262144,
+    "capstoneTotalInstructions": 4096,
+    "capstoneInstructionsPerCandidate": 1024,
+    "unicornFragmentBytes": 65536
+  },
+  "verification": {
+    "nodeAndPython": "PASS (24 Python tests plus old/new Node controls)",
+    "upperBoundary": "Exact 32 MiB workspace/API-offset acceptance and >32 MiB rejection controls in Node/Python; not physical maximum-size performance qualification",
+    "nativeEngineRegressions": "Actual Capstone/xref/Unicorn/IR/CFG passed; earlier 67 arithmetic specimens and 152 CFG paths remain distinct existing regression counts",
+    "chromium": "PASS",
+    "headlessWebKit": "PASS",
+    "existingBrowserSuites": [
+      "workbench",
+      "phase2",
+      "phase3",
+      "stage4",
+      "public-api",
+      "cfg",
+      "query-origins"
+    ],
+    "largeProbe": {
+      "bytes": 9438208,
+      "codeOffset": 9437184,
+      "instructionsBeforePatch": 801,
+      "maxRenderedInstructionRows": 128,
+      "navigationActionsWithoutRescan": 20,
+      "changedByteCacheRefreshes": 1,
+      "archiveBytes": 18881724,
+      "scope": "Actual Python/Capstone >9 MiB, late offsets/patches/search/notes, acknowledged IndexedDB restore, independent Python ZIP CRC/SHA/member/diff inspection, and fresh standalone recovery after actual HTTP shutdown"
+    },
+    "network": "No external requests, host writes or page exceptions in owned large-file tasks"
+  },
+  "physicalUserReport": {
+    "status": "USER_REPORTED_WORKING",
+    "quote": "Pen works iPad works",
+    "testedRevision": "unspecified",
+    "deviceAndSoftwareVersions": "unspecified",
+    "scope": "User-tested iPad and pen usability, not the new 32 MiB build or a full task matrix"
+  },
+  "notRun": [
+    "Direct physical qualification of the 0.10 build",
+    "Physical maximum-size/storage-pressure/palm-rejection matrix",
+    "Fresh native Ghidra invocation for this slice"
+  ],
+  "notImplemented": [
+    "Streaming/memory-mapped file access",
+    "SharedArrayBuffer/heavy-worker mode",
+    "Unlimited-size or whole-binary recovery",
+    "General graph/pseudocode virtualization",
+    "Additional architectures, loaders/hooks, arbitrary script console or new decompiler semantics"
+  ],
+  "retainedRecords": [
+    {
+      "path": "large-evidence/boundary-replay.json",
+      "meaning": "Isolated old/new API input-bound extension; old 8 MiB refusal was intentional, not a historical bug"
+    },
+    {
+      "path": "large-evidence/first-fixture-length-stop.log",
+      "meaning": "Fixture assigned a 17-byte string to a 16-byte slice; fixed with len(note). No parser repair"
+    },
+    {
+      "path": "large-evidence/first-browser-locator-stop.log",
+      "meaning": "Wrong export locator plus independent unhandled download wait; fixed driver locator and jointly awaited Promise.all"
+    }
+  ],
+  "evidence": {
+    "docs/large-evidence/boundary-replay.json": "b0c4f93c619475795e1a3c247d00cedbc9d0e0d7f04060c73c5c18ee2806ffe5",
+    "docs/large-evidence/cfg-final.log": "1a81445bbb45b0ccb4b00e2c41f90ba43d65f7b7b9b945b538367f3c279a8140",
+    "docs/large-evidence/chromium-api.log": "ce05c69f7677423e4b7559ddbb0cbd67f534bec1180347d25d5d83cb864d61d1",
+    "docs/large-evidence/chromium-cfg.log": "2f1acdb635fa27b7588d3c3a01df87a57f46fc963a905c859c20fde57394a1e9",
+    "docs/large-evidence/chromium-large.json": "1be72210d9e9c67f21cd5b892acebb47c9f273b845404c3ac918ce8da5871eeb",
+    "docs/large-evidence/chromium-large.log": "722c4b7071ee288b263ce0c1dce0a52d1cb07a1c664a333a3dd90eee65e622cf",
+    "docs/large-evidence/chromium-outside-browser.json": "292c0552cf0ab698c099bbe17008a4ea7345e6637f21e8395c03ebbef78565e4",
+    "docs/large-evidence/chromium-phase2.log": "1a53fdc06c5a78e3eda60f9c06c8d9c694bfc0a4c8f3b7d2e5a4fa35ba7f0fd7",
+    "docs/large-evidence/chromium-phase3.log": "ca1ac827f9a6cb6419aa0461c98e3a438cfe560f06114210a0efbbeb4f124f55",
+    "docs/large-evidence/chromium-queries.log": "5ef1e0c56955973276e2283bfc6de628b6559a6dd023e90ee57ac5ef70927fcc",
+    "docs/large-evidence/chromium-stage4.log": "a8cda5838b452bf931500e26a11b77e351677c56711321ceb946885ef5e0b132",
+    "docs/large-evidence/chromium-workbench.log": "cb12f9ca6860371f015bec9b919ce6a17ed0a8b8c59ecc9384c506db8eaabc8a",
+    "docs/large-evidence/disassembly-final.log": "1b84be204b7aa7bae32a444b3e0afd6e758779fdf3bcf49d601a6d0a58ed5ec9",
+    "docs/large-evidence/emulation-final.log": "88cb119c8f545374de673f2e0c928b7116c0bd3283d9d97dcc6442ff8a39f226",
+    "docs/large-evidence/first-browser-locator-stop.log": "ef477d326ddb1131f9ace682ba87341ea6dfabf6eba1075cd5b40d3b8376f9df",
+    "docs/large-evidence/first-fixture-length-stop.log": "acba1f6f5b9eb1bb473270a3c903b49818f56ce3ec1edb63428aa92c8b9c682e",
+    "docs/large-evidence/ir-final.log": "c53f1a3fbfb3f95fa42418b2468688035f7f22b269769b27644fd5606cd80f3d",
+    "docs/large-evidence/lab-api-1.1-baseline.js": "d136e39c0424c5a9cd764194af16b3daeb40c24f6b6393705a0b9e5bb2648e42",
+    "docs/large-evidence/runtime-build.log": "622e104a884119371e2cbc36cd87258016b5ad3c5b4c3dc269ea98fb4d1a329e",
+    "docs/large-evidence/unit-final.log": "9f8cfe635be0786389c9c600f49fe78497e7feb9d2f29aac8a0868ef61b342c5",
+    "docs/large-evidence/webkit-api.log": "34dc0c8a6949e22304a6c7995fa037353d12935c1270beadeb2ec4d2a87c1331",
+    "docs/large-evidence/webkit-cfg.log": "dd2c97aec70d7478fbdd8542d3cda7988f509457d84997f6c7a287e603e4e346",
+    "docs/large-evidence/webkit-large.json": "277a782afef00cbadd297d64d09798800ad93c5340664a9e0185bf958308d427",
+    "docs/large-evidence/webkit-large.log": "9d256a76c6814de40ae1a33a9f6f7be0e819991bf3e30efdc5ae48748fd8f620",
+    "docs/large-evidence/webkit-outside-browser.json": "292c0552cf0ab698c099bbe17008a4ea7345e6637f21e8395c03ebbef78565e4",
+    "docs/large-evidence/webkit-phase2.log": "06b5ef76b5dc4a5a25ec02c455041cf1ec4dde12cb1a169ad560415f27398752",
+    "docs/large-evidence/webkit-phase3.log": "85340a44c8fe5fff0ca7df0392e177e8d3f181f0401d9f52bf8b542240459168",
+    "docs/large-evidence/webkit-queries.log": "7aee003e80bd2925ad19eb1a4e62327e065d4f0899a8ddd7fbf919dd390c7162",
+    "docs/large-evidence/webkit-stage4.log": "6c049ac34afba8c4f262cc2ff9f82070a768317c312c036d4e18f3d88106f33c",
+    "docs/large-evidence/webkit-workbench.log": "2cc960ccc3d14a1c7c162c0c1ddbbda31680af2ad5c56da8b5b59bdde28068c4",
+    "docs/large-evidence/xrefs-final.log": "b5a95522d71d2c08db9e9f44ea66555c535062290240bf76525a6e9f8ec3ca2f"
+  },
+  "packageBoundary": "Evidence/docs are packaged after browser tests. Tested app JS/runtime/standalone and revision remain unchanged; final source/offline archive hashes are recorded separately to avoid recursive hashes."
+}

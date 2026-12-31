@@ -1,4 +1,6 @@
-# Focused agent queries — API 1.1 / application 0.9
+# Focused agent queries — introduced in API 1.1 / application 0.9
+
+Current input/container bounds are extended in [application 0.10 / API 1.2](LARGER-FILES.md). The query page/scan/cursor contract below remains; its earlier 8 MiB file bound is superseded.
 
 `window.GhidraLab` is the supported same-page API. This release is stacked on the
 0.8 CFG slice, parent `f43bf678f34472969a774a9397121bf7ab64a432`. It adds read

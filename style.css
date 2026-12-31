@@ -49,3 +49,5 @@ html{scroll-padding-top:var(--work-nav-height,150px)}#sourceName,#hexRows,#annot
 .search-result p{margin:.4rem 0}.search-result .action{margin-right:.5rem;min-height:44px}
 #analysisSearchResults{max-height:30rem;overflow:auto}#hostAnnotationReport .table-scroll{max-height:25rem;overflow:auto}
 #exchangeExpected{white-space:pre-wrap;overflow-wrap:anywhere}
+
+.listing-window-nav{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;position:sticky;top:0;z-index:2;padding:.6rem;background:var(--panel,#121a2b)}.listing-window-nav .action{min-height:44px}.listing-window-nav span{font-size:.8rem;overflow-wrap:anywhere}

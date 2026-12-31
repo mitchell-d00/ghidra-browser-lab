@@ -1,0 +1,20 @@
+
+> ghidra-browser-lab@0.10.0 test
+> node tests/browser.test.js && node tests/python-client.test.js && node tests/investigation.test.js && python3 -m unittest discover -s tests -p '*test*.py' && node tests/exchange.test.js && node tests/lab-api.test.js && node tests/queries.test.js && node tests/large.test.js
+
+Passed: browser decode, headers, strings, missions, patch, pseudocode
+Passed: cancellation during bundle loading and ready-worker handoff, no stale post/timer, restart
+PASS: investigation binary/notes/ink round trip, checksums, ZIP structure and path controls
+.................F......
+======================================================================
+FAIL: test_late_pattern_string_and_changes (test_large_analysis.LargeInputTests.test_late_pattern_string_and_changes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/ghidra-pyodide-lab/tests/test_large_analysis.py", line 19, in test_late_pattern_string_and_changes
+    self.assertEqual(report['size'], offset + 64)
+AssertionError: 9437249 != 9437248
+
+----------------------------------------------------------------------
+Ran 24 tests in 1.528s
+
+FAILED (failures=1)

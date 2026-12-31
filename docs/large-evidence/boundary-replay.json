@@ -1,0 +1,13 @@
+{
+  "schema": "browser-lab-file-boundary-replay-v1",
+  "baselineCommit": "b4edbcb9fc215ac052b8e9f42bd57cb134fd762c",
+  "baselineModuleSha256": "d136e39c0424c5a9cd764194af16b3daeb40c24f6b6393705a0b9e5bb2648e42",
+  "currentModuleSha256": "2e1cc23ed4d6cabdd01430c7ca971b051c17cea84c8face353244e3690c4e7a4",
+  "inputBytes": 9438208,
+  "baselineApi": "1.1.0",
+  "baselineResult": "Byte input is empty or oversized",
+  "currentApi": "1.2.0",
+  "currentResult": "accepted independent byte copy",
+  "classification": "declared input-bound extension, not an old contract defect",
+  "scope": "Isolated API load validator replay; current query validation supplied only for module initialization. Not a full historical runtime/UI replay."
+}

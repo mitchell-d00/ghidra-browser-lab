@@ -24,10 +24,10 @@
   if(command==='searchBytes'){
    const pattern=text(p.pattern,191,'pattern').trim().toUpperCase().split(/\s+/);
    if(!pattern.length||pattern.length>64||pattern.some(x=>!(/^(?:[0-9A-F]{2}|\?\?)$/.test(x))))error('Use 1–64 hex byte tokens or ?? wildcards');q.pattern=pattern.join(' ');
-   q.offset=integer(p.offset??0,0,8*1024*1024-1,'offset');if(p.end!==undefined)q.end=integer(p.end,1,8*1024*1024,'end');
+   q.offset=integer(p.offset??0,0,32*1024*1024-1,'offset');if(p.end!==undefined)q.end=integer(p.end,1,32*1024*1024,'end');
   }
   if(['disassembleRange','getCandidateGraph'].includes(command))q.functionIndex=integer(p.functionIndex??0,0,63,'functionIndex');
-  if(command==='disassembleRange')q.offset=integer(p.offset??0,0,8*1024*1024-1,'offset');
+  if(command==='disassembleRange')q.offset=integer(p.offset??0,0,32*1024*1024-1,'offset');
   if(command==='getReferences'){
    if(p.address!==undefined){const a=text(p.address,18,'address');if(!/^0x[0-9a-f]{1,16}$/i.test(a))error('address must be an exact 0x-prefixed 64-bit hex string');q.address='0x'+BigInt(a).toString(16);}
    q.direction=p.direction??'either';if(!['from','to','either'].includes(q.direction))error('Unknown reference direction');

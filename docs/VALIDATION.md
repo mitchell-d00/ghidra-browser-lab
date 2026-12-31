@@ -105,3 +105,16 @@ USER_REPORTED_WORKING for iPad and pen, exact tested revision unspecified. This
 additive report does not rewrite earlier pinned NOT_RUN receipts. Direct physical
 testing of the new unmerged API build and detailed pressure/palm/storage/task
 qualification remain pending in the [worksheet](STAGE4-IPAD-CHECKLIST.md).
+
+
+## Larger local files and listing windows (0.10)
+
+See [LARGER-FILES.md](LARGER-FILES.md) and [large-file-qualification.json](large-file-qualification.json).
+The new bounded local file path accepts 32 MiB, keeps the native bridge at 8 MiB,
+and renders Capstone instructions in 128-row windows. Cache diagnostics distinguish
+navigation reuse from revision invalidation. The repeatable owned input places
+code above 9 MiB and exercises real Python/Capstone, exact addresses, late patches,
+annotations, IndexedDB and offline archive/worker re-entry. Upper-limit acceptance
+in Node/workspace controls is separate from the >9 MiB browser probe. Neither
+establishes physical iPad capacity, streaming, full-binary recovery or new emulator
+semantics. Earlier qualification files remain the historical pins they describe.

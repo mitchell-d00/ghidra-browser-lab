@@ -1,0 +1,7 @@
+'use strict';
+// One isolated input-bound extension, not a reconstruction of the old UI/runtime.
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),crypto=require('node:crypto'),assert=require('node:assert/strict'),root=path.resolve(__dirname,'..'),file=path.join(root,'docs/large-evidence/lab-api-1.1-baseline.js'),source=fs.readFileSync(file,'utf8');
+const context={GhidraLabQueries:require('../lab-queries.js'),Uint8Array,structuredClone,atob,btoa};vm.createContext(context);vm.runInContext(source,context);const old=context.GhidraLabAPI,current=require('../lab-api.js'),bytes=new Uint8Array(9*1024*1024+1024);let before;
+try{old.validate('load',{bytes});before='accepted';}catch(e){before=e.message;}
+assert.match(before,/oversized/);const after=current.validate('load',{bytes});assert.equal(after.bytes.length,bytes.length);
+const r={schema:'browser-lab-file-boundary-replay-v1',baselineCommit:'b4edbcb9fc215ac052b8e9f42bd57cb134fd762c',baselineModuleSha256:crypto.createHash('sha256').update(source).digest('hex'),currentModuleSha256:crypto.createHash('sha256').update(fs.readFileSync(path.join(root,'lab-api.js'))).digest('hex'),inputBytes:bytes.length,baselineApi:old.VERSION,baselineResult:before,currentApi:current.VERSION,currentResult:'accepted independent byte copy',classification:'declared input-bound extension, not an old contract defect',scope:'Isolated API load validator replay; current query validation supplied only for module initialization. Not a full historical runtime/UI replay.'};console.log(JSON.stringify(r,null,2));

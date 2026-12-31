@@ -1,0 +1,26 @@
+
+> ghidra-browser-lab@0.10.0 test:cfg
+> node tests/cfg.test.js
+
+{
+  "status": "PASS",
+  "nativePaths": 152,
+  "architectures": [
+    "x86",
+    "x86-64",
+    "arm64"
+  ],
+  "checks": [
+    "equal and conflicting joins",
+    "entry unknown and loop convergence",
+    "known guards do not prune edges",
+    "unsupported/call fact kills",
+    "bounded fallback drops transient facts",
+    "local CMP/TEST and ARM CBZ guards",
+    "x86 flag invalidation versus MOV preservation",
+    "CFG-origin call candidate seed",
+    "old IR v1 reader compatibility",
+    "import and global work-budget bounds"
+  ],
+  "physicalIPad": "NOT_RUN"
+}

@@ -1,0 +1,52 @@
+
+> ghidra-browser-lab@0.10.0 test:large
+> node tests/large.browser.cjs
+
+{
+  "status": "PASS",
+  "browser": "chromium",
+  "apiVersion": "1.2.0",
+  "specimen": {
+    "size": 9438208,
+    "codeOffset": 9437184,
+    "originalSha256": "a63f7bb82740de4808fcc4b18dacb4e524ff7f2580a92e42786ad0fb2bb92734",
+    "description": "Owned generated zero-filled binary, 800 NOP + RET and a late ASCII note"
+  },
+  "measurements": {
+    "load": {
+      "ok": true,
+      "size": 9438208,
+      "ms": 122.10000000149012
+    },
+    "navigation": {
+      "actions": 20,
+      "ms": 156.20000000298023
+    },
+    "python": {
+      "ok": true,
+      "size": 9438208,
+      "sha256": "a63f7bb82740de4808fcc4b18dacb4e524ff7f2580a92e42786ad0fb2bb92734",
+      "ms": 10240.10000000149
+    },
+    "recovery": {
+      "ok": true,
+      "functions": 1,
+      "instructions": 801,
+      "ms": 3254.60000000149
+    },
+    "archiveBytes": 18881724
+  },
+  "checks": [
+    "32 MiB local capability and >32 MiB rejection before load",
+    "actual >9 MiB Python and Capstone, high-offset patch/search/notes",
+    "navigation reuses cached browser scan; byte change invalidates cache once",
+    "128-row listing paging, exact high address and linked off-page selection",
+    "IndexedDB restored late selection and annotations",
+    ">18 MiB ZIP independent Python/member-hash review and import with original/current bytes",
+    "fresh standalone recovery after actual HTTP host shutdown",
+    "no external requests, host writes or page errors"
+  ],
+  "physicalUserReport": "iPad and pen working, revision unspecified; not measured by this driver",
+  "directPhysicalThisBuild": "NOT_RUN",
+  "freshNativeGhidra": "NOT_RUN"
+}

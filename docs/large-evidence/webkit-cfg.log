@@ -1,0 +1,21 @@
+
+> ghidra-browser-lab@0.10.0 test:cfg-browser
+> node tests/cfg.browser.cjs
+
+{
+  "status": "PASS",
+  "browser": "webkit",
+  "checks": [
+    "old IR v1 investigation preserved, not recomputed",
+    "API v1 high-address CFG agreement and branch guards",
+    "visible touch demo, merge-block selection and source views",
+    "v2 IR bindings/guards/work pins in investigation and literal review",
+    "independent Python ZIP/member-hash inspection",
+    "fresh-context standalone import after actual HTTP shutdown",
+    "fresh CFG v2 analysis and export after disconnect",
+    "no host writes, external requests or page errors"
+  ],
+  "physicalIPad": "NOT_RUN",
+  "physicalPencil": "NOT_RUN",
+  "freshNativeGhidra": "NOT_RUN"
+}

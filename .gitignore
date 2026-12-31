@@ -7,3 +7,8 @@ test-results/
 python-runtime.bundle.js
 
 node_modules/
+
+# Optional source-launcher builds and their native-WASM test assets.
+/python-runtime.bundle.json
+/capstone.cjs
+/capstone.wasm

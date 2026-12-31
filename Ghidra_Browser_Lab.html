@@ -338,7 +338,7 @@ html{scroll-padding-top:var(--work-nav-height,150px)}#sourceName,#hexRows,#annot
   }
   function attach(view,host){
    const svg=element('svg',{'data-ink-canvas':String(++nextId),'aria-label':'Vector annotation layer',class:'ink-overlay'});surfaces.set(view,{host,svg});host.classList.add('ink-surface');
-   function relative(event,anchor){const r=measure(anchor,view);return [Math.max(-2,Math.min(3,Math.round((event.clientX-r.left)/r.width*10000)/10000)),Math.max(-128,Math.min(128,Math.round((event.clientY-r.top)/r.height*10000)/10000)),Math.max(0,Math.min(1,event.pressure||.5))];}
+   function relative(event,anchor){const r=measure(anchor,view);return [Math.max(-2,Math.min(3,Math.round((event.clientX-r.left)/r.width*10000)/10000)),Math.max(-128,Math.min(128,Math.round((event.clientY-r.top)/r.height*10000)/10000)),Math.max(0,Math.min(1,Number.isFinite(event.pressure)?event.pressure:.5))];}
    let drawingAnchor,pointer;
    host.addEventListener('pointerdown',e=>{if(!visible||tool==='navigate'||e.button>0||draft)return;const anchor=anchors(host,view).find(a=>{const r=a.element.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;});if(!anchor)return;
     e.preventDefault();drawingAnchor=anchor;pointer=e.pointerId;draft={view,source:anchor.source,anchor:anchor.key,tool,points:[relative(e,anchor)]};try{host.setPointerCapture(pointer);}catch{}refresh();});

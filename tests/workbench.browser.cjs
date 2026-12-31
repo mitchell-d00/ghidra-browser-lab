@@ -109,7 +109,7 @@ const server=http.createServer((req,res)=>{
   await page.locator('#inkTool').selectOption('navigate');await page.locator('#hideInk').check();assert.equal(await page.locator('#hexRows [data-ink-canvas]').evaluate(el=>getComputedStyle(el).visibility),'hidden');await page.locator('#hideInk').uncheck();await page.locator('[data-tab="disasm"]').click();
   await page.locator('#inkTool').selectOption('arrow');await page.locator('#disasm').scrollIntoViewIfNeeded();
   const instructionRow=await page.locator('#disasm .ins-row').first().boundingBox();
-  await page.locator('#disasm').evaluate((host,r)=>{const send=(type,x,y,pressure)=>host.dispatchEvent(new PointerEvent(type,{pointerId:42,pointerType:'pen',bubbles:true,cancelable:true,clientX:x,clientY:y,pressure,button:0}));send('pointerdown',r.x+40,r.y+12,.3);send('pointermove',r.x+90,r.y+22,.7);send('pointerup',r.x+130,r.y+27,.4);},instructionRow);
+  await page.locator('#disasm').evaluate((host,r)=>{const send=(type,x,y,pressure)=>host.dispatchEvent(new PointerEvent(type,{pointerId:42,pointerType:'pen',bubbles:true,cancelable:true,clientX:x,clientY:y,pressure,button:0}));send('pointerdown',r.x+40,r.y+12,.3);send('pointermove',r.x+90,r.y+22,.7);send('pointerup',r.x+130,r.y+27,0);},instructionRow);
   assert.equal(await page.locator('#disasm [data-ink-mark="arrow"]').count(),1);
   await page.locator('#leaveInkMode').click();assert.equal(await page.locator('#inkTool').inputValue(),'navigate');
   await page.locator('#workMode').check();await page.setViewportSize({width:1180,height:820});await page.locator('#splitView').check();
@@ -120,7 +120,7 @@ const server=http.createServer((req,res)=>{
   await page.locator('#projectName').fill('Owned ARM64 investigation');
   const bundleDownload=page.waitForEvent('download');await page.locator('#exportInvestigation').click();const bundlePath=path.join(output,'investigation.zip');await (await bundleDownload).saveAs(bundlePath);
   const bundleBytes=fs.readFileSync(bundlePath);const investigation=await require('../investigation.js').unpack(bundleBytes.buffer.slice(bundleBytes.byteOffset,bundleBytes.byteOffset+bundleBytes.byteLength));
-  assert.equal(investigation.ink.length,2);assert.equal(investigation.disassemblyResult.engine,'Capstone WASM');assert.equal(investigation.investigationManifest.architecture,'arm64');assert.equal(investigation.investigationManifest.analysisPasses[0].engine,'Capstone WASM');assert.ok(investigation.ink.some(s=>s.source==='capstone'&&s.points.some(p=>Math.abs(p[2]-.7)<.01)));
+  assert.equal(investigation.ink.length,2);assert.equal(investigation.disassemblyResult.engine,'Capstone WASM');assert.equal(investigation.investigationManifest.architecture,'arm64');assert.equal(investigation.investigationManifest.analysisPasses[0].engine,'Capstone WASM');assert.ok(investigation.ink.some(s=>s.source==='capstone'&&s.points.some(p=>Math.abs(p[2]-.7)<.01)));assert.ok(investigation.ink.some(s=>s.source==='capstone'&&s.points.at(-1)[2]===0));
   await page.getByRole('button',{name:/The Vault/}).click();await page.locator('#workspaceInput').setInputFiles(bundlePath);
   await page.waitForFunction(()=>document.querySelector('#filename').textContent==='arm64-branch.bin');
   assert.equal(await page.locator('#projectName').inputValue(),'Owned ARM64 investigation');assert.match(await page.locator('#candidateCount').innerText(),/saved report, not rerun/);

@@ -24,7 +24,10 @@ jobs:
           path: |
             .cache/pyodide-core-314.0.7.tar.bz2
             .cache/capstone-js-5.0.9.tgz
-          key: workbench-pyodide-314.0.7-capstone-5.0.9
+            .cache/unicorn-js-2.1.4.tgz
+            .cache/unicorn-wrapper-source.tar.gz
+            .cache/unicorn-engine-source.tar.gz
+          key: workbench-pyodide-314.0.7-capstone-5.0.9-unicorn-2.1.4
       - name: Build and check the pinned full runtime
         run: |
           python3 tools/build_python_runtime.py
@@ -32,11 +35,12 @@ jobs:
           python3 tools/build_distribution.py
           node --check site/service-worker.js
           npm run test:disassembly
+          npm run test:emulation
       - run: npx playwright install --with-deps chromium webkit
       - name: Chromium actual WebAssembly, offline and touch controls
-        run: npm run test:browser
+        run: npm run test:browser && npm run test:phase2
       - name: WebKit actual WebAssembly, offline and touch controls
-        run: BROWSER=webkit npm run test:browser
+        run: BROWSER=webkit npm run test:browser && BROWSER=webkit npm run test:phase2
       - uses: actions/upload-artifact@v4
         if: always()
         with:

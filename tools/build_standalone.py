@@ -4,7 +4,7 @@ import argparse
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
-SCRIPTS=('analyzer.js','workspace.js','python-client.js','graph-view.js','ink.js','investigation.js','workbench.js','app.js','offline.js')
+SCRIPTS=('analyzer.js','workspace.js','python-client.js','graph-view.js','ink.js','investigation.js','workbench.js','emulation-ui.js','app.js','offline.js')
 
 
 def render(python_bundle=None, lightweight=False):

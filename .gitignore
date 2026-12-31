@@ -12,3 +12,6 @@ node_modules/
 /python-runtime.bundle.json
 /capstone.cjs
 /capstone.wasm
+
+/unicorn_x86.cjs
+/unicorn_aarch64.cjs

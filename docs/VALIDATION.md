@@ -1,3 +1,10 @@
+> The sections below retain the Phase 1 historical record under its original pins.
+> Phase 2 adds explicit Unicorn guest execution and richer Mach-O inspection; see
+> [Phase 2 bounds and retained fixes](PHASE2.md) and
+> [Phase 2 qualification](phase2-qualification.json).
+> User report: basic iPad loading/use worked in the ChatGPT in-app browser.
+> Physical Pencil, full Safari-app testing, offline reload and new stepping remain NOT_RUN.
+
 # Workbench validation record
 
 This record distinguishes executed checks from deployment availability and physical-device coverage. The Python suite and browser runtime are bounded static analyzers; nothing here executes an inspected program.

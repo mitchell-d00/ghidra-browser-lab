@@ -227,58 +227,164 @@ def parse_pe(data):
     return result
 
 
-def parse_macho(data):
-    forms={b'\xce\xfa\xed\xfe':('<',32),b'\xcf\xfa\xed\xfe':('<',64),
-           b'\xfe\xed\xfa\xce':('>',32),b'\xfe\xed\xfa\xcf':('>',64)}
-    if data[:4] not in forms:
-        return {'format':'Mach-O universal','architecture':'Multiple slices','sections':[], 'segments':[],
-                'symbols':[],'imports':[],'exports':[],'warnings':['Universal slice selection is not implemented; use Real Ghidra for this file.']}
-    endian,bits=forms[data[:4]];r=Reader(data,endian)
+MACHO_FORMS = {b'\xce\xfa\xed\xfe':('<',32), b'\xcf\xfa\xed\xfe':('<',64),
+               b'\xfe\xed\xfa\xce':('>',32), b'\xfe\xed\xfa\xcf':('>',64)}
+FAT_FORMS = {b'\xca\xfe\xba\xbe':('>',32), b'\xbe\xba\xfe\xca':('<',32),
+             b'\xca\xfe\xba\xbf':('>',64), b'\xbf\xba\xfe\xca':('<',64)}
+MACHO_CPUS = {7:'x86', 0x1000007:'x86-64', 12:'ARM', 0x100000c:'AArch64'}
+
+
+def _parse_macho_thin(data):
+    endian,bits=MACHO_FORMS[data[:4]];r=Reader(data,endian)
     magic,cpu,sub,kind,ncmd,size,flags=r.unpack('IIIIIII',0)
-    p=32 if bits==64 else 28;r.span(p,size);end=p+size
+    start=32 if bits==64 else 28;r.span(0,start);r.span(start,size);end=start+size
+    if ncmd>size//8:raise FormatError('Mach-O load-command count exceeds declared command area')
     result={'format':'Mach-O','bits':bits,'endian':'little' if endian=='<' else 'big',
-            'architecture':{7:'x86',0x1000007:'x86-64',12:'ARM',0x100000c:'AArch64'}.get(cpu,'cpu '+str(cpu)),
-            'entryAddress':None,'entryOffset':None,'sections':[],'segments':[],'symbols':[],'imports':[], 'exports':[],'warnings':[]}
+            'architecture':MACHO_CPUS.get(cpu,'cpu '+str(cpu)),'cpuType':cpu,'cpuSubtype':sub,'fileType':kind,
+            'entryAddress':None,'entryOffset':None,'entrySource':None,'sections':[],'segments':[],
+            'symbols':[],'imports':[],'exports':[],'libraries':[],'rpaths':[],
+            'loadCommands':[],'linkeditData':[],'warnings':[], 'encryption':{'active':False,'ranges':[]}}
     if ncmd>MAX_ROWS:result['warnings'].append('Load commands capped at 512 entries')
-    symtab=None
-    for i in range(min(ncmd,MAX_ROWS)):
+    symtab=None;main=None;thread_pc=None;p=start
+    names={1:'LC_SEGMENT',0x19:'LC_SEGMENT_64',2:'LC_SYMTAB',5:'LC_UNIXTHREAD',
+           0x80000028:'LC_MAIN',0x1b:'LC_UUID',0x32:'LC_BUILD_VERSION',0x8000001c:'LC_RPATH',
+           0x21:'LC_ENCRYPTION_INFO',0x2c:'LC_ENCRYPTION_INFO_64',0x1d:'LC_CODE_SIGNATURE',
+           0x80000033:'LC_DYLD_EXPORTS_TRIE',0x80000034:'LC_DYLD_CHAINED_FIXUPS'}
+    dylibs={0xc:'LC_LOAD_DYLIB',0xd:'LC_ID_DYLIB',0x80000018:'LC_LOAD_WEAK_DYLIB',
+            0x8000001f:'LC_REEXPORT_DYLIB',0x80000023:'LC_LOAD_UPWARD_DYLIB',0x20:'LC_LAZY_LOAD_DYLIB'}
+    version=lambda value:f'{value>>16}.{(value>>8)&255}.{value&255}'
+    def command_string(base,length,offset,minimum):
+        if offset<minimum or offset>=length:raise FormatError('Mach-O command string offset is outside its command')
+        raw=r.span(base+offset,length-offset)
+        if b'\0' not in raw:raise FormatError('Unterminated Mach-O command string')
+        return raw.split(b'\0',1)[0][:1024].decode('utf8','replace')
+    for _ in range(min(ncmd,MAX_ROWS)):
         cmd,length=r.unpack('II',p)
-        if length<8 or p+length>end:raise FormatError('Invalid Mach-O load-command size')
+        if length<8 or length%(8 if bits==64 else 4) or p+length>end:raise FormatError('Invalid Mach-O load-command size')
+        result['loadCommands'].append({'name':names.get(cmd,dylibs.get(cmd,hex(cmd))),'command':hex(cmd),'offset':p,'size':length})
         if cmd in (1,0x19):
             is64=cmd==0x19;minimum=72 if is64 else 56
-            if length<minimum:raise FormatError('Truncated Mach-O segment')
+            if is64!=(bits==64) or length<minimum:raise FormatError('Truncated or mismatched Mach-O segment')
             name=r.span(p+8,16).split(b'\0',1)[0].decode('ascii','replace')
             va,vs,off,fs=r.unpack('QQQQ' if is64 else 'IIII',p+24)
-            nsec=r.number('I',p+(64 if is64 else 48));stride=80 if is64 else 68
+            maxprot,prot,nsec,sflags=r.unpack('IIII',p+(56 if is64 else 40));stride=80 if is64 else 68
             if minimum+nsec*stride>length:raise FormatError('Sections exceed Mach-O command')
             if fs:r.span(off,fs)
-            result['segments'].append({'name':name,'address':hex(va),'offset':off,'size':fs,'memorySize':vs})
+            result['segments'].append({'name':name,'address':hex(va),'offset':off,'size':fs,'memorySize':vs,
+                                       'maxProtection':maxprot,'protection':prot,'flags':sflags,
+                                       'readable':bool(prot&1),'writable':bool(prot&2),'executable':bool(prot&4)})
+            if nsec>MAX_ROWS-len(result['sections']):result['warnings'].append('Mach-O section table capped at 512 entries')
             for j in range(min(nsec,MAX_ROWS-len(result['sections']))):
                 q=p+minimum+j*stride;sn=r.span(q,16).split(b'\0',1)[0].decode('ascii','replace')
                 address,sz=r.unpack('QQ' if is64 else 'II',q+32);so=r.number('I',q+(48 if is64 else 40));sf=r.number('I',q+(64 if is64 else 56))
                 backed=(sf&255) not in (1,12,18)
                 if backed and sz:r.span(so,sz)
-                result['sections'].append({'name':name+','+sn,'address':hex(address),'offset':so,'size':sz if backed else 0,'memorySize':sz,'flags':hex(sf)})
+                result['sections'].append({'name':name+','+sn,'address':hex(address),'offset':so,'size':sz if backed else 0,'memorySize':sz,'flags':hex(sf),'executable':bool(prot&4) and bool(sf&0x80000400)})
         elif cmd==2:
             if length<24:raise FormatError('Truncated Mach-O symbol command')
             symtab=r.unpack('IIII',p+8)
         elif cmd==0x80000028:
             if length<24:raise FormatError('Truncated LC_MAIN command')
-            off=r.number('Q',p+8)
-            result['entryOffset']=off if off<len(data) else None
+            main=r.number('Q',p+8)
+        elif cmd==5:
+            q=p+8
+            while q<p+length:
+                flavor,count=r.unpack('II',q);q+=8
+                if q+count*4>p+length:raise FormatError('Truncated Mach-O thread state')
+                if cpu==0x100000c and flavor==6 and count*4>=272:thread_pc=r.number('Q',q+256)
+                elif cpu==0x1000007 and flavor==4 and count*4>=168:thread_pc=r.number('Q',q+128)
+                q+=count*4
+        elif cmd==0x1b:
+            if length<24:raise FormatError('Truncated LC_UUID')
+            value=r.span(p+8,16).hex();result['uuid']='-'.join([value[:8],value[8:12],value[12:16],value[16:20],value[20:]])
+        elif cmd==0x32:
+            if length<24:raise FormatError('Truncated LC_BUILD_VERSION')
+            platform,minos,sdk,tools=r.unpack('IIII',p+8)
+            if 24+tools*8>length:raise FormatError('Mach-O build tools exceed command')
+            result['buildVersion']={'platform':platform,'minimumOS':version(minos),'sdk':version(sdk),
+                                    'tools':[{'tool':r.number('I',p+24+i*8),'version':version(r.number('I',p+28+i*8))} for i in range(min(tools,32))]}
+        elif cmd in (0x24,0x25,0x2f,0x30):
+            if length<16:raise FormatError('Truncated minimum-version command')
+            result['minimumVersion']={'command':hex(cmd),'minimumOS':version(r.number('I',p+8)),'sdk':version(r.number('I',p+12))}
+        elif cmd in dylibs:
+            if length<24:raise FormatError('Truncated Mach-O dylib command')
+            no,stamp,current,compat=r.unpack('IIII',p+8)
+            item={'name':command_string(p,length,no,24),'command':dylibs[cmd],'currentVersion':version(current),'compatibilityVersion':version(compat)}
+            if cmd==0xd:result['dylibIdentity']=item
+            else:result['libraries'].append(item)
+        elif cmd==0x8000001c:
+            if length<16:raise FormatError('Truncated LC_RPATH')
+            result['rpaths'].append(command_string(p,length,r.number('I',p+8),12))
+        elif cmd in (0x21,0x2c):
+            if length<(24 if cmd==0x2c else 20):raise FormatError('Truncated encryption-info command')
+            off,sz,cryptid=r.unpack('III',p+8)
+            if sz:r.span(off,sz)
+            result['encryption']['ranges'].append({'offset':off,'size':sz,'cryptId':cryptid})
+            result['encryption']['active']|=cryptid!=0
+        elif cmd in (0x1d,0x80000033,0x80000034):
+            if length<16:raise FormatError('Truncated Mach-O linkedit-data command')
+            off,sz=r.unpack('II',p+8)
+            if sz:r.span(off,sz)
+            result['linkeditData'].append({'name':names[cmd],'offset':off,'size':sz,'status':'range only; payload not verified or decoded'})
         p+=length
-    if result['entryOffset'] is not None:
-        for segment in result['segments']:
-            off=result['entryOffset']
-            if segment['offset']<=off<segment['offset']+segment['size']:
-                result['entryAddress']=hex(int(segment['address'],16)+off-segment['offset']);break
+    if ncmd<=MAX_ROWS and p!=end:raise FormatError('Mach-O command count and area length disagree')
+    if main is not None:
+        for s in result['segments']:
+            if s['offset']<=main<s['offset']+s['size']:
+                result.update(entryOffset=main,entryAddress=hex(int(s['address'],16)+main-s['offset']),entrySource='LC_MAIN');break
+        if result['entryOffset'] is None:result['warnings'].append('LC_MAIN entry is not mapped to file-backed segment bytes')
+    elif thread_pc is not None:
+        result['entryAddress']=hex(thread_pc);result['entrySource']='LC_UNIXTHREAD'
+        for s in result['segments']:
+            if int(s['address'],16)<=thread_pc<int(s['address'],16)+s['size']:
+                result['entryOffset']=s['offset']+thread_pc-int(s['address'],16);break
+        if result['entryOffset'] is None:result['warnings'].append('LC_UNIXTHREAD PC is not mapped to file-backed bytes')
     if symtab:
         off,count,strings,size=symtab;table=r.span(strings,size);stride=16 if bits==64 else 12
+        if count>MAX_ROWS:result['warnings'].append('Mach-O symbol table capped at 512 records')
+        r.span(off,count*stride)
         for i in range(min(count,MAX_ROWS)):
             sn,typ,section,desc,value=r.unpack('IBBHQ' if bits==64 else 'IBBHI',off+i*stride)
             if sn>=len(table):continue
             name=table[sn:sn+512].split(b'\0',1)[0].decode('utf8','replace')
-            result['symbols'].append({'name':name,'address':hex(value),'kind':'import' if typ&14==0 else 'defined','type':typ})
+            item={'name':name,'address':hex(value),'kind':'import' if typ&14==0 else 'defined','type':typ,'section':section,'source':'LC_SYMTAB'}
+            result['symbols'].append(item)
+            if not typ&0xe0 and typ&14==0 and name:
+                ordinal=(desc>>8)&255
+                result['imports'].append({'name':name,'libraryOrdinal':ordinal,'library':result['libraries'][ordinal-1]['name'] if 0<ordinal<=len(result['libraries']) else None,'source':'LC_SYMTAB undefined record'})
+    if result['encryption']['active']:result['warnings'].append('Mach-O declares an encrypted payload. No decryption is performed; code recovery and emulation are unavailable for this selected image.')
+    result['warnings'].append('Dyld binding/export tries and chained-fixup payloads are not decoded; linkedit ranges and symbol records are inspection metadata only.')
+    return result
+
+
+def parse_macho(data,slice_index=None):
+    if data[:4] in MACHO_FORMS:
+        if slice_index is not None:raise ValueError('Slice selection applies only to universal Mach-O containers')
+        return _parse_macho_thin(data)
+    if data[:4] not in FAT_FORMS:raise FormatError('Unrecognized Mach-O signature')
+    endian,bits=FAT_FORMS[data[:4]];r=Reader(data,endian);count=r.number('I',4);stride=32 if bits==64 else 20
+    if not 1<=count<=32:raise FormatError('Universal Mach-O must contain 1 to 32 slices')
+    header=8+count*stride;r.span(0,header);slices=[];ranges=[];identities=set()
+    for i in range(count):
+        fields=r.unpack('IIQQII' if bits==64 else 'IIIII',8+i*stride);cpu,sub,off,size,align=fields[:5]
+        if bits==64 and fields[5]!=0:raise FormatError('Nonzero reserved field in universal Mach-O directory')
+        if align>(63 if bits==64 else 31) or off<header or size<28 or off%(1<<align):raise FormatError('Invalid universal Mach-O slice bounds/alignment')
+        child=r.span(off,size)
+        if child[:4] not in MACHO_FORMS:raise FormatError('Universal Mach-O slice is not a thin Mach-O image')
+        child_order,child_bits=MACHO_FORMS[child[:4]];cr=Reader(child,child_order);cr.span(0,32 if child_bits==64 else 28)
+        if cr.unpack('II',4)!=(cpu,sub):raise FormatError('Universal directory CPU does not match its slice header')
+        if (cpu,sub) in identities or any(off<a+b and a<off+size for a,b in ranges):raise FormatError('Duplicate or overlapping universal Mach-O slices')
+        identities.add((cpu,sub));ranges.append((off,size))
+        slices.append({'index':i,'cpuType':cpu,'cpuSubtype':sub,'architecture':MACHO_CPUS.get(cpu,'cpu '+str(cpu)),
+                       'bits':child_bits,'offset':off,'size':size,'alignment':align,'sha256':hashlib.sha256(child).hexdigest()})
+    if slice_index is None:return {'format':'Mach-O universal','architecture':'Multiple slices','bits':bits,'slices':slices,'selectedSlice':None,'entryOffset':None,'entryAddress':None,'sections':[],'segments':[],'symbols':[],'imports':[],'exports':[],'warnings':['Choose a slice explicitly; no architecture is silently selected.']}
+    if type(slice_index) is not int or not 0<=slice_index<count:raise ValueError('Selected Mach-O slice index is outside the container')
+    selected=slices[slice_index];base=selected['offset'];result=_parse_macho_thin(r.span(base,selected['size']))
+    for key in ('sections','segments','loadCommands','linkeditData'):
+        for row in result[key]:row['offset']+=base
+    for row in result['encryption']['ranges']:row['offset']+=base
+    if result['entryOffset'] is not None:result['entryOffset']+=base
+    result.update(containerFormat='Mach-O universal',offsetCoordinates='container file offsets',slices=slices,selectedSlice=selected)
     return result
 
 
@@ -300,19 +406,19 @@ def decode_x86(data, start=0, limit=128, bits=64):
     return out
 
 
-def analyze(data, filename='sample.bin', pattern='', original=None):
+def analyze(data, filename='sample.bin', pattern='', original=None, slice_index=None):
     if not isinstance(data,bytes):data=bytes(data)
     if not 0<len(data)<=MAX_BYTES:raise ValueError('Input must be between 1 byte and 8 MiB')
-    result={'schema':'browser-lab-python-v1','engine':'Python static suite','analysisVersion':'0.3.0','sourceSha256':SOURCE_SHA256,'filename':str(filename)[:130],
+    result={'schema':'browser-lab-python-v1','engine':'Python static suite','analysisVersion':'0.4.0','sourceSha256':SOURCE_SHA256,'filename':str(filename)[:130],
             'size':len(data),'sha256':hashlib.sha256(data).hexdigest(),'entropy':entropy(data),
             'format':'Raw bytes','architecture':'Unknown','sections':[],'segments':[],
             'symbols':[],'imports':[],'exports':[],'warnings':[]}
     parser=None
     if data.startswith(b'\x7fELF'):parser=parse_elf
     elif data.startswith(b'MZ'):parser=parse_pe
-    elif data[:4] in (b'\xce\xfa\xed\xfe',b'\xcf\xfa\xed\xfe',b'\xfe\xed\xfa\xce',b'\xfe\xed\xfa\xcf',b'\xca\xfe\xba\xbe',b'\xbe\xba\xfe\xca'):parser=parse_macho
+    elif data[:4] in MACHO_FORMS or data[:4] in FAT_FORMS:parser=parse_macho
     if parser:
-        try:result.update(parser(data))
+        try:result.update(parser(data,slice_index) if parser is parse_macho else parser(data))
         except (FormatError,struct.error,IndexError) as e:
             result['format']={parse_elf:'ELF',parse_pe:'PE',parse_macho:'Mach-O'}[parser]
             result['warnings'].append('Malformed/unsupported structure: '+str(e))
@@ -346,10 +452,10 @@ def analyze(data, filename='sample.bin', pattern='', original=None):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('file',type=Path);parser.add_argument('--pattern',default='')
-    parser.add_argument('--output',type=Path)
+    parser.add_argument('--output',type=Path);parser.add_argument('--slice-index',type=int)
     args=parser.parse_args()
     if args.file.stat().st_size>MAX_BYTES:parser.error('Input exceeds 8 MiB')
-    try:result=analyze(args.file.read_bytes(),args.file.name,args.pattern)
+    try:result=analyze(args.file.read_bytes(),args.file.name,args.pattern,slice_index=args.slice_index)
     except ValueError as e:parser.error(str(e))
     text=json.dumps(result,ensure_ascii=False,indent=2)+'\n'
     if args.output:

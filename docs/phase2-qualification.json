@@ -1,0 +1,148 @@
+{
+  "schema": 1,
+  "status": "PASS",
+  "scope": "Phase 2 bounded Unicorn fragments and Mach-O inspection; existing Phase 1 regressions retained",
+  "recordedAtUTC": "2026-12-31T14:53:27.679392+00:00",
+  "baselineCommit": "194fed2cb0cd85a0a0899f737bbeb97d1d9b513f",
+  "sourceSha256": {
+    "lab_analysis.py": "ab520d747ae72014394e27b79872379366b5109f14e3995dad106149f948808a",
+    "python-worker.js": "bcd4c140a5989670d722e05263064eee29a0ce6af021bca767f62be610a462a6",
+    "python-client.js": "d3e701ea1a84eb0742a2e71b462a1612fda12b4f013088a59546f42ab37149d4",
+    "capstone-analysis.js": "0265da7041ef06d9ea154b7f9873bc216200135500842316866ec2140ba11430",
+    "unicorn-analysis.js": "6a1fd05d0f43a061f71bee912a0a4aa45d3accdf6d5164b47bf008baf8c362ff",
+    "emulation-ui.js": "58b77db534cb749b290630f57520c8e9239fea86b52fb02f05efc9151e9b3cdb",
+    "workbench.js": "89ec84c8b29d226f5f5a7ceaf082eb2ab279c0a980e25f7d30fdb05f5d017cb2",
+    "app.js": "c11ac445a2555fba94fd589b9e64d5ac22a8911ef14894699745c8ff91fdf92f",
+    "workspace.js": "80f8780bc4e970fe02caeadc27ae3f5b78470afb3c38bb3f691db67d97ebca22",
+    "investigation.js": "fd97cf87452e0a200a1eb2bce8bb31213f1a9818239762a5641b58ef2749e2f8",
+    "index.html": "3515fb57be1c72b0682e7b84095db02d3009c9e6258548cfbb8c2affaa5a0a78",
+    "style.css": "b44ed6c7eaec78b22864bcfcb88426bc056d87a2bfc617a10cfe0a58eb4e68a6",
+    "tools/unicorn_runtime.py": "2f27e30c13b07d07836f41fedb53233786e861b72a94f70b50bec65a1189ddd4",
+    "tools/build_source_bundle.py": "3f7d36aa96d6c27de05326a03688a97cd0f84037a911d75492468979b0686fad",
+    "tools/build_python_runtime.py": "3bf0bfcac31776eba30f4d4ef16ffb6935f38174190c5b76c36057d554a026c0",
+    "tools/build_distribution.py": "ae9a497a2316fb27ce174b6c0fead15b81359a72400b3c990ca1a9c32842c14d",
+    "tools/build_standalone.py": "7e6a638a9ed0d343822b42af30e642f8cd2be9818b1f5e50098a5eec74ce817f",
+    "tests/emulation.test.js": "5abd5c95f42d62d105540f0d142edb80498136d4fb4fb16315ac05303915c0e6",
+    "tests/phase2.browser.cjs": "31fcda489cff94c98438ca8826abdebd6baf2c1261cbdf2909a0bdf07aeeae28",
+    "tests/test_macho_phase2.py": "6d10bfe8031df5b7ff9ed6b4acab526b75b10dcbc677eac8ad4d9ce1ef91ab08",
+    "vendor/unicorn/unicorn-wrapper-source.tar.gz": "d4db7801098a1aa4af2480efd00ca7364a7f3422a1a25ae7cf3a65fdc77a625e",
+    "vendor/unicorn/unicorn-engine-source.tar.gz": "9d2a2003f0307d0fc239af439654564fe6ef17b67f7c5a39b45fad4c69d6aec2"
+  },
+  "unicorn": {
+    "package": "@alexaltea/unicorn-js 2.1.4",
+    "wrapperCommit": "560284c59c11c8d6c94d537f4354339f069ddcdf",
+    "engineCommit": "8028ec436f2d9376525352dd38ed9ed6b9f6be10",
+    "inputs": {
+      "unicorn-js-2.1.4.tgz": {
+        "url": "https://registry.npmjs.org/@alexaltea/unicorn-js/-/unicorn-js-2.1.4.tgz",
+        "sha256": "f071d202289df08859bbfa0abe4cfebc7de44bd92988ab747c55a937cdfa2c9b"
+      },
+      "unicorn-wrapper-source.tar.gz": {
+        "url": "https://codeload.github.com/AlexAltea/unicorn.js/tar.gz/560284c59c11c8d6c94d537f4354339f069ddcdf",
+        "sha256": "d4db7801098a1aa4af2480efd00ca7364a7f3422a1a25ae7cf3a65fdc77a625e"
+      },
+      "unicorn-engine-source.tar.gz": {
+        "url": "https://codeload.github.com/unicorn-engine/unicorn/tar.gz/8028ec436f2d9376525352dd38ed9ed6b9f6be10",
+        "sha256": "9d2a2003f0307d0fc239af439654564fe6ef17b67f7c5a39b45fad4c69d6aec2"
+      }
+    },
+    "independentCompilerRebuild": "NOT_RUN"
+  },
+  "checks": {
+    "npmTest": "PASS: browser core/client/investigation controls and 22 Python tests",
+    "capstoneActualWasm": "PASS",
+    "unicornActualWasm": "PASS: x86/x64/ARM64; high addresses; call/return; flags; breakpoints; memory writes/protection/faults; instruction/trace bounds; blocked encrypted/unselected images",
+    "sourceDistribution": "PASS: source manifest hashes and offline ZIP nested sources/HTML verified",
+    "browserRuns": {
+      "chromium": {
+        "browser": "chromium",
+        "status": "PASS",
+        "nativeReportTransfer": false,
+        "checks": [
+          "real Pyodide mission",
+          "native/WASM exact report parity",
+          "IndexedDB restore, snapshots, portable workspace and annotation safety",
+          "patch invalidation",
+          "offline cached reload",
+          "touch target/layout",
+          "stale-result rejection",
+          "single-file Python and Capstone without network",
+          "actual Capstone ARM64 worker and CFG",
+          "graph follow/pan/pinch/zoom, high addresses and candidate navigation",
+          "POI and vector ink",
+          "investigation ZIP and IndexedDB round trip"
+        ],
+        "singleDelivery": "self-contained HTML over HTTP"
+      },
+      "webkit": {
+        "browser": "webkit",
+        "status": "PASS",
+        "nativeReportTransfer": false,
+        "checks": [
+          "real Pyodide mission",
+          "native/WASM exact report parity",
+          "IndexedDB restore, snapshots, portable workspace and annotation safety",
+          "patch invalidation",
+          "offline cached reload",
+          "touch target/layout",
+          "stale-result rejection",
+          "single-file Python and Capstone without network",
+          "actual Capstone ARM64 worker and CFG",
+          "graph follow/pan/pinch/zoom, high addresses and candidate navigation",
+          "POI and vector ink",
+          "investigation ZIP and IndexedDB round trip"
+        ],
+        "singleDelivery": "self-contained HTML over HTTP"
+      },
+      "chromium-phase2": {
+        "status": "PASS",
+        "browser": "chromium",
+        "checks": [
+          "actual x86-64 and ARM64 Unicorn in module worker",
+          "explicit initialization, stepping, breakpoint stop/resume",
+          "register and memory edits",
+          "trace ZIP/hash/source identity and non-resuming IndexedDB restore",
+          "patch invalidation",
+          "universal Mach-O explicit selection and absolute file offsets across engines",
+          "encrypted Mach-O blocked with manual architecture",
+          "self-contained HTML, host disconnected before fresh Unicorn initialization",
+          "touch control targets >=44px",
+          "no external HTTP requests or page errors"
+        ],
+        "physicalDevice": "NOT_RUN"
+      },
+      "webkit-phase2": {
+        "status": "PASS",
+        "browser": "webkit",
+        "checks": [
+          "actual x86-64 and ARM64 Unicorn in module worker",
+          "explicit initialization, stepping, breakpoint stop/resume",
+          "register and memory edits",
+          "trace ZIP/hash/source identity and non-resuming IndexedDB restore",
+          "patch invalidation",
+          "universal Mach-O explicit selection and absolute file offsets across engines",
+          "encrypted Mach-O blocked with manual architecture",
+          "self-contained HTML, host disconnected before fresh Unicorn initialization",
+          "touch control targets >=44px",
+          "no external HTTP requests or page errors"
+        ],
+        "physicalDevice": "NOT_RUN"
+      }
+    }
+  },
+  "deviceEvidence": {
+    "basicIpadLoadingUse": "USER_REPORTED_PASS: ChatGPT in-app browser",
+    "physicalSafariApp": "NOT_RUN",
+    "physicalApplePencil": "NOT_RUN",
+    "physicalOfflineReload": "NOT_RUN",
+    "physicalPhase2Stepping": "NOT_RUN"
+  },
+  "limits": [
+    "No OS/process debugging, syscall services, relocation/import loader or decompilation",
+    "Native Unicorn timeout requires unsupported threads in the pinned WASM; count=1 calls, between-instruction budget and killable worker/RPC timeout are used",
+    "Faults may leave partial guest state; saved traces do not resume a VM",
+    "No cryptographic decryption or signature verification; encrypted Mach-O code is blocked",
+    "Headless touch/WebKit checks do not certify physical iPad performance"
+  ],
+  "retainedFixesDocument": "docs/PHASE2.md"
+}

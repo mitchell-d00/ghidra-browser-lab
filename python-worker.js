@@ -1,5 +1,6 @@
 // Bundled module worker. It accepts byte analysis, never arbitrary Python code.
-let py, capstone, activeBundle;
+let py, capstone, activeBundle, emulator, emulatorToken, emulatorIdentity;
+const unicornModules=new Map();
 let queue = Promise.resolve();
 let activeId;
 self.addEventListener('unhandledrejection', event => {
@@ -34,7 +35,7 @@ async function initialize(bundle, progress) {
   const loader = URL.createObjectURL(new Blob([text(bundle.runtime['pyodide.js'])], {type:'text/javascript'}));
   const module = URL.createObjectURL(new Blob([text(bundle.runtime['pyodide.asm.mjs'])], {type:'text/javascript'}));
   try {
-    progress('Starting Python ' + bundle.version);
+    progress('Starting Pyodide ' + bundle.version);
     await import(loader);
     py = await loadPyodide({indexURL:base, createPyodideModule:(await import(module)).default,
       lockFileContents:text(bundle.runtime['pyodide-lock.json']), packages:[], enableRunUntilComplete:false});
@@ -58,37 +59,75 @@ async function capstoneEngine(progress){
   try{progress('Starting Capstone WASM');const engine=await (await import(loader)).default({wasmBinary:decode(data.assets['capstone.wasm'])});await import(analysis);capstone=engine;return capstone;}
   finally{URL.revokeObjectURL(loader);URL.revokeObjectURL(analysis);}
 }
+async function unicornEngine(architecture,progress){
+  const name=architecture==='arm64'?'unicorn_aarch64.js':'unicorn_x86.js',data=activeBundle.unicorn;
+  if(!data)throw Error('Unicorn is not bundled in this edition');
+  if(unicornModules.has(name))return unicornModules.get(name);
+  progress('Checking bundled Unicorn WASM');
+  const asset=decode(data.assets[name]);
+  if(await digest(asset)!==data.hashes[name]||await digest(new TextEncoder().encode(data.adapter))!==data.adapterSha256)throw Error('Unicorn integrity mismatch');
+  const loader=URL.createObjectURL(new Blob([new TextDecoder().decode(asset),'\nexport default MUnicorn;'],{type:'text/javascript'}));
+  const adapter=URL.createObjectURL(new Blob([data.adapter],{type:'text/javascript'}));
+  try{const engine=await (await import(loader)).default();await import(adapter);unicornModules.set(name,engine);return engine;}
+  finally{URL.revokeObjectURL(loader);URL.revokeObjectURL(adapter);}
+}
+function emulationReport(report){return {...report,...emulatorIdentity,session:emulatorToken,upstreamCommit:activeBundle.unicorn.upstreamCommit,wrapperCommit:activeBundle.unicorn.wrapperCommit,sourceSha256:activeBundle.unicorn.adapterSha256};}
 self.onmessage = event => {
   queue = queue.then(async () => {
-    const {id, operation, bundle, bytes, original, filename, pattern, settings} = event.data;
+    const {id, operation, bundle, bytes, original, filename, pattern, settings, action, session} = event.data;
     activeId = id;
     try {
       if (operation === 'initialize') {
         const result = await initialize(bundle, progress => postMessage({id, progress}));
         postMessage({id, result}); return;
       }
-      if (!['analyze','disassemble'].includes(operation) || !py) throw Error('Python analysis worker is not ready');
+      if (!['analyze','disassemble','emulate'].includes(operation) || !py) throw Error('Python analysis worker is not ready');
+      if(operation==='emulate'&&action!=='initialize'){
+        if(!emulator||session!==emulatorToken)throw Error('Emulation session expired; initialize explicitly');
+        if(action==='close'){emulator.close();emulator=null;postMessage({id,result:{closed:true}});return;}
+        let result;
+        if(action==='run')result=emulationReport(emulator.run(settings));
+        else if(action==='register')result=emulationReport(emulator.setRegister(settings.name,settings.value));
+        else if(action==='memory')result=emulator.memory(settings.address,settings.length);
+        else if(action==='writeMemory'){
+          if(typeof settings.hex!=='string'||! /^(?:[0-9a-f]{2}\s*){1,256}$/i.test(settings.hex.trim()))throw Error('Expected 1–256 hexadecimal byte pairs');
+          result=emulator.writeMemory(settings.address,new Uint8Array(settings.hex.match(/[0-9a-f]{2}/gi).map(x=>parseInt(x,16))));
+        }else throw Error('Unknown emulation operation');
+        postMessage({id,result});return;
+      }
       if (!(bytes instanceof ArrayBuffer) || bytes.byteLength < 1 || bytes.byteLength > 8*1024*1024 ||
           (operation==='analyze'&&(!(original instanceof ArrayBuffer) || original.byteLength !== bytes.byteLength))) throw Error('Invalid byte input');
       py.FS.writeFile('/input.bin', new Uint8Array(bytes));
       if(operation==='analyze')py.FS.writeFile('/original.bin', new Uint8Array(original));
       py.globals.set('lab_filename', String(filename).slice(0,130));
       py.globals.set('lab_pattern', String(pattern || ''));
+      const slice=settings?.sliceIndex;
+      if(slice!==null&&slice!==undefined&&(!Number.isInteger(slice)||slice<0||slice>31))throw Error('Invalid Mach-O slice index');
+      py.globals.set('lab_slice_json',JSON.stringify(slice??null));
+      py.runPython('lab_slice_index = json.loads(lab_slice_json)');
       try {
-        if(operation==='disassemble'){
-          const metadata=JSON.parse(await py.runPythonAsync("json.dumps(analyze(open('/input.bin','rb').read(), lab_filename))"));
+        if(operation==='disassemble'||operation==='emulate'){
+          const metadata=JSON.parse(await py.runPythonAsync("json.dumps(analyze(open('/input.bin','rb').read(), lab_filename, slice_index=lab_slice_index))"));
           const cs=await capstoneEngine(progress=>postMessage({id,progress}));
+          if(operation==='emulate'){
+            emulator?.close();emulator=null;
+            const config=GhidraDisassembly.configuration(new Uint8Array(bytes),metadata,settings||{});
+            const uc=await unicornEngine(config.architecture,progress=>postMessage({id,progress}));
+            emulator=GhidraEmulation.create(uc,cs,new Uint8Array(bytes),metadata,settings||{});
+            emulatorToken=crypto.randomUUID();emulatorIdentity={sha256:metadata.sha256,filename:String(filename).slice(0,130),sliceIndex:slice??null};
+            postMessage({id,result:emulationReport(emulator.snapshot())});return;
+          }
           const result=GhidraDisassembly.analyze(cs,new Uint8Array(bytes),metadata,settings||{});
-          result.sha256=metadata.sha256;result.filename=String(filename).slice(0,130);result.capstonePackage=activeBundle.capstone.packageVersion;result.upstreamCommit=activeBundle.capstone.upstreamCommit;result.recoverySourceSha256=activeBundle.disassemblySha256;
+          result.sliceIndex=slice??null;result.sha256=metadata.sha256;result.filename=String(filename).slice(0,130);result.capstonePackage=activeBundle.capstone.packageVersion;result.upstreamCommit=activeBundle.capstone.upstreamCommit;result.recoverySourceSha256=activeBundle.disassemblySha256;
           postMessage({id,result});return;
         }
         const result = JSON.parse(await py.runPythonAsync(
-          "json.dumps(analyze(open('/input.bin','rb').read(), lab_filename, lab_pattern, open('/original.bin','rb').read()))"));
+          "json.dumps(analyze(open('/input.bin','rb').read(), lab_filename, lab_pattern, open('/original.bin','rb').read(), slice_index=lab_slice_index))"));
         result.runtime = 'Pyodide Python';
         postMessage({id, result});
       } finally {
-        py.FS.unlink('/input.bin'); py.FS.unlink('/original.bin');
-        py.globals.delete('lab_filename'); py.globals.delete('lab_pattern');
+        for(const path of ['/input.bin','/original.bin'])if(py.FS.analyzePath(path).exists)py.FS.unlink(path);
+        for(const key of ['lab_filename','lab_pattern','lab_slice_index','lab_slice_json'])py.globals.delete(key);
       }
     } catch (error) { postMessage({id, error:String(error.message || error)}); }
   });

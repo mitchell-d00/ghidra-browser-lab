@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import tarfile
 import urllib.request
+from unicorn_runtime import bundle as unicorn_bundle
 
 ROOT=Path(__file__).resolve().parents[1]
 VERSION='314.0.7'
@@ -32,6 +33,7 @@ def build(archive, output, capstone_archive):
     if hashlib.sha256(capstone_raw).hexdigest()!=CAPSTONE_SHA256:raise ValueError('Capstone archive digest does not match pinned package')
     with tarfile.open(capstone_archive) as z:
         capstone={name:z.extractfile('package/dist/'+name).read() for name in ('capstone.js','capstone.wasm')}
+    unicorn=unicorn_bundle(ROOT,output)
     source=(ROOT/'lab_analysis.py').read_bytes()
     encode=lambda b:base64.b64encode(b).decode('ascii')
     bundle={'schema':1,'version':VERSION,'coreSha256':CORE_SHA256,
@@ -43,6 +45,7 @@ def build(archive, output, capstone_archive):
             'disassemblySha256':hashlib.sha256((ROOT/'capstone-analysis.js').read_bytes()).hexdigest(),
             'capstone':{'packageVersion':CAPSTONE_VERSION,'archiveSha256':CAPSTONE_SHA256,'upstreamCommit':CAPSTONE_COMMIT,
                         'assets':{k:encode(v) for k,v in capstone.items()},'hashes':{k:hashlib.sha256(v).hexdigest() for k,v in capstone.items()}},
+            'unicorn':unicorn,
             'licenses':{k:v.decode('utf8','replace') for k,v in license_data.items()}}
     output.parent.mkdir(parents=True,exist_ok=True)
     output.write_text('globalThis.GhidraPythonBundle='+json.dumps(bundle,separators=(',',':'),sort_keys=True).replace('<','\\u003c')+';\n')

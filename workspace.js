@@ -46,6 +46,13 @@
     }
     if(total>4096)throw Error('Oversized disassembly report');return c;
   }
+  function validateEmulation(r,length){
+    const addr=v=>typeof v==='string'&&/^0x[0-9a-f]{1,16}$/i.test(v),fragment=r.fragment;
+    if(r.schema!=='browser-lab-emulation-v1'||r.engine!=='Unicorn WASM'||!['x86','x86-64','arm64'].includes(r.architecture)||!Number.isInteger(r.total)||r.total<0||r.total>10000||typeof r.status!=='string'||r.status.length>40||typeof r.reason!=='string'||r.reason.length>1000||!addr(r.pc)||!fragment||!Number.isInteger(fragment.offset)||fragment.offset<0||!Number.isInteger(fragment.length)||fragment.length<1||fragment.length>65536||fragment.offset+fragment.length>length||!addr(fragment.address)||!addr(fragment.sourceAddress))throw Error('Invalid Unicorn trace');
+    if(!r.registers||Object.keys(r.registers).length>40||Object.entries(r.registers).some(([k,v])=>!/^[A-Z0-9]{1,8}$/.test(k)||!addr(v))||!Array.isArray(r.trace)||r.trace.length>512||r.trace.some(t=>!t||!Number.isInteger(t.step)||t.step<1||t.step>10000||!Number.isInteger(t.offset)||t.offset<fragment.offset||t.offset>=fragment.offset+fragment.length||!addr(t.address)||!addr(t.next)||typeof t.mnemonic!=='string'||t.mnemonic.length>40||typeof t.operands!=='string'||t.operands.length>512))throw Error('Invalid Unicorn registers or trace rows');
+    if(!Array.isArray(r.mappings)||r.mappings.length!==3||r.mappings.some(m=>!m||!addr(m.address)||!Number.isInteger(m.size)||m.size<1||m.size>73728||!['r-x','rw-'].includes(m.permissions)||typeof m.name!=='string'||m.name.length>20))throw Error('Invalid Unicorn memory map');
+    return r;
+  }
   function validate(value) {
     if(!value || value.schema!==1 || !(value.bytes instanceof ArrayBuffer) || !(value.original instanceof ArrayBuffer) ||
       value.bytes.byteLength<1 || value.bytes.byteLength>8*1024*1024 || value.original.byteLength!==value.bytes.byteLength ||
@@ -55,11 +62,12 @@
     if(value.projectName!==undefined&&(typeof value.projectName!=='string'||value.projectName.length>120))throw Error('Invalid project name');
     if(value.ink!==undefined)GhidraInk.validate(value.ink);
     const c=value.disassemblyResult;if(c)validateDisassembly(c,value.bytes.byteLength);
+    if(value.emulationResult)validateEmulation(value.emulationResult,value.bytes.byteLength);
     const g=value.realResult;
     if(g)validateReport(g);
     return value;
   }
-  root.GhidraWorkspace={validate,validateReport,validateDisassembly,async save(value,id='current') {
+  root.GhidraWorkspace={validate,validateReport,validateDisassembly,validateEmulation,async save(value,id='current') {
     validate(value);await transact('readwrite',s=>s.put({...value,id,savedAt:new Date().toISOString()}));
   },async load(id='current'){const v=await transact('readonly',s=>s.get(id));return v?validate(v):null;},
   async list(){const db=await open();return new Promise((resolve,reject)=>{

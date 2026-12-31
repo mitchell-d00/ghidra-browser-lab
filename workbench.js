@@ -7,8 +7,8 @@
   const navSize=()=>document.documentElement.style.setProperty('--work-nav-height',Math.ceil($('workNav').getBoundingClientRect().height+12)+'px');if(root.ResizeObserver)new ResizeObserver(navSize).observe($('workNav'));navSize();
   ink.attach('hex',$('hexRows'));ink.attach('disasm',$('disasm'));
   const blobDownload=(blob,name)=>{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);};
-  function settings(){return{architecture:$('analysisArch').value,start:$('analysisStart').value.trim(),base:$('analysisBase').value.trim()};}
-  function restoreSettings(value={}){const arch=value.architecture;$('analysisArch').value=['auto','x86','x86-64','arm64'].includes(arch)?arch:'auto';$('analysisStart').value=String(value.start||'').slice(0,30);$('analysisBase').value=String(value.base||'').slice(0,30);}
+  function settings(){return{architecture:$('analysisArch').value,start:$('analysisStart').value.trim(),base:$('analysisBase').value.trim(),sliceIndex:$('machoSlice').value===''?null:Number($('machoSlice').value)};}
+  function restoreSettings(value={}){const arch=value.architecture;$('analysisArch').value=['auto','x86','x86-64','arm64'].includes(arch)?arch:'auto';$('analysisStart').value=String(value.start||'').slice(0,30);$('analysisBase').value=String(value.base||'').slice(0,30);state.sliceIndex=Number.isInteger(value.sliceIndex)?value.sliceIndex:null;}
   function current(){return state.disassemblyResult?.functions?.[state.capstoneFunction||0];}
   function points(){marked=new Set();for(const n of state.annotations)if(['poi','breakpoint'].includes(n.kind)){const text=String(n.location).match(/^file:(0x[0-9a-f]+|[0-9]+)$/i);if(text){const off=Number(text[1]);if(Number.isSafeInteger(off))marked.add(off);}}}
   function render(){

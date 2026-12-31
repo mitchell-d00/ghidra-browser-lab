@@ -45,15 +45,15 @@
   const {bytes,original,...metadata}=snapshot;
   const files=new Map([['current.bin',new Uint8Array(bytes)],['original.bin',new Uint8Array(original)],['workspace.json',json({...metadata,encoding:'investigation-v1'})]]),manifest={schema:'browser-lab-investigation-v1',architecture:snapshot.disassemblyResult?.architecture||snapshot.pythonResult?.architecture||null,analysisPasses:[],reportStatus:'Included reports are not rerun by export; this manifest is not an execution attestation.',files:{}};
   for(const [name,content]of files)manifest.files[name]={bytes:content.length,sha256:await sha(content)};
-  for(const [id,report,hashField]of[['python-static',snapshot.pythonResult,'sha256'],['capstone-recovery',snapshot.disassemblyResult,'sha256'],['ghidra-export',snapshot.realResult,'inputSha256']])if(report){
+  for(const [id,report,hashField]of[['python-static',snapshot.pythonResult,'sha256'],['capstone-recovery',snapshot.disassemblyResult,'sha256'],['ghidra-export',snapshot.realResult,'inputSha256'],['unicorn-fragment',snapshot.emulationResult,'sha256']])if(report){
    if(report[hashField]!==manifest.files['current.bin'].sha256)throw Error('Stale analysis report cannot be exported against different bytes: '+id);
-   manifest.analysisPasses.push({id,engine:report.runtime||report.engine,inputSha256:report[hashField],architecture:report.architecture||null,version:report.capstonePackage||report.ghidraVersion||report.analysisVersion||null,sourceSha256:report.recoverySourceSha256||report.sourceSha256||null,upstreamCommit:report.upstreamCommit||null,reportPath:'workspace.json#/'+(id==='python-static'?'pythonResult':id==='capstone-recovery'?'disassemblyResult':'realResult'),status:'report-included-not-rerun'});
+   manifest.analysisPasses.push({id,engine:report.runtime||report.engine,inputSha256:report[hashField],architecture:report.architecture||null,version:report.capstonePackage||report.packageVersion||report.ghidraVersion||report.analysisVersion||null,sourceSha256:report.recoverySourceSha256||report.sourceSha256||null,upstreamCommit:report.upstreamCommit||null,reportPath:'workspace.json#/'+(id==='python-static'?'pythonResult':id==='capstone-recovery'?'disassemblyResult':id==='unicorn-fragment'?'emulationResult':'realResult'),status:'report-included-not-rerun'});
   }
   files.set('manifest.json',json(manifest));const blob=zip(files);if(blob.size>MAX)throw Error('Investigation exceeds 40 MiB');return blob;
  }
  async function unpack(buffer){
   const files=unzip(buffer),manifest=JSON.parse(dec.decode(files.get('manifest.json')));
-  if(manifest.schema!=='browser-lab-investigation-v1'||!Array.isArray(manifest.analysisPasses)||manifest.analysisPasses.length>3||!manifest.files||Object.keys(manifest.files).sort().join(',')!=='current.bin,original.bin,workspace.json')throw Error('Invalid investigation manifest');
+  if(manifest.schema!=='browser-lab-investigation-v1'||!Array.isArray(manifest.analysisPasses)||manifest.analysisPasses.length>4||!manifest.files||Object.keys(manifest.files).sort().join(',')!=='current.bin,original.bin,workspace.json')throw Error('Invalid investigation manifest');
   for(const name of ['current.bin','original.bin','workspace.json']){const content=files.get(name),entry=manifest.files[name];if(entry?.bytes!==content.length||entry.sha256!==await sha(content))throw Error('Investigation hash mismatch: '+name);}
   const metadata=JSON.parse(dec.decode(files.get('workspace.json')));if(metadata.encoding!=='investigation-v1')throw Error('Unsupported investigation workspace');
   return {...metadata,investigationManifest:manifest,bytes:files.get('current.bin').buffer,original:files.get('original.bin').buffer};

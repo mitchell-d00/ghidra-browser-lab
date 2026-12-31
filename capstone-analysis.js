@@ -39,6 +39,8 @@
   return api;
  }
  function configuration(bytes,metadata,options={}){
+  if(metadata.format==='Mach-O universal')throw Error('Select a Mach-O slice explicitly before decoding');
+  if(metadata.encryption?.active)throw Error('Encrypted Mach-O code is unavailable for decoding');
   const selected=options.architecture||'auto',architecture=selected==='auto'?({'AArch64':'arm64','x86':'x86','x86-64':'x86-64'}[metadata.architecture]):selected;
   if(!architecture)throw Error('Architecture is unknown. Choose x86, x86-64 or ARM64 explicitly for raw bytes.');
   const explicitStart=String(options.start??'').trim(),explicitBase=String(options.base??'').trim();
@@ -53,6 +55,7 @@
     const flags=BigInt(s.flags||0),code=metadata.format==='ELF'?!!(flags&4n):metadata.format==='PE'?!!(flags&0x20000000n):metadata.format==='Mach-O'?!!(flags&0x80000400n):false;
     if(code&&s.size&&s.address)regions.push({offset:s.offset,size:s.size,address:BigInt(s.address)});
    }
+   if(!regions.length&&metadata.format==='Mach-O')for(const s of metadata.segments||[])if(s.protection&4&&s.size)regions.push({offset:s.offset,size:s.size,address:BigInt(s.address)});
    if(!regions.length&&metadata.format==='ELF')for(const s of metadata.segments||[])if(s.flags&1&&s.size)regions.push({offset:s.offset,size:s.size,address:BigInt(s.address)});
    regions=regions.filter(r=>Number.isSafeInteger(r.offset)&&Number.isSafeInteger(r.size)&&r.offset>=0&&r.size>0&&r.offset+r.size<=bytes.length).slice(0,128);
    start=explicitStart?Number(integer(explicitStart,'file offset')):metadata.entryOffset;

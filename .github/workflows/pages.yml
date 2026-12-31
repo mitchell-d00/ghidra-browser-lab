@@ -32,7 +32,10 @@ jobs:
           path: |
             .cache/pyodide-core-314.0.7.tar.bz2
             .cache/capstone-js-5.0.9.tgz
-          key: workbench-pyodide-314.0.7-capstone-5.0.9
+            .cache/unicorn-js-2.1.4.tgz
+            .cache/unicorn-wrapper-source.tar.gz
+            .cache/unicorn-engine-source.tar.gz
+          key: workbench-pyodide-314.0.7-capstone-5.0.9-unicorn-2.1.4
       - name: Build pinned Python and offline distribution
         run: |
           python3 tools/build_python_runtime.py
@@ -40,6 +43,7 @@ jobs:
           python3 tools/build_distribution.py
           node --check site/service-worker.js
           npm run test:disassembly
+          npm run test:emulation
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

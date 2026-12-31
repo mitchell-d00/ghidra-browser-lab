@@ -47,9 +47,9 @@
     })().catch(error=>{if(token===generation)stop(error.message);throw error;});}
     return readyPromise;
   }
-  root.GhidraPython={ready, cancel:stop, async analyze(bytes, original, filename, pattern, progress) {
+  root.GhidraPython={ready, cancel:stop, async analyze(bytes, original, filename, pattern, progress, settings={}) {
     await ready(progress);
     const input=bytes.slice().buffer,prior=original.slice().buffer;
-    return call('analyze',{bytes:input,original:prior,filename,pattern},progress,30000,[input,prior]);
-  },async disassemble(bytes,filename,settings,progress){await ready(progress);const input=bytes.slice().buffer;return call('disassemble',{bytes:input,filename,settings},progress,30000,[input]);}};
+    return call('analyze',{bytes:input,original:prior,filename,pattern,settings},progress,30000,[input,prior]);
+  },async emulate(action,session,settings={},bytes,filename,progress){await ready(progress);const input=bytes?.slice().buffer;return call('emulate',{action,session,settings,bytes:input,filename},progress,30000,input?[input]:[]);},async disassemble(bytes,filename,settings,progress){await ready(progress);const input=bytes.slice().buffer;return call('disassemble',{bytes:input,filename,settings},progress,30000,[input]);}};
 })(globalThis);

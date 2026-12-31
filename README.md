@@ -1,6 +1,6 @@
 # Ghidra Browser Lab
 
-**Published release: 0.11.0 · JavaScript API 1.3.0.** This development branch adds a [0.12 analysis candidate](docs/INDIRECT-RECOVERY.md); it is not the deployed release. Start with the [current workbench guide](docs/CURRENT.md) for capabilities, use, maintenance and evidence. The versioned phase sections below preserve the development history.
+**Release: 0.12.0 · JavaScript API 1.3.0.** [Bounded indirect-recovery contract and evidence](docs/INDIRECT-RECOVERY.md) · [release PR #13 and checks](https://github.com/mitchell-d00/ghidra-browser-lab/pull/13). The live build manifest identifies the deployed executable; the PR records merge status. Start with the [current workbench guide](docs/CURRENT.md) for capabilities, use, maintenance and evidence. The versioned phase sections below preserve the development history.
 
 [Open the workbench](https://mitchell-d00.github.io/ghidra-browser-lab/) · [Full offline ZIP](https://mitchell-d00.github.io/ghidra-browser-lab/Ghidra_Browser_Lab_Offline.zip) · [Standalone HTML](https://mitchell-d00.github.io/ghidra-browser-lab/Ghidra_Browser_Lab.html)
 
@@ -16,7 +16,7 @@ A touch-friendly static binary-inspection workbench with real Python in the brow
 | 2 | **Unicorn WASM** | Real Unicorn in that same worker, explicitly initialized | Bounded x86/x64/ARM64 guest stepping, registers, stack/scratch memory, breakpoints, register/watched-memory deltas, explicit PE/ELF data maps and modeled hooks; no OS or full process loader |
 | 3 | **Real Ghidra** | Optional localhost connection to installed Java Ghidra | Genuine host-side decompilation, instruction listings, signatures/variables, callers/callees, references, basic blocks, symbols and memory regions; bounded annotation snapshots plus reviewed native-script proposal application |
 
-The middle tier has separately labeled engines with separate source labels. Capstone is an instruction decoder, not a decompiler or a complete function-recovery system. The Browser Lab recovery pass keeps indirect/out-of-window gaps explicit; a separate bounded IR pass can queue supported register-held call constants as candidates, with evidence retained. Engine selection is visible in the instruction-listing selector; the original decoder remains available.
+The middle tier has separately labeled engines with separate source labels. Capstone is an instruction decoder, not a decompiler or a complete function-recovery system. The Browser Lab recovery pass keeps indirect/out-of-window gaps explicit; separate bounded passes can queue supported register-held call/jump constants and read-only x86/x64 image pointer calls as candidates, with evidence and refusals retained. Original indirect CFG edges stay unresolved. Engine selection is visible in the instruction-listing selector; the original decoder remains available.
 
 The Python worker runs **the same `lab_analysis.py` implementation used by the CLI**. It is not a JavaScript imitation of Python or a port of Ghidra. Python and Ghidra results occupy separate labeled sections. A Python startup failure stays visible; it never becomes a claimed Ghidra result. Saved/imported reports say **not rerun**.
 
@@ -80,7 +80,7 @@ The first build also fetches and verifies pinned Unicorn 2.1.4 binary/source arc
 
 - `dist/python-runtime.bundle.js`: generated local bundle; ignored in Git.
 - `Ghidra_Browser_Lab.html`: committed full, self-contained artifact.
-- `site/`: deployable static directory, build-specific offline handshake/progress, full and lightweight HTML, offline ZIP, notices and `build-manifest.json` with hashes. The 0.11 standalone HTML is about 27 MB and the offline ZIP about 16 MB; evidence and source additions can change archive size. Runtime serialization and ZIP metadata are deterministic.
+- `site/`: deployable static directory, build-specific offline handshake/progress, full and lightweight HTML, offline ZIP, notices and `build-manifest.json` with hashes. The standalone HTML is about 27 MB and the offline ZIP about 16 MB; evidence and source additions can change archive size. Runtime serialization and ZIP metadata are deterministic.
 - `python3 tools/build_standalone.py --lightweight`: explicit browser-only edition.
 - `python3 tools/build_standalone.py --check`: rejects a stale committed full HTML.
 - For the source localhost launcher: use `--output python-runtime.bundle.js` when building the runtime. This generated file is ignored in Git.

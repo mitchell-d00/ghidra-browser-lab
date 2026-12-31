@@ -1,9 +1,15 @@
-# Bounded indirect recovery — 0.12 candidate
+# Bounded indirect recovery — 0.12
 
 Parent: `48ed6b405435980a446b6226c9921f2143ad2a3c` (published 0.11).
-Status: implementation candidate; publication and physical-device qualification
-are separate from the checks recorded with this source. API commands remain 1.3.
-[Current published guide](CURRENT.md) · [0.11 depth audit](ANALYSIS-DEPTH.md) · [Candidate qualification](indirect-recovery-qualification.json)
+Release source: `951ba66dfc5ab457c72e61271497677a2cd026c1`.
+[PR #13](https://github.com/mitchell-d00/ghidra-browser-lab/pull/13) records publication and CI;
+the live build manifest records deployment. Physical-device qualification of this
+revision remains separate. API commands remain 1.3.
+[Current guide](CURRENT.md) · [0.11 depth audit](ANALYSIS-DEPTH.md) · [Original local qualification](indirect-recovery-qualification.json)
+
+The local receipt intentionally retains `QUALIFIED_LOCALLY_NOT_PUBLISHED` and its
+original publication flags. Those describe the measurement when it was recorded;
+merging or deploying later does not rewrite that earlier receipt.
 
 ## What changes
 

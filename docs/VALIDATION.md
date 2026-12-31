@@ -103,7 +103,7 @@ analysis architecture is claimed.
 The owner subsequently reported **“Pen works iPad works.”** Current observation:
 USER_REPORTED_WORKING for iPad and pen, exact tested revision unspecified. This
 additive report does not rewrite earlier pinned NOT_RUN receipts. Direct physical
-testing of the new unmerged API build and detailed pressure/palm/storage/task
+testing of the current release and detailed pressure/palm/storage/task
 qualification remain pending in the [worksheet](STAGE4-IPAD-CHECKLIST.md).
 
 
@@ -120,7 +120,7 @@ establishes physical iPad capacity, streaming, full-binary recovery or new emula
 semantics. Earlier qualification files remain the historical pins they describe.
 
 
-## Three-stage local sprint candidate (0.11)
+## Three-stage sprint release (0.11)
 
 See [THREE-STAGE-SPRINT.md](THREE-STAGE-SPRINT.md) and [sprint-qualification.json](sprint-qualification.json).
 The guest-memory repeat-instance baseline/fix, ordinary guest versus WASM engine
@@ -128,4 +128,4 @@ fault classification, restricted AST tests, wide-integer transport, manual
 structures and rich archive pins have separate bounded checks. Real native
 backend cases and intentionally injected faults are distinguished. Earlier
 qualifications retain their original scope; no physical iPad/pen or native
-Ghidra success is inferred. This candidate remains local for review before push.
+Ghidra success is inferred. The local candidate was subsequently repaired, merged and deployed: [publication record](sprint-publication.json) and [ink repair receipt](sprint-ink-repair.json). The full GitHub Chromium/WebKit suite passed on the tested head, whose tree matches merge `237b59304d10e5836f27ab079770d717fbaa8fa8`. Start with [CURRENT.md](CURRENT.md) for the current state; the phase receipts retain their historical scope.

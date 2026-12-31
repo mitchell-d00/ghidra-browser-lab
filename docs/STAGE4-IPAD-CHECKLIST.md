@@ -6,7 +6,7 @@ The project owner reported: **“Pen works iPad works.”** Record this as
 **USER_REPORTED_WORKING** for iPad and pen usability. The device/software versions,
 exact build/commit and task sequence were not specified. Credit belongs to the
 user's physical testing; this observation is separate from automated WebKit.
-It does not identify the still-unmerged API 1.1 build as the one tested.
+It does not identify an exact API 1.1 or later release as the build tested. Later merges do not change the scope of this physical report.
 
 The detailed rows below remain unqualified until their individual observations
 are recorded. No historical result or retained failure is overwritten.

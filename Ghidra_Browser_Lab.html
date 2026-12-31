@@ -471,8 +471,8 @@ html{scroll-padding-top:var(--work-nav-height,150px)}#sourceName,#hexRows,#annot
   if(pos!==end||files.size!==count)throw Error('Incomplete investigation ZIP');return files;
  }
  function review(snapshot,pins){
-  // JSON quoting preserves newlines as data; escape Markdown/HTML delimiters in user text.
-  const literal=v=>JSON.stringify(v??null).replace(/[`<>]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
+  // Indented code blocks neutralize Markdown; JSON quoting retains newlines as data.
+  const literal=v=>'\n    '+JSON.stringify(v??null).replace(/[`<>]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
   const lines=['# Browser Lab investigation review','','Saved evidence, NOT an execution attestation. Reports were not rerun. Reference/function candidates remain heuristic. All Ghidra edits below are NOT APPLIED.','Physical iPad/Pencil qualification is not established by this archive.','','## File identity',literal({name:snapshot.name,project:snapshot.projectName,current:pins['current.bin'],original:pins['original.bin']}),'','## Engine and source pins'];
   for(const [key,report]of Object.entries({pythonResult:snapshot.pythonResult,disassemblyResult:snapshot.disassemblyResult,realResult:snapshot.realResult,emulationResult:snapshot.emulationResult}))if(report)lines.push(literal({path:'workspace.json#/'+key,engine:report.engine||report.runtime,inputSha256:report.sha256||report.inputSha256,version:report.capstonePackage||report.packageVersion||report.ghidraVersion||report.analysisVersion,sourceSha256:report.recoverySourceSha256||report.sourceSha256,upstreamCommit:report.upstreamCommit,status:'included-not-rerun'}));
   lines.push('','## Candidate functions');for(const f of snapshot.disassemblyResult?.functions||[])lines.push(literal({entry:f.entry,offset:f.offset,name:f.name,evidence:f.evidence}));

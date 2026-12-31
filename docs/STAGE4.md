@@ -51,8 +51,8 @@ all docs. An investigation v2 ZIP has exactly five uncompressed paths:
 | `manifest.json` | Sizes/SHA-256 for all four members, report identities, saved-object counts and separate proposal status |
 
 An ordinary unzip plus text/JSON reader can inspect the saved candidates and
-proposals without opening Browser Lab. Markdown/HTML delimiters in user text are
-escaped in the review. Full ink vectors stay in the JSON, with their anchors
+proposals without opening Browser Lab. JSON records use indented code blocks, and HTML/backtick delimiters in user text
+are escaped in the review so notes cannot introduce Markdown image/link markup. Full ink vectors stay in the JSON, with their anchors
 listed in the review. Reports are saved evidence, **not rerun**; no guest resumes
 and no host edit applies on import. Imported report claims are not authenticated
 by these hashes. The existing fixed paths, CRC/structure verification and 40 MiB
@@ -113,6 +113,8 @@ absolute tolerance < 0.000001. No ink code or saved pressure was changed. The [i
 a **test-harness correction**, not a physical-pencil repair or a new device pass.
 The initial probe also needed system `/usr/bin/chromium` because the default
 Playwright Chromium download was absent; that setup failure is not a product test.
+
+The final [Chromium](stage4-evidence/chromium-literal-review.json) and [WebKit](stage4-evidence/webkit-literal-review.json) runs repeat all three tasks after the literal-review presentation change; earlier passing receipts remain on their earlier app revision.
 
 Current run/source identities and retained-member hashes are in
 [stage4-qualification.json](stage4-qualification.json). See the separate

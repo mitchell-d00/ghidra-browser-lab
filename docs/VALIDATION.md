@@ -74,3 +74,5 @@ Failure controls retained for this slice:
 5. Adding a toolbar Fit graph button made an old unscoped test locator ambiguous. Tests now distinguish the graph-region button from the sticky-toolbar control and exercise both.
 6. Offline readiness now requires a build-specific worker/cache acknowledgment, with visible asset-count progress; an older active registration alone is insufficient.
 7. Application ZIP entry timestamps and modes are fixed for reproducible packaging. Investigation ZIPs likewise use fixed metadata; hashing establishes content identity, not who created a report.
+
+[Return to the README](../README.md) · [Continuity and public re-entry](CONTINUITY.md). Executable checks above do not by themselves establish fresh search-only reconstruction; that continuity experiment remains NOT_RUN for this lab.

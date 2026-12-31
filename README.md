@@ -182,3 +182,7 @@ could not change the repository Pages setting (HTTP 403). If legacy publishing
 remains enabled, verify the live build manifest after releases and rerun the
 artifact workflow after the legacy build completes. A successful workflow alone
 is not proof that the public download URLs currently match it.
+
+## Continuity and public re-entry
+
+[Artifact-carried continuity and re-entry](docs/CONTINUITY.md) records the maintainer’s MPLPB definition, the public navigation path, and the distinction between executable qualification and a fresh search-only reconstruction test. The latter remains NOT_RUN for this lab; neither private chat memory nor CI success substitutes for it.

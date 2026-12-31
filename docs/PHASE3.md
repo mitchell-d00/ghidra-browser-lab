@@ -104,3 +104,5 @@ Rizin/Pyre, arbitrary scripting, general data flow, jump tables, whole-binary
 function recovery, automatic host synchronization and larger-than-8-MiB analysis
 remain future work. Physical iPad testing of new controls/Pencil/offline behavior
 remains NOT_RUN; earlier basic iPad loading/use was user-reported, separately.
+
+[Return to the README](../README.md) · [Continuity and public re-entry](CONTINUITY.md) · [Validation history](VALIDATION.md)

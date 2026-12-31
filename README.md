@@ -46,9 +46,9 @@ Keyboard shortcuts (outside text controls): Alt/Option+D recover, +G graph, +N n
 
 ## Portable investigations
 
-**Export investigation ZIP** is separate from the application’s offline download. It includes `current.bin`, `original.bin`, `workspace.json` (project name, notes, vector marks, reports and view settings), and `manifest.json`. The manifest records file sizes/SHA-256, selected architecture, report engines, available source/version pins and which analysis reports are included. Export does not rerun an analysis or attest that an imported report was truly executed by its claimed producer.
+**Export investigation ZIP** is separate from the application’s offline download. It includes `current.bin`, `original.bin`, `workspace.json` (project name, notes, vector marks, reports and view settings), `REVIEW.md` (readable candidates, layout/ink inventory and NOT APPLIED proposals), and `manifest.json`. The manifest records file sizes/SHA-256, selected architecture, report engines, available source/version pins and which analysis reports are included. Export does not rerun an analysis or attest that an imported report was truly executed by its claimed producer.
 
-Use Import workspace to open either the ZIP or the earlier base64 JSON format. This tool reads only its bounded, uncompressed investigation format: fixed paths, no duplicate entries, verified ZIP records/CRC and manifest SHA-256, at most 40 MiB. It rejects a stale report against different bytes. This is integrity checking, not signing or origin authentication. Original and current binaries remain separate, so patch comparisons and annotations survive transfer.
+Use Import workspace to open either the ZIP or the earlier base64 JSON format. New investigation exports use v2; this reader accepts earlier four-file v1 investigations, while old v1 readers cannot import v2. This tool reads only its bounded, uncompressed investigation format: fixed paths, no duplicate entries, verified ZIP records/CRC and manifest SHA-256, at most 40 MiB. It rejects a stale report against different bytes. This is integrity checking, not signing or origin authentication. Original and current binaries remain separate, so patch comparisons and annotations survive transfer.
 
 ## Optional native Ghidra
 
@@ -186,3 +186,9 @@ is not proof that the public download URLs currently match it.
 ## Continuity and public re-entry
 
 [Artifact-carried continuity and re-entry](docs/CONTINUITY.md) records the maintainer’s MPLPB definition, the public navigation path, and the distinction between executable qualification and a fresh search-only reconstruction test. The latter remains NOT_RUN for this lab; neither private chat memory nor CI success substitutes for it.
+
+## Stage 4: portable reference review
+
+[Controls and limits](docs/STAGE4.md) · [synthetic qualification](docs/stage4-qualification.json) · [physical iPad/Pencil worksheet: NOT_RUN](docs/STAGE4-IPAD-CHECKLIST.md)
+
+Reference search results now offer a one-tap local candidate note and, with an exact matching host instruction snapshot, a staged EOL comment marked NOT APPLIED. The investigation v2 ZIP includes a hash-checked readable review as well as complete references, layout, ink and proposal pins. `npm run test:stage4` runs three synthetic tablet/reviewer/archive tasks; repeat with `BROWSER=webkit`. These checks do not qualify physical Apple Pencil or iPad Safari.

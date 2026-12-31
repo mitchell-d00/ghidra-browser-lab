@@ -1,0 +1,29 @@
+{
+  "baseline": "efaf27808891605c6077cc2f878e48cdc8e72929",
+  "conditions": {
+    "browser": "Chromium headless",
+    "input": "owned reference-map.bin",
+    "query": "CYPRESS"
+  },
+  "directLocalNote": {
+    "expected": 1,
+    "observed": 0,
+    "status": "MISSING"
+  },
+  "directHostProposal": {
+    "expected": 1,
+    "observed": 0,
+    "status": "MISSING"
+  },
+  "physicalIPad": "NOT_RUN",
+  "archiveReview": {
+    "expected": "REVIEW.md",
+    "observedMembers": [
+      "current.bin",
+      "original.bin",
+      "workspace.json",
+      "manifest.json"
+    ],
+    "status": "MISSING"
+  }
+}

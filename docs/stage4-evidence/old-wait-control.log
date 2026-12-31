@@ -1,0 +1,7 @@
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+false !== true
+
+    at /workspace/ghidra-pyodide-lab/tests/stage4-old-wait-control.cjs:41:201
+    at async task (/workspace/ghidra-pyodide-lab/tests/stage4-old-wait-control.cjs:13:77)
+    at async /workspace/ghidra-pyodide-lab/tests/stage4-old-wait-control.cjs:30:3

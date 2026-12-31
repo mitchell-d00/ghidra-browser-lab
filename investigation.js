@@ -19,13 +19,13 @@
   const v=new DataView(buffer),bytes=new Uint8Array(buffer),end=buffer.byteLength-22,files=new Map(),records=new Map();
   if(v.getUint32(end,true)!==0x06054b50||v.getUint16(end+4,true)||v.getUint16(end+6,true)||v.getUint16(end+20,true))throw Error('Unsupported ZIP structure');
   const count=v.getUint16(end+10,true),start=v.getUint32(end+16,true),size=v.getUint32(end+12,true);
-  if(count!==v.getUint16(end+8,true)||count!==4||start+size!==end)throw Error('Invalid investigation directory');
+  if(count!==v.getUint16(end+8,true)||![4,5].includes(count)||start+size!==end)throw Error('Invalid investigation directory');
   let pos=0;
   while(pos<start){
    if(pos+30>start||v.getUint32(pos,true)!==0x04034b50)throw Error('Invalid ZIP entry');
    const flags=v.getUint16(pos+6,true),method=v.getUint16(pos+8,true),length=v.getUint32(pos+18,true),unpacked=v.getUint32(pos+22,true),n=v.getUint16(pos+26,true),extra=v.getUint16(pos+28,true),checksum=v.getUint32(pos+14,true),data=pos+30+n+extra;
    if(flags!==0x800||method!==0||length!==unpacked||extra!==0||data+length>start)throw Error('Only bounded, stored investigation entries are supported');
-   const name=dec.decode(bytes.subarray(pos+30,pos+30+n));if(!['manifest.json','workspace.json','current.bin','original.bin'].includes(name)||files.has(name))throw Error('Unexpected or duplicate investigation path');
+   const name=dec.decode(bytes.subarray(pos+30,pos+30+n));if(!['manifest.json','workspace.json','current.bin','original.bin','REVIEW.md'].includes(name)||files.has(name))throw Error('Unexpected or duplicate investigation path');
    if((name.endsWith('.bin')&&length>8*1024*1024)||(name==='manifest.json'&&length>4096))throw Error('Oversized investigation entry');
    const content=bytes.slice(data,data+length);if(crc(content)!==checksum)throw Error('Investigation entry checksum mismatch: '+name);
    files.set(name,content);records.set(name,{offset:pos,length,checksum});pos=data+length;
@@ -39,24 +39,41 @@
    if(!r||seen.has(name)||v.getUint16(pos+8,true)!==0x800||v.getUint16(pos+10,true)||v.getUint16(pos+34,true)||v.getUint32(pos+42,true)!==r.offset||v.getUint32(pos+20,true)!==r.length||v.getUint32(pos+24,true)!==r.length||v.getUint32(pos+16,true)!==r.checksum)throw Error('Investigation directory mismatch');
    seen.add(name);pos=next;
   }
-  if(pos!==end||files.size!==4)throw Error('Incomplete investigation ZIP');return files;
+  if(pos!==end||files.size!==count)throw Error('Incomplete investigation ZIP');return files;
+ }
+ function review(snapshot,pins){
+  // Indented code blocks neutralize Markdown; JSON quoting retains newlines as data.
+  const literal=v=>'\n    '+JSON.stringify(v??null).replace(/[`<>]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
+  const lines=['# Browser Lab investigation review','','Saved evidence, NOT an execution attestation. Reports were not rerun. Reference/function candidates remain heuristic. All Ghidra edits below are NOT APPLIED.','Physical iPad/Pencil qualification is not established by this archive.','','## File identity',literal({name:snapshot.name,project:snapshot.projectName,current:pins['current.bin'],original:pins['original.bin']}),'','## Engine and source pins'];
+  for(const [key,report]of Object.entries({pythonResult:snapshot.pythonResult,disassemblyResult:snapshot.disassemblyResult,realResult:snapshot.realResult,emulationResult:snapshot.emulationResult}))if(report)lines.push(literal({path:'workspace.json#/'+key,engine:report.engine||report.runtime,inputSha256:report.sha256||report.inputSha256,version:report.capstonePackage||report.packageVersion||report.ghidraVersion||report.analysisVersion,sourceSha256:report.recoverySourceSha256||report.sourceSha256,upstreamCommit:report.upstreamCommit,status:'included-not-rerun'}));
+  lines.push('','## Candidate functions');for(const f of snapshot.disassemblyResult?.functions||[])lines.push(literal({entry:f.entry,offset:f.offset,name:f.name,evidence:f.evidence}));
+  lines.push('','## Reference candidates (included index)');for(const r of snapshot.disassemblyResult?.crossReferences||[])lines.push(literal(r));
+  lines.push('','## Unresolved reference candidates');for(const r of snapshot.disassemblyResult?.unresolvedReferences||[])lines.push(literal(r));
+  lines.push('','## Saved layout',literal({panelCollapsed:snapshot.panelCollapsed||{},compactMode:!!snapshot.compactMode,splitView:!!snapshot.splitView,view:snapshot.view,selected:snapshot.selected,capstoneFunction:snapshot.capstoneFunction}),'','## Local annotations');for(const n of snapshot.annotations||[])lines.push(literal(n));
+  lines.push('','## Address/file-keyed vector ink','Full pressure/point vectors are in workspace.json#/ink.');for(const s of snapshot.ink||[])lines.push(literal({view:s.view,source:s.source,anchor:s.anchor,tool:s.tool,points:s.points.length}));
+  lines.push('','## Ghidra proposals — NOT APPLIED');if(snapshot.ghidraProposal){const {edits,...identity}=snapshot.ghidraProposal;lines.push(literal(identity));for(const e of edits)lines.push(literal(e));}else lines.push('No staged Ghidra proposal.');
+  lines.push('','The pinned workspace.json carries the complete saved objects. No host changes, guest execution, or fresh analysis occurs when reading/importing this archive. Older v1 readers cannot import this v2 ZIP.','');return enc.encode(lines.join('\n'));
  }
  async function pack(snapshot){
   const {bytes,original,...metadata}=snapshot;
-  const files=new Map([['current.bin',new Uint8Array(bytes)],['original.bin',new Uint8Array(original)],['workspace.json',json({...metadata,encoding:'investigation-v1'})]]),manifest={schema:'browser-lab-investigation-v1',architecture:snapshot.disassemblyResult?.architecture||snapshot.pythonResult?.architecture||null,analysisPasses:[],reportStatus:'Included reports are not rerun by export; this manifest is not an execution attestation.',files:{}};
+  const files=new Map([['current.bin',new Uint8Array(bytes)],['original.bin',new Uint8Array(original)],['workspace.json',json({...metadata,encoding:'investigation-v1'})]]),manifest={schema:'browser-lab-investigation-v2',architecture:snapshot.disassemblyResult?.architecture||snapshot.pythonResult?.architecture||null,analysisPasses:[],reportStatus:'Included reports are not rerun by export; this manifest is not an execution attestation.',files:{}};
   for(const [name,content]of files)manifest.files[name]={bytes:content.length,sha256:await sha(content)};
   for(const [id,report,hashField]of[['python-static',snapshot.pythonResult,'sha256'],['capstone-recovery',snapshot.disassemblyResult,'sha256'],['ghidra-export',snapshot.realResult,'inputSha256'],['unicorn-fragment',snapshot.emulationResult,'sha256']])if(report){
    if(report[hashField]!==manifest.files['current.bin'].sha256)throw Error('Stale analysis report cannot be exported against different bytes: '+id);
    manifest.analysisPasses.push({id,engine:report.runtime||report.engine,inputSha256:report[hashField],architecture:report.architecture||null,version:report.capstonePackage||report.packageVersion||report.ghidraVersion||report.analysisVersion||null,sourceSha256:report.recoverySourceSha256||report.sourceSha256||null,upstreamCommit:report.upstreamCommit||null,reportPath:'workspace.json#/'+(id==='python-static'?'pythonResult':id==='capstone-recovery'?'disassemblyResult':id==='unicorn-fragment'?'emulationResult':'realResult'),status:'report-included-not-rerun'});
   }
   if(snapshot.ghidraProposal){await GhidraExchange.check(snapshot.ghidraProposal,snapshot.realResult);if(snapshot.ghidraProposal.inputSha256!==manifest.files['current.bin'].sha256)throw Error('Stale Ghidra proposal');manifest.proposedChanges=[{kind:'ghidra-annotations',inputSha256:snapshot.ghidraProposal.inputSha256,basisReportSha256:snapshot.ghidraProposal.basisReportSha256,edits:snapshot.ghidraProposal.edits.length,status:'proposal-included-not-applied',path:'workspace.json#/ghidraProposal'}];}
-  files.set('manifest.json',json(manifest));const blob=zip(files);if(blob.size>MAX)throw Error('Investigation exceeds 40 MiB');return blob;
+  manifest.savedObjects={references:snapshot.disassemblyResult?.crossReferences?.length||0,unresolvedReferences:snapshot.disassemblyResult?.unresolvedReferences?.length||0,annotations:snapshot.annotations?.length||0,ink:snapshot.ink?.length||0,layoutPath:'workspace.json#/panelCollapsed',referencePath:'workspace.json#/disassemblyResult/crossReferences',status:'saved-not-rerun-not-applied'};
+  files.set('REVIEW.md',review(snapshot,manifest.files));const content=files.get('REVIEW.md');manifest.files['REVIEW.md']={bytes:content.length,sha256:await sha(content)};
+  files.set('manifest.json',json(manifest));if(files.get('manifest.json').length>4096)throw Error('Investigation manifest exceeds 4096 bytes');const blob=zip(files);if(blob.size>MAX)throw Error('Investigation exceeds 40 MiB');return blob;
  }
  async function unpack(buffer){
   const files=unzip(buffer),manifest=JSON.parse(dec.decode(files.get('manifest.json')));
-  if(manifest.schema!=='browser-lab-investigation-v1'||!Array.isArray(manifest.analysisPasses)||manifest.analysisPasses.length>4||!manifest.files||Object.keys(manifest.files).sort().join(',')!=='current.bin,original.bin,workspace.json')throw Error('Invalid investigation manifest');
-  for(const name of ['current.bin','original.bin','workspace.json']){const content=files.get(name),entry=manifest.files[name];if(entry?.bytes!==content.length||entry.sha256!==await sha(content))throw Error('Investigation hash mismatch: '+name);}
+  const names=manifest.schema==='browser-lab-investigation-v1'?['current.bin','original.bin','workspace.json']:manifest.schema==='browser-lab-investigation-v2'?['REVIEW.md','current.bin','original.bin','workspace.json']:[];
+  if(!names.length||files.size!==names.length+1||!Array.isArray(manifest.analysisPasses)||manifest.analysisPasses.length>4||!manifest.files||Object.keys(manifest.files).sort().join(',')!==names.join(','))throw Error('Invalid investigation manifest');
+  for(const name of names){const content=files.get(name),entry=manifest.files[name];if(!content||entry?.bytes!==content.length||entry.sha256!==await sha(content))throw Error('Investigation hash mismatch: '+name);}
   const metadata=JSON.parse(dec.decode(files.get('workspace.json')));if(metadata.encoding!=='investigation-v1')throw Error('Unsupported investigation workspace');
+  if(metadata.ghidraProposal){await GhidraExchange.check(metadata.ghidraProposal,metadata.realResult);if(metadata.ghidraProposal.inputSha256!==manifest.files['current.bin'].sha256)throw Error('Stale Ghidra proposal');}
   return {...metadata,investigationManifest:manifest,bytes:files.get('current.bin').buffer,original:files.get('original.bin').buffer};
  }
  const api={pack,unpack,crc};root.GhidraInvestigation=api;if(typeof module==='object'&&module.exports)module.exports=api;

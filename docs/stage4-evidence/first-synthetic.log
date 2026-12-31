@@ -1,0 +1,11 @@
+
+> ghidra-browser-lab@0.6.0 test:stage4
+> node tests/stage4.browser.cjs
+
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert.ok(saved.ink[0].points.some(p=>p[2]===.7))
+
+    at /workspace/ghidra-pyodide-lab/tests/stage4.browser.cjs:36:494
+    at async task (/workspace/ghidra-pyodide-lab/tests/stage4.browser.cjs:13:77)
+    at async /workspace/ghidra-pyodide-lab/tests/stage4.browser.cjs:30:3

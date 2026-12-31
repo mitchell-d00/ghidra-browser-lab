@@ -21,5 +21,19 @@
  async function proposal(report){validateTargets(report?.annotationTargets);if(!SHA.test(report.inputSha256||''))throw Error('A byte-bound Real Ghidra report is required');return validate({schema:'browser-lab-ghidra-edits-v1',source:'Browser Lab user proposals — NOT APPLIED',program:{language:report.language,imageBase:report.imageBase},inputSha256:report.inputSha256,basisReportSha256:await sha(report),preconditions:'Host must match the original executable SHA-256, instruction bytes, and every expected value before applying any edit',edits:[]});}
  async function check(packet,report){validate(packet);validateTargets(report?.annotationTargets);if(packet.program.language!==report.language||packet.program.imageBase!==report.imageBase||packet.inputSha256!==report.inputSha256||packet.basisReportSha256!==await sha(report))throw Error('Proposal basis changed; discard the proposal and stage against the current report');for(const e of packet.edits){const t=report.annotationTargets.find(t=>t.address===e.address);if(!t||t.blockedFields.includes(e.field)||t.values[e.field]!==e.expected||t.bytes!==e.expectedBytes)throw Error('Proposal precondition differs from its saved report');}return packet;}
  async function stage(packet,report,address,field,newValue){if(field!=='name'&&newValue==='')newValue=null;await check(packet,report);const t=report.annotationTargets.find(t=>t.address===address);if(!t||!FIELDS.includes(field)||t.blockedFields.includes(field)||(field==='name'&&t.values.name===null))throw Error('This field is not editable on that exported target');const next={...packet,edits:packet.edits.filter(e=>e.address!==address||e.field!==field)};if(t.values[field]!==newValue)next.edits.push({address,field,expected:t.values[field],value:newValue,expectedBytes:t.bytes});return validate(next);}
- const api={FIELDS,validate,validateTargets,proposal,check,stage};root.GhidraExchange=api;if(typeof module==='object'&&module.exports)module.exports=api;
+ function referenceDraft(report,analysis,ref,bytes,packet){
+  if(!report||!analysis||analysis.sha256!==report.inputSha256||!analysis.crossReferences?.includes(ref))throw Error('Load a matching Ghidra annotation snapshot and current reference index');
+  const address=v=>BigInt(v.startsWith('0x')?v:'0x'+v);
+  const matches=report.annotationTargets?.filter(t=>address(t.address)===address(ref.from))||[];
+  if(matches.length!==1)throw Error('Reference source needs one exact exported Ghidra annotation target');
+  const t=matches[0],instruction=analysis.functions.flatMap(f=>f.instructions).find(i=>i.offset===ref.fromOffset&&address(i.address)===address(ref.from));
+  const expected=t.bytes.toLowerCase(),actual=Array.from(bytes.slice(ref.fromOffset,ref.fromOffset+expected.split(' ').length),b=>b.toString(16).padStart(2,'0')).join(' ');
+  if(!instruction||instruction.bytes.toLowerCase()!==expected||actual!==expected||t.blockedFields.includes('eol'))throw Error('Reference instruction bytes or editable EOL target differ from the host snapshot');
+  const line='Browser Lab reference CANDIDATE: '+ref.kind+' '+ref.from+' -> '+ref.to+'; '+ref.evidence+(ref.stringCandidate?' ; string candidate '+ref.stringCandidate:'');
+  const staged=packet?.edits.find(e=>e.address===t.address&&e.field==='eol'),prior=staged?staged.value:t.values.eol;
+  const next=prior?.split('\n').includes(line)?prior:prior?prior+'\n'+line:line;
+  if(next.length>2000)throw Error('Reference comment would exceed 2000 characters; use the reviewed editor');
+  return {address:t.address,value:next};
+ }
+ const api={FIELDS,validate,validateTargets,proposal,check,stage,referenceDraft};root.GhidraExchange=api;if(typeof module==='object'&&module.exports)module.exports=api;
 })(globalThis);

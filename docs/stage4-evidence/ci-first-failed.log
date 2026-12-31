@@ -1,0 +1,85 @@
+workbench	Chromium actual WebAssembly, offline and touch controls	﻿2026-12-31T16:54:08.6633197Z ##[group]Run npm run test:browser && npm run test:phase2 && npm run test:phase3 && npm run test:stage4
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:54:08.6633608Z [36;1mnpm run test:browser && npm run test:phase2 && npm run test:phase3 && npm run test:stage4[0m
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:54:08.6669121Z shell: /usr/bin/bash -e {0}
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:54:08.6669281Z env:
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:54:08.6669446Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:54:08.6669705Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:54:08.6669948Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:54:08.6670170Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:54:08.6670398Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:54:08.6670627Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:54:08.6670820Z ##[endgroup]
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:54:08.7347183Z 
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:54:08.7347709Z > ghidra-browser-lab@0.6.0 test:browser
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:54:08.7348500Z > node tests/workbench.browser.cjs
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:54:08.7348698Z 
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:54:51.3627323Z Step: open
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:54:58.0037319Z Step: stored Unicode report, snapshots and portable workspace
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:01.1962344Z Step: native/WASM parity
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:06.4643673Z Step: Capstone ARM64 CFG, follow, POI, vector ink and investigation round trip
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:06.7210742Z Step: disconnect server/network
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:06.7233790Z Step: reload offline
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:10.5231564Z Step: offline reload and analysis
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:11.7898290Z Step: stale result discarded
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:12.2941949Z Step: self-contained HTML loaded
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:15.7421850Z {
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:15.7426616Z   "browser": "chromium",
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:15.7427323Z   "status": "PASS",
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:15.7427775Z   "nativeReportTransfer": false,
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:15.7428231Z   "checks": [
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:15.7428608Z     "real Pyodide mission",
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:15.7429033Z     "native/WASM exact report parity",
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:15.7429670Z     "IndexedDB restore, snapshots, portable workspace and annotation safety",
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:15.7430800Z     "patch invalidation",
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:15.7433321Z     "offline cached reload",
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:15.7437583Z     "touch target/layout",
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:15.7438489Z     "stale-result rejection",
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:15.7438943Z     "single-file Python and Capstone without network",
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:15.7443935Z     "actual Capstone ARM64 worker and CFG",
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:15.7444540Z     "graph follow/pan/pinch/zoom, high addresses and candidate navigation",
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:15.7445039Z     "POI and vector ink",
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:15.7445428Z     "investigation ZIP and IndexedDB round trip"
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:15.7445822Z   ],
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:15.7446200Z   "singleDelivery": "self-contained HTML over HTTP"
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:15.7446586Z }
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:15.9364718Z 
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:15.9365505Z > ghidra-browser-lab@0.6.0 test:phase2
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:15.9365996Z > node tests/phase2.browser.cjs
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:15.9366199Z 
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:16.7136765Z Step: initialize Unicorn
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:27.9986956Z PASS UI real Unicorn x64/ARM64, breakpoints, registers, memory, ZIP, restore and patch invalidation
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:28.5891394Z PASS universal explicit slice, Python/Capstone/Unicorn container offsets and encrypted-image refusal
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:32.6812131Z {"status":"PASS","browser":"chromium","checks":["actual x86-64 and ARM64 Unicorn in module worker","explicit initialization, stepping, breakpoint stop/resume","register and memory edits","trace ZIP/hash/source identity and non-resuming IndexedDB restore","patch invalidation","universal Mach-O explicit selection and absolute file offsets across engines","encrypted Mach-O blocked with manual architecture","self-contained HTML, host disconnected before fresh Unicorn initialization","touch control targets >=44px","no external HTTP requests or page errors"],"physicalDevice":"NOT_RUN"}
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:32.8897730Z 
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:32.8898879Z > ghidra-browser-lab@0.6.0 test:phase3
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:32.8899330Z > node tests/phase3.browser.cjs
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:32.8899500Z 
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:42.3336749Z {
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:42.3337097Z   "status": "PASS",
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:42.3348273Z   "browser": "chromium",
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:42.3348783Z   "hostFixture": "synthetic transport fixture, not native Ghidra execution",
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:42.3349168Z   "checks": [
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:42.3349458Z     "actual WASM reference recovery and string-linked search",
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:42.3349829Z     "follow mapped target with exact file offset",
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:42.3350262Z     "persistent collapsed arrangements and keyboard search",
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:42.3350636Z     "byte/report-bound local annotation proposal import/export",
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:42.3351011Z     "proposal and arrangement investigation ZIP round-trip",
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:42.3351476Z     "non-applying IndexedDB restore",
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:42.3351813Z     "changed-report basis rejection and blocked stale import",
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:42.3352328Z     "no host writes or external HTTP requests",
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:42.3352559Z     "closed HTML reference recovery after host disconnect"
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:42.3352751Z   ],
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:42.3352895Z   "physicalDevice": "NOT_RUN"
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:42.3353053Z }
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:42.5182603Z 
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:42.5183188Z > ghidra-browser-lab@0.6.0 test:stage4
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:42.5183467Z > node tests/stage4.browser.cjs
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:42.5183588Z 
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:48.5507319Z AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:48.5507608Z 
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:48.5507682Z false !== true
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:48.5507770Z 
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:48.5507985Z     at /home/runner/work/ghidra-browser-lab/ghidra-browser-lab/tests/stage4.browser.cjs:39:201
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:48.5508419Z     at async task (/home/runner/work/ghidra-browser-lab/ghidra-browser-lab/tests/stage4.browser.cjs:13:77)
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:48.5508838Z     at async /home/runner/work/ghidra-browser-lab/ghidra-browser-lab/tests/stage4.browser.cjs:30:3
+workbench	Chromium actual WebAssembly, offline and touch controls	2026-12-31T16:55:48.6602772Z ##[error]Process completed with exit code 1.

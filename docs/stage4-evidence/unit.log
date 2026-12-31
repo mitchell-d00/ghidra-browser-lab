@@ -1,0 +1,13 @@
+
+> ghidra-browser-lab@0.6.0 test
+> node tests/browser.test.js && node tests/python-client.test.js && node tests/investigation.test.js && python3 -m unittest discover -s tests -p '*test*.py' && node tests/exchange.test.js
+
+Passed: browser decode, headers, strings, missions, patch, pseudocode
+Passed: cancellation while the Python bundle is loading
+PASS: investigation binary/notes/ink round trip, checksums, ZIP structure and path controls
+......................
+----------------------------------------------------------------------
+Ran 22 tests in 0.102s
+
+OK
+PASS offline annotation proposals: exact report/byte/value binding, field bounds, blocked fields, duplicate/stale controls and explicit no-op removal

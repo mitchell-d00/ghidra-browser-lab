@@ -1,0 +1,12 @@
+{
+  "run": 53003311302,
+  "url": "https://github.com/mitchell-d00/ghidra-browser-lab/actions/runs/53003311302",
+  "source": "0b344eea0eba8f654ce62783e422ce6176f62457",
+  "status": "FAIL",
+  "location": "tests/stage4.browser.cjs:39",
+  "observation": "Direct reference staging was still enabled when a synchronous assertion ran before the newly selected wrong-byte report completed its asynchronous file import.",
+  "repair": "Wait for expected host annotation snapshot text and a ready editor before asserting disabled; add 150ms File.text delay for host.json to exercise acknowledgment. Rejection assertion unchanged.",
+  "classification": "synthetic harness synchronization failure; no evidence of host write or acceptance of a wrong-byte proposal",
+  "retained": "ci-first-failed.log",
+  "artifactDownload": "Cloud download returned HTTP 403; screenshots were not retrieved. Original CI artifact remains linked on its workflow run subject to GitHub retention."
+}

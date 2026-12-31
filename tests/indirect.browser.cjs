@@ -89,7 +89,7 @@ const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
     const savedId = (await call(page, 'save', {name: 'Indirect candidate evidence'})).id;
     assert.match(savedId,/^saved-agent-/);
     // save() acknowledges its named snapshot, not the debounced current slot.
-    await page.waitForFunction(() => document.querySelector('#storageStatus').textContent.startsWith('Saved locally')); 
+    await page.waitForFunction(() => document.querySelector('#storageStatus').textContent.startsWith('Saved locally'));
     fs.writeFileSync(path.join(out, 'before-reload.json'), JSON.stringify(await page.evaluate(async()=>{const value=await GhidraWorkspace.load('current');return {storage:document.querySelector('#storageStatus').textContent,name:value.name,report:value.disassemblyResult,byteHex:Array.from(new Uint8Array(value.bytes))};}), null, 2));
     await page.reload(); await page.waitForFunction(() => !!globalThis.GhidraLab);
     assert.deepEqual((await call(page, 'report', {engine: 'capstone'})).controlTargets, pointer.controlTargets);

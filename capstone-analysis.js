@@ -74,6 +74,48 @@
   if(architecture==='arm64'&&BigInt(addressOf(start))%4n)throw Error('ARM64 start address must be aligned to four bytes');
   return {architecture,endian:metadata.endian||'little',regions,start,addressOf,offsetOf,manual:selected!=='auto'||!!explicitBase};
  }
+ function referenceIndex(bytes,metadata,c,functions){
+  const limit=4096,refs=[],unresolved=[],seen=new Set(),maps=[];
+  const addMap=r=>{try{const address=BigInt(r.address);if(Number.isSafeInteger(r.offset)&&Number.isSafeInteger(r.size)&&r.offset>=0&&r.size>0&&r.offset+r.size<=bytes.length&&address>=0n&&address+BigInt(r.size)-1n<=U64)maps.push({...r,address});}catch{}};
+  if(c.manual)for(const r of c.regions)addMap(r);
+  else{for(const r of (metadata.segments||[]))if(metadata.format!=='ELF'||r.name==='PT_1')addMap(r);for(const r of metadata.sections||[])addMap(r);}
+  const locate=address=>{if(!address)return {offset:null,ambiguous:false};let n;try{n=BigInt(address);}catch{return {offset:null,ambiguous:false};}const offsets=[...new Set(maps.filter(r=>n>=r.address&&n<r.address+BigInt(r.size)).map(r=>r.offset+Number(n-r.address)))];return {offset:offsets.length===1?offsets[0]:null,ambiguous:offsets.length>1};};
+  const names=new Map();for(const s of [...(metadata.symbols||[]),...(metadata.exports||[])])if(s.address&&s.name){try{const address=hex(BigInt(s.address));if(!names.has(address))names.set(address,String(s.name).slice(0,512));}catch{}}
+  const entries=new Map(functions.map(f=>[f.entry,f])),strings=(metadata.strings||[]).slice(0,2048);
+  function append(i,f,to,kind,evidence){
+   const key=i.address+':'+to+':'+kind;if(seen.has(key)||refs.length>=limit)return;seen.add(key);
+   const mapped=locate(to),string=mapped.offset===null?null:strings.find(s=>s.offset===mapped.offset);
+   refs.push({from:i.address,fromOffset:i.offset,functionEntry:f.entry,to,targetOffset:mapped.offset,kind,evidence,mapped:mapped.offset!==null,ambiguousMapping:mapped.ambiguous,targetFunction:entries.get(to)?.entry||null,targetName:entries.get(to)?.name||names.get(to)||null,stringCandidate:string?String(string.text).slice(0,160):null});
+  }
+  function gap(i,f,kind,reason){if(unresolved.length<limit)unresolved.push({from:i.address,fromOffset:i.offset,functionEntry:f.entry,kind,reason});}
+  for(const f of functions){
+   const blockAt=new Map();for(const b of f.blocks)for(const i of b.instructions)blockAt.set(i.offset,b.id);
+   let previous=null;
+   for(const i of f.instructions){
+    if(i.call||i.jump){if(i.targetAddress)append(i,f,i.targetAddress,i.call?'call':'branch','Capstone direct target');else gap(i,f,i.call?'call':'branch','Indirect target remains unresolved');}
+    const mn=i.mnemonic,op=i.operands;
+    if(c.architecture==='arm64'){
+     let m;
+     if((m=op.match(/^(x\d+),\s*#?(0x[0-9a-f]+)$/i))&&/^(adr|adrp|ldr|ldrsw)$/.test(mn))append(i,f,hex(BigInt(m[2])),mn==='adrp'?'page-address':mn.startsWith('ldr')?'data-read':'data-address','ARM64 '+mn+' immediate rendered by Capstone');
+     if(mn==='add'&&previous?.mnemonic==='adrp'&&previous.offset+previous.size===i.offset&&blockAt.get(previous.offset)===blockAt.get(i.offset)){
+      const p=previous.operands.match(/^(x\d+),\s*#?(0x[0-9a-f]+)$/i),a=op.match(/^(x\d+),\s*(x\d+),\s*#(0x[0-9a-f]+|\d+)$/i);
+      if(p&&a&&p[1]===a[2]){const target=BigInt(p[2])+BigInt(a[3]);if(target<=U64)append(i,f,hex(target),'data-address','Adjacent ADRP/ADD heuristic in one candidate block');}
+     }
+     if(op.includes('['))gap(i,f,'data','Register-based ARM64 memory address remains unresolved');
+    }else if(op.includes('[')){
+     // Deliberately narrow text forms; no index, segment or register-value inference.
+     const memory=op.match(/\[([^\]]+)\]/),expr=memory?.[1].trim(),segment=/\b(?:fs|gs|cs|ds|es|ss):/.test(op);
+     let target=null,reason='Register/index/segment-based memory address remains unresolved',m;
+     if(!segment&&(m=expr?.match(/^rip(?:\s*([+-])\s*(0x[0-9a-f]+|\d+))?$/i))){const delta=m[2]?BigInt(m[2])*(m[1]==='-'?-1n:1n):0n;const n=BigInt(i.address)+BigInt(i.size)+delta;if(n>=0n&&n<=U64)target=hex(n);reason='RIP-relative operand rendered by Capstone';}
+     else if(!segment&&/^0x[0-9a-f]+$/i.test(expr||'')){target=hex(BigInt(expr));reason='Absolute memory operand rendered by Capstone';}
+     if(target)append(i,f,target,mn==='lea'?'data-address':'memory-access',reason);else gap(i,f,'data',reason);
+    }
+    previous=i;
+   }
+  }
+  const calls=refs.filter(r=>r.kind==='call'),summary=functions.map(f=>({entry:f.entry,name:f.name,incomingCalls:calls.filter(r=>r.targetFunction===f.entry).length,outgoingCalls:calls.filter(r=>r.functionEntry===f.entry).length,dataReferences:refs.filter(r=>r.functionEntry===f.entry&&!['call','branch'].includes(r.kind)).length}));
+  return {crossReferences:refs,unresolvedReferences:unresolved,functionIndex:summary,referenceLimits:{resolved:limit,unresolved:limit,stringCandidates:2048},referenceTruncated:refs.length>=limit||unresolved.length>=limit,referenceMethod:'Browser Lab bounded static index over Capstone text; data references and function boundaries are candidates, not value-flow analysis'};
+ }
  function analyze(cs,bytes,metadata,options={}){
   const c=configuration(bytes,metadata,options),d=decoder(cs,c.architecture,c.endian),seeds=new Map(),functions=[],cache=new Map(),owners=new Map(),warnings=[];
   let work=0,truncated=false;
@@ -88,6 +130,7 @@
      let offset=pending.pop();
      while(!visited.has(offset)&&visited.size<LIMITS.instructionsPerFunction&&work<LIMITS.instructions){
       const address=c.addressOf(offset);if(!address)break;
+      if(offset!==candidate.offset&&seeds.has(offset)){issues.push('Stopped at another seeded function candidate '+address);break;}
       if(owners.has(offset)&&owners.get(offset)!==offset){issues.push('Overlapping instruction target at '+hex(offset));break;}
       let ins=cache.get(offset);
       if(ins===undefined){ins=d.one(bytes,offset,BigInt(address));if(ins&&(!c.addressOf(offset+ins.size-1)||c.addressOf(offset+ins.size-1)!==hex(BigInt(address)+BigInt(ins.size-1))))ins=null;cache.set(offset,ins);if(ins&&Array.from({length:ins.size},(_,n)=>offset+n).some(n=>owners.has(n)&&owners.get(n)!==offset))ins=null;if(ins)for(let n=offset;n<offset+ins.size;n++)owners.set(n,offset);}
@@ -95,7 +138,7 @@
       visited.set(offset,ins);work++;
       const target=ins.targetAddress?c.offsetOf(ins.targetAddress):null;
       if(ins.call)seed(target,'direct call');
-      if(ins.jump){if(target!==null)pending.push(target);if(!ins.conditional)break;}
+      if(ins.jump){if(target!==null&&(!seeds.has(target)||target===candidate.offset))pending.push(target);else if(target!==null)issues.push('Branch crosses another seeded function candidate '+c.addressOf(target));if(!ins.conditional)break;}
       if(ins.stop)break;
       offset+=ins.size;
      }
@@ -118,7 +161,7 @@
   if(!functions.length)warnings.push('No seed produced a decoded function candidate. Check the architecture and mapped start.');
   warnings.push('Function candidates come from the entry/start, symbols and resolved direct calls. Indirect branches, jump tables, exceptions and stripped function boundaries are not fully recovered.');
   if(truncated||work>=LIMITS.instructions)warnings.push('Recovery reached a declared work or function limit.');
-  return {schema:'browser-lab-disassembly-v1',engine:'Capstone WASM',recovery:'Browser Lab bounded recursive descent',architecture:c.architecture,architectureSource:c.manual?'manual selection':'file headers',regions:c.regions.map(r=>({...r,address:hex(r.address)})),functions,decodedInstructions:work,truncated:truncated||work>=LIMITS.instructions,limits:LIMITS,warnings};
+  return {...referenceIndex(bytes,metadata,c,functions),analysisVersion:'0.5.0',schema:'browser-lab-disassembly-v1',engine:'Capstone WASM',recovery:'Browser Lab bounded recursive descent',architecture:c.architecture,architectureSource:c.manual?'manual selection':'file headers',regions:c.regions.map(r=>({...r,address:hex(r.address)})),functions,decodedInstructions:work,truncated:truncated||work>=LIMITS.instructions,limits:LIMITS,warnings};
  }
- const api={analyze,configuration,decoder,LIMITS};root.GhidraDisassembly=api;if(typeof module==='object'&&module.exports)module.exports=api;
+ const api={analyze,configuration,decoder,referenceIndex,LIMITS};root.GhidraDisassembly=api;if(typeof module==='object'&&module.exports)module.exports=api;
 })(globalThis);

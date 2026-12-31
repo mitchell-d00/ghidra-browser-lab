@@ -12,7 +12,7 @@ A touch-friendly static binary-inspection workbench with real Python in the brow
 | 2 | **Pyodide Python** | Pinned CPython/WebAssembly in a Web Worker | PE, ELF and thin/universal Mach-O structures, mapped entries, symbols, PE imports/exports, ASCII/UTF-16 candidates, entropy, byte patterns and JSON reports |
 | 2 | **Capstone WASM** | Native Capstone decoder in that same worker | x86, x86-64 and little-endian ARM64 decoding; separately labeled, bounded Browser Lab function candidates, direct-call references and basic-block graphs |
 | 2 | **Unicorn WASM** | Real Unicorn in that same worker, explicitly initialized | Bounded x86/x64/ARM64 guest stepping, registers, stack/scratch memory, breakpoints and saved traces; no OS or process loader |
-| 3 | **Real Ghidra** | Optional localhost connection to installed Java Ghidra | Genuine host-side decompilation, instruction listings, signatures/variables, callers/callees, references, basic blocks, symbols and memory regions |
+| 3 | **Real Ghidra** | Optional localhost connection to installed Java Ghidra | Genuine host-side decompilation, instruction listings, signatures/variables, callers/callees, references, basic blocks, symbols and memory regions; bounded annotation snapshots plus reviewed native-script proposal application |
 
 The middle tier has separately labeled engines with separate source labels. Capstone is an instruction decoder, not a decompiler or a complete function-recovery system. The Browser Lab recovery pass leaves indirect and out-of-window destinations unresolved. Engine selection is visible in the instruction-listing selector; the original decoder remains available.
 
@@ -129,8 +129,56 @@ The prebuilt package is pinned to SHA-256 `7fea57d3771377fbddb7c91110c45329c8b64
 
 ### Later phases
 
-Larger/chunked inputs, an arbitrary scripting console, Rizin/Pyre integration and host-side name/comment writeback remain unimplemented roadmap items. They do not become current capabilities by appearing in this roadmap.
+Larger/chunked inputs, an arbitrary scripting console, Rizin/Pyre integration and automatic live host synchronization remain unimplemented roadmap items. Reviewed native-script name/comment/POI exchange is available in the first Phase 3 slice. They do not become current capabilities by appearing in this roadmap.
 
 ## Phase 2 workflow
 
 See [Phase 2 controls, bounds, Mach-O support and retained fixes](docs/PHASE2.md). Load the arithmetic demo, initialize the guest, then step or run bounded. Registers and guest memory are editable; selected-byte breakpoints affect only explicit Unicorn execution. Saved traces never resume. For universal Mach-O, run Python to list slices, select one explicitly and rerun the desired pass. [Phase 2 qualification](docs/phase2-qualification.json) records executed checks separately from physical-device gaps.
+
+## Phase 3: reference analysis and reviewed annotation exchange
+
+[Phase 3 guide](docs/PHASE3.md) · [qualification](docs/phase3-qualification.json)
+
+Load **Reference map demo**, recover candidates and search for CYPRESS. The custom
+bounded index adds incoming calls, data/string-reference candidates and explicit
+unresolved targets. Known candidate entries bound traversal. These are separately
+labeled heuristics over Capstone, not full data-flow analysis or decompilation.
+**Analysis navigator** searches functions, references and user notes; Alt/Option+K
+focuses it. Tool sections can collapse, and their arrangement travels with saved
+workspaces and investigations.
+
+A new real Ghidra export supplies instruction-start annotation snapshots. Stage
+function names, EOL/plate comments and Browser Lab points of interest locally,
+then export a **not applied** proposal. There is no browser host-write endpoint.
+The supplied `bridge/WebApplyAnnotations.java` defaults to dry-run; an explicit
+`--apply` script argument writes only after matching the original executable hash,
+current instruction bytes and every expected field value. Re-export the host
+report to see actual resulting state. The proposal/report fingerprint is provenance,
+not authorization. See the guide for bounds, transactional behavior and rejection
+controls. The original MIT notices and emulator-enabled GPL distribution terms
+remain in effect.
+
+Optional real-host tests (the target binary is never executed):
+
+```sh
+GHIDRA_HOME=/path/to/ghidra python3 tests/native_exchange_smoke.py
+GHIDRA_HOME=/path/to/ghidra python3 tests/native_proposal_replay.py \
+  --binary test-results/native-exchange/fixture.elf \
+  --proposal test-results/chromium-phase3/browser-proposal.json
+```
+
+The second check requires a browser proposal produced with the retained native
+fixture; normal CI labels its synthetic transport fixture separately. Native
+Ghidra qualification is opt-in and is not replaced by that transport fixture.
+
+### Pages deployment configuration
+
+The existing workflow deploys generated `site/` assets, including the runtime and
+ZIPs. Prefer **GitHub Pages → Source → GitHub Actions**. Root-branch/legacy Pages
+can race the artifact deployment and serve source-tree HTML without generated
+runtime/ZIP files. The Phase 2 release check observed that race; a later explicit
+`pages.yml` run restored and hash-verified all downloads. The connected integration
+could not change the repository Pages setting (HTTP 403). If legacy publishing
+remains enabled, verify the live build manifest after releases and rerun the
+artifact workflow after the legacy build completes. A successful workflow alone
+is not proof that the public download URLs currently match it.

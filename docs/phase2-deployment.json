@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "mergeCommit": "f7ae6a42f87b4d8c2d1597e104f97573ee36df70",
+  "appRevision": "61d2a12f6ac7765e7896",
+  "checks": {
+    "Ghidra_Browser_Lab.html": {
+      "bytes": 26480681,
+      "sha256": "cf768e6c59cc4e7ba2c08a7e5c7ae461b76b6e5d1bc88f8b0c8e251b00379d5c"
+    },
+    "Ghidra_Browser_Lab_Offline.zip": {
+      "bytes": 14622226,
+      "sha256": "55a59bf213b0c2ab1bfcfc4152dcccca017eaafed086755e879528bb43ba2ee3"
+    },
+    "Ghidra_Browser_Lab_Source.zip": {
+      "bytes": 4513992,
+      "sha256": "7c657b3625fc6a36245a05136c50ff4ff408cabd2e336bd3ce63191363edfad5"
+    }
+  },
+  "pagesConfiguration": "legacy; settings update denied 403; explicit artifact redeploy after legacy build restored files",
+  "deploymentWorkflowRun": 52989843650
+}

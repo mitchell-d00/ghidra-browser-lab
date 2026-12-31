@@ -44,6 +44,7 @@ jobs:
           node --check site/service-worker.js
           npm run test:disassembly
           npm run test:emulation
+          npm run test:analysis
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

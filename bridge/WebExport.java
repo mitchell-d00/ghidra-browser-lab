@@ -12,6 +12,7 @@ import ghidra.program.model.listing.*;
 import ghidra.program.model.block.*;
 import ghidra.program.model.symbol.*;
 import ghidra.program.model.mem.MemoryBlock;
+import ghidra.program.model.address.Address;
 
 public class WebExport extends GhidraScript {
     private static final int FUNCTIONS=50, ROWS=256, INSTRUCTIONS=120, TEXT=28000;
@@ -27,6 +28,25 @@ public class WebExport extends GhidraScript {
         for(Function f:ordered){if(out.size()>=ROWS)break;out.add(row("name",f.getName(),"entry",f.getEntryPoint().toString()));}
         return out;
     }
+    private Map<String,Object> target(Address address) throws Exception {
+        if(address==null||!address.toString().matches("[0-9a-fA-F]{1,16}"))return null;
+        Instruction ins=currentProgram.getListing().getInstructionAt(address);
+        if(ins==null||ins.getLength()>32)return null;
+        byte[] raw=ins.getBytes();StringBuilder bytes=new StringBuilder();
+        for(byte b:raw){if(bytes.length()>0)bytes.append(' ');bytes.append(String.format("%02x",b&255));}
+        Function fn=currentProgram.getFunctionManager().getFunctionAt(address);
+        Bookmark bookmark=currentProgram.getBookmarkManager().getBookmark(address,BookmarkType.NOTE,"Browser Lab");
+        Map<String,Object> values=row("name",fn==null?null:fn.getName(),
+            "eol",currentProgram.getListing().getComment(CodeUnit.EOL_COMMENT,address),
+            "plate",currentProgram.getListing().getComment(CodeUnit.PLATE_COMMENT,address),
+            "poi",bookmark==null?null:bookmark.getComment());
+        List<String> blocked=new ArrayList<>();
+        for(String field:Arrays.asList("name","eol","plate","poi")){
+            String text=(String)values.get(field);int max=field.equals("name")?1024:2000;
+            if(text!=null&&text.length()>max){values.put(field,null);blocked.add(field);}
+        }
+        return row("address",address.toString(),"bytes",bytes.toString(),"values",values,"blockedFields",blocked);
+    }
     @Override public void run() throws Exception {
         String[] args=getScriptArgs();
         if(args==null||args.length!=1)throw new IllegalArgumentException("WebExport requires an output JSON file path");
@@ -36,6 +56,9 @@ public class WebExport extends GhidraScript {
             "imageBase",currentProgram.getImageBase().toString(),
             "limits",row("functions",FUNCTIONS,"rowsPerFunction",ROWS,"instructionsPerFunction",INSTRUCTIONS,
                 "decompiledCharacters",TEXT,"symbols",512,"memoryRegions",512,"decompileSecondsPerFunction",5));
+        String executableHash=currentProgram.getExecutableSHA256();
+        if(executableHash!=null&&executableHash.matches("[0-9a-fA-F]{64}"))output.put("inputSha256",executableHash.toLowerCase());
+        output.put("annotationProtocol","browser-lab-ghidra-edits-v1");
         List<Map<String,Object>> symbols=new ArrayList<>(),memory=new ArrayList<>(),functions=new ArrayList<>();
         output.put("symbols",symbols);output.put("memory",memory);output.put("functions",functions);
         SymbolIterator si=currentProgram.getSymbolTable().getAllSymbols(true);
@@ -80,7 +103,17 @@ public class WebExport extends GhidraScript {
             }
             output.put("functionsTruncated",it.hasNext());
         } finally{decompiler.dispose();}
-        Files.write(Paths.get(args[0]),new GsonBuilder().disableHtmlEscaping().create().toJson(output).getBytes(StandardCharsets.UTF_8));
+        LinkedHashSet<String> anchors=new LinkedHashSet<>();
+        for(Map<String,Object> f:functions)anchors.add((String)f.get("entry"));
+        for(Map<String,Object> f:functions){
+            @SuppressWarnings("unchecked") List<Map<String,Object>> rows=(List<Map<String,Object>>)f.get("instructions");
+            for(Map<String,Object> ins:rows)anchors.add((String)ins.get("address"));
+        }
+        List<Map<String,Object>> targets=new ArrayList<>();
+        for(String anchor:anchors){if(targets.size()>=512)break;Map<String,Object> t=target(currentProgram.getAddressFactory().getAddress(anchor));if(t!=null)targets.add(t);}
+        output.put("annotationTargets",targets);output.put("annotationTargetsTruncated",anchors.size()>512);
+        output.put("annotationScope","Function entries then exported instruction starts; bounded snapshot, not all program comments");
+        Files.write(Paths.get(args[0]),new GsonBuilder().serializeNulls().disableHtmlEscaping().create().toJson(output).getBytes(StandardCharsets.UTF_8));
         println("Browser Lab: exported "+functions.size()+" functions with references, blocks, variables, symbols and memory");
     }
 }

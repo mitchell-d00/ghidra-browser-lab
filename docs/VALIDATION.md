@@ -1,3 +1,8 @@
+> Phase 3's first slice adds a bounded reference index, persistent tool layouts and
+> reviewed native annotation exchange. See [Phase 3 guide](PHASE3.md) and
+> [qualification](phase3-qualification.json). Historical Phase 1/2 pins below remain
+> separate from the new source and real-host checks.
+
 > The sections below retain the Phase 1 historical record under its original pins.
 > Phase 2 adds explicit Unicorn guest execution and richer Mach-O inspection; see
 > [Phase 2 bounds and retained fixes](PHASE2.md) and

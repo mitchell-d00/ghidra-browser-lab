@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "status": "PASS",
+  "scope": "Phase 3 first slice: custom bounded references, saved work arrangements and reviewed native annotation exchange",
+  "baselineCommit": "f7ae6a42f87b4d8c2d1597e104f97573ee36df70",
+  "recordedAtUTC": "2026-12-31T15:38:25.924422+00:00",
+  "sourceSha256": {
+    "app.js": "0120628c4e880c19c600fccde29e5bce95f57023dfbd59776ae9a1d5f5dd65f2",
+    "capstone-analysis.js": "bde63df479aa051e4e530e15a7d14d346085979f24e784a9265cabe8d58e0c70",
+    "ghidra-exchange.js": "2583fc5a3af9e455f66528d68f746bda2deda31d7e04ad1b401e153a0d8c3c76",
+    "exchange-ui.js": "a652828eaabae5733c7374f229663955bf0e6879a8202a2b7dc26d4e540bcfc0",
+    "navigation-ui.js": "bb1157d02591aa876f423100782a2a0d79fd1c4af9a4c1def60929317b2aba8f",
+    "workbench.js": "b495d5709344686932d93c635cc42f08dcaf70db1b9299bab3c61369f7c63af5",
+    "workspace.js": "dc0257868703ab8c6f2454f825e2892e15e6954560618065f6ce0ffe23a30777",
+    "investigation.js": "5fae914097d0a205c94b69c0c7d35f45376031ad601a8fe7242b20567e4db228",
+    "index.html": "2329c930d95e955dc5fd30e888bfab0011f61491c654a0c063c687fb972d506a",
+    "style.css": "de0929475fb09386b5fc9e5faac6e1c7dce8b08c282447a4e35083c38cb789c3",
+    "bridge/WebExport.java": "9106a52f78117a4b9f23ead16c93bd66b545e8e0f987399c47a3542294acb23f",
+    "bridge/WebApplyAnnotations.java": "07f8be93b9267d32e80e2ea66dac1d0cf86b7e3cb81d413113ef3784b1a31b0e",
+    "tools/build_standalone.py": "0aa485b323ae306905bf0f2d7249d960f0e3fd594328acd2d95e375930995fd0",
+    "tools/build_distribution.py": "fe369b44b25771459b1f59aaf05174b94a94fa1e6ebc2ab06fc18667518e8289",
+    "tests/xrefs.test.js": "8a2b57e89294296f9cb595f3aa90f793b77790663b88becabbc34829ff588256",
+    "tests/exchange.test.js": "8362c3f6d6a78e0dc2c36126efa53588f1c6bf67a58a161e2fc18df215015e71",
+    "tests/phase3.browser.cjs": "cd50304e69d9d9822cc7be99358d2caddfcb3a93d42857faf413a0b8b98cc68b",
+    "tests/native_exchange_smoke.py": "cf5fe960341247a6f4184a5cf14732b1e82d6f5c952c263d36a3405d724be846",
+    "tests/native_proposal_replay.py": "69d442c602f3023d68fed7187c34841cc01d0de27df5f5835fcfaeca09b3e23f",
+    ".github/workflows/tests.yml": "1f92c439bb25b96dee60901f2a01cbc09487496e0b124e656f2e9d6c9f967113",
+    ".github/workflows/pages.yml": "e6de4dd72906df0373d835584cdcafd16ded0b2cba0890ca0aec8f13816fa9d4"
+  },
+  "standaloneSha256": "98d124dc9479d9cca3adf75330ec148022fee4a802de99e171cbc0b7f2947650",
+  "observedChecks": {
+    "core": "PASS: browser/client/investigation controls, 22 Python tests, proposal binding controls",
+    "actualCapstone": "PASS: incoming calls, known-seed boundaries, RIP/ARM64 candidates, exact high addresses, ambiguous maps and indirect gaps",
+    "unicornRegression": "PASS: actual x86/x64/ARM64 WASM and Phase 2 browser controls",
+    "priorWorkbenchRegression": "PASS: existing Chromium and WebKit Python/ink/graph/persistence/offline suites",
+    "phase3": {
+      "chromium": {
+        "status": "PASS",
+        "browser": "chromium",
+        "hostFixture": "real Ghidra 12.2 retained export",
+        "checks": [
+          "actual WASM reference recovery and string-linked search",
+          "follow mapped target with exact file offset",
+          "persistent collapsed arrangements and keyboard search",
+          "byte/report-bound local annotation proposal import/export",
+          "proposal and arrangement investigation ZIP round-trip",
+          "non-applying IndexedDB restore",
+          "changed-report basis rejection and blocked stale import",
+          "no host writes or external HTTP requests",
+          "closed HTML reference recovery after host disconnect"
+        ],
+        "physicalDevice": "NOT_RUN"
+      },
+      "webkit": {
+        "status": "PASS",
+        "browser": "webkit",
+        "hostFixture": "real Ghidra 12.2 retained export",
+        "checks": [
+          "actual WASM reference recovery and string-linked search",
+          "follow mapped target with exact file offset",
+          "persistent collapsed arrangements and keyboard search",
+          "byte/report-bound local annotation proposal import/export",
+          "proposal and arrangement investigation ZIP round-trip",
+          "non-applying IndexedDB restore",
+          "changed-report basis rejection and blocked stale import",
+          "no host writes or external HTTP requests",
+          "closed HTML reference recovery after host disconnect"
+        ],
+        "physicalDevice": "NOT_RUN"
+      },
+      "nativePreconditions": {
+        "status": "PASS",
+        "ghidraVersion": "12.2",
+        "inputSha256": "bcade2f28de89cc7609d913a2ea91dcd0fdddb056d99d14d927d29454567ea3a",
+        "target": "00101139",
+        "checks": [
+          "actual Java exporter and apply script compilation",
+          "dry-run performs no edits",
+          "transactional name/EOL/plate/POI application",
+          "updated report round-trip",
+          "stale replay rejected",
+          "mixed batch rejected before any mutation",
+          "wrong original hash rejected",
+          "changed instruction bytes rejected",
+          "wrong program language rejected"
+        ],
+        "targetExecuted": false
+      },
+      "browserToNativeReplay": {
+        "status": "PASS",
+        "ghidraVersion": "12.2",
+        "inputSha256": "bcade2f28de89cc7609d913a2ea91dcd0fdddb056d99d14d927d29454567ea3a",
+        "appliedEdits": 2,
+        "checks": [
+          "actual Chromium-exported proposal consumed by actual Java host importer",
+          "all proposed fields match a fresh real Ghidra export"
+        ],
+        "targetExecuted": false
+      }
+    }
+  },
+  "ciBoundary": "Clean-checkout CI repeats browser controls with a labeled synthetic host transport fixture. Real Ghidra compilation/application checks were executed separately in the task environment, not replaced by synthetic report transport.",
+  "deviceEvidence": {
+    "basicIpadLoading": "USER_REPORTED_PASS in ChatGPT in-app browser",
+    "newPhase3PhysicalIpad": "NOT_RUN",
+    "physicalApplePencil": "NOT_RUN",
+    "physicalSafariOfflineReload": "NOT_RUN"
+  },
+  "notClaimed": [
+    "Whole-binary function recovery, general data flow or indirect target resolution",
+    "Rizin/Pyre or on-device decompilation",
+    "Automatic host write endpoint or live sync",
+    "Report fingerprint as authorization/signature",
+    "Cross-writer CAS or independent project lock",
+    "Independent compiler reproduction of upstream WASM"
+  ],
+  "sourceDistribution": "Source ZIP includes these application and native script sources plus retained corresponding Unicorn sources. Offline ZIP includes all docs/qualification files.",
+  "phase2LiveReleaseRecord": "docs/phase2-deployment.json"
+}

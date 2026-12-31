@@ -29,6 +29,7 @@
     if(!g || g.schema!=='browser-lab-ghidra-v1'||!Array.isArray(g.functions)||g.functions.length>50)throw Error('Invalid Ghidra report');
     const rows=(value,limit)=>value===undefined||(Array.isArray(value)&&value.length<=limit&&value.every(r=>r&&typeof r==='object'));
     if(!rows(g.symbols,512)||!rows(g.memory,512)||g.functions.some(f=>!f||typeof f.name!=='string'||typeof f.entry!=='string'||typeof f.decompiled!=='string'||f.decompiled.length>28000||!Array.isArray(f.instructions)||!rows(f.instructions,120)||['variables','callers','callees','references','blocks'].some(k=>!rows(f[k],256))))throw Error('Invalid Ghidra report limits or rows');
+    if(g.annotationTargets!==undefined)GhidraExchange.validateTargets(g.annotationTargets);
     return g;
   }
   function validateDisassembly(c,length){
@@ -44,6 +45,12 @@
       if(blockInstructions>f.instructions.length)throw Error('Oversized candidate blocks');
       if(f.references.some(r=>!r||!address(r.from)||(r.to!==null&&!address(r.to))))throw Error('Invalid candidate reference');
     }
+    const offset=v=>Number.isInteger(v)&&v>=0&&v<length;
+    if(c.crossReferences!==undefined){
+      if(!Array.isArray(c.crossReferences)||c.crossReferences.length>4096||c.crossReferences.some(r=>!r||!address(r.from)||!address(r.to)||!address(r.functionEntry)||!offset(r.fromOffset)||(r.targetOffset!==null&&!offset(r.targetOffset))||typeof r.kind!=='string'||r.kind.length>40||typeof r.evidence!=='string'||r.evidence.length>200||typeof r.mapped!=='boolean'||typeof r.ambiguousMapping!=='boolean'||(r.targetName!==null&&(typeof r.targetName!=='string'||r.targetName.length>1024))||(r.stringCandidate!==null&&(typeof r.stringCandidate!=='string'||r.stringCandidate.length>160))))throw Error('Invalid cross-reference index');
+    }
+    if(c.unresolvedReferences!==undefined&&(!Array.isArray(c.unresolvedReferences)||c.unresolvedReferences.length>4096||c.unresolvedReferences.some(r=>!r||!address(r.from)||!address(r.functionEntry)||!offset(r.fromOffset)||typeof r.kind!=='string'||r.kind.length>40||typeof r.reason!=='string'||r.reason.length>200)))throw Error('Invalid unresolved references');
+    if(c.functionIndex!==undefined&&(!Array.isArray(c.functionIndex)||c.functionIndex.length>64||c.functionIndex.some(f=>!f||!address(f.entry)||typeof f.name!=='string'||f.name.length>1024||['incomingCalls','outgoingCalls','dataReferences'].some(k=>!Number.isInteger(f[k])||f[k]<0||f[k]>4096))))throw Error('Invalid function index');
     if(total>4096)throw Error('Oversized disassembly report');return c;
   }
   function validateEmulation(r,length){
@@ -61,6 +68,8 @@
     for(const n of value.annotations)if(!n || typeof n.location!=='string'||n.location.length>100||typeof n.text!=='string'||n.text.length>2000)throw Error('Invalid annotation');
     if(value.projectName!==undefined&&(typeof value.projectName!=='string'||value.projectName.length>120))throw Error('Invalid project name');
     if(value.ink!==undefined)GhidraInk.validate(value.ink);
+    if(value.ghidraProposal)GhidraExchange.validate(value.ghidraProposal);
+    if(value.panelCollapsed!==undefined&&(!value.panelCollapsed||typeof value.panelCollapsed!=='object'||Array.isArray(value.panelCollapsed)||Object.entries(value.panelCollapsed).some(([k,v])=>!['candidateTools','unicornTools','pythonTools','inkTools','exchangeTools'].includes(k)||typeof v!=='boolean')))throw Error('Invalid panel arrangement');
     const c=value.disassemblyResult;if(c)validateDisassembly(c,value.bytes.byteLength);
     if(value.emulationResult)validateEmulation(value.emulationResult,value.bytes.byteLength);
     const g=value.realResult;

@@ -36,3 +36,29 @@ WebKit required shared libraries not installed on this Cloud machine. They were 
 ## Reproduce
 
 See [README build and checks](../README.md#limits-and-verification). Build receipts record the pinned Pyodide archive and per-asset hashes. The distribution's `build-manifest.json` records app assets, full HTML and offline ZIP digests. CI rejects a stale committed full HTML. These establish artifact identity, not provenance of arbitrary imported reports or universal analyzer correctness.
+
+## Phase 1 workbench (0.3.0)
+
+The middle tier now contains separately labeled Pyodide Python and Capstone WASM engines in the same Worker. The source/asset identities and observed results for this slice are retained in [phase1-qualification.json](phase1-qualification.json). These are static-analysis and interface checks, not a new model study or an execution attestation for imported reports.
+
+Executed locally:
+
+- Original browser analyzer/mission suite, cancellation control, 17 Python/unit bridge controls: PASS. All original five missions remain. The ARM64 branch demo is additional sample input, not a replacement mission.
+- Actual pinned Capstone WASM on owned x86, x86-64 and ARM64 bytes: PASS. Checks cover the adapter's next-instruction/range/group interface, high 64-bit addresses, direct-call candidates, conditional blocks, a self-loop, explicit indirect destinations, mapped executable ranges, a distant entry beyond the first 256 KiB, invalid offsets/alignment and work limits.
+- Chromium and headless WebKit at touch viewports: PASS. Actual worker analysis, candidate previous/next navigation, a complete high address in the listing, graph pan/pinch/zoom/tap-follow, point-of-interest highlights, pen/arrow Pointer Events, floating-point pressure retention, temporary ink hiding, compact/side-by-side layout, named project restore, annotation safety, and investigation ZIP round trip were exercised.
+- Version-specific offline readiness: PASS. The activated worker acknowledges the expected build only when all app assets are cached; a request for a different revision returns `ready: false`. Fresh Python and Capstone operation after disconnected reload passed. WebKit's server is shut down rather than using its failing offline-emulation mode.
+- Full HTML: PASS over HTTP followed by disconnection, with actual Python and ARM64 Capstone startup and no subsequent HTTP requests. Local-file navigation remains unqualified because of the Cloud browser policy.
+- Saved Real Ghidra report regression: PASS in both engines, including hash mismatch rejection after a patch. `bridge/WebExport.java` and `launch.py` are unchanged from the previously qualified Ghidra 12.2 exporter; this slice does not claim a new native Ghidra invocation.
+- Investigation format controls: PASS for original/current bytes and annotation/ink preservation, fixed ZIP paths, duplicate/structure/size restrictions, CRC and manifest SHA checks, stale report rejection and source labels. Reports in the manifest are explicitly included reports, not rerun claims.
+
+Physical iPad Safari, physical Apple Pencil, palm rejection, stylus latency and a larger-than-8-MiB file budget remain **NOT_RUN**. Emulation, symbolic execution, arbitrary scripting, fat Mach-O slice selection, deeper Rizin/Pyre integration and Ghidra writeback remain **NOT_IMPLEMENTED**.
+
+Failure controls retained for this slice:
+
+1. The selected package's JavaScript architecture-detail reader returned inconsistent data. The adapter uses Capstone's qualified C API v5 instruction prefix and native group queries, with explicit cleanup, rather than publishing those inconsistent detail fields. The prebuilt package, wrapper source and reported upstream submodule are pinned separately.
+2. The first range budget could omit a distant valid entry. Automatic recovery now prioritizes a bounded window around the requested/header-derived entry; the distant-entry fixture qualifies the repair. Indirect/out-of-window targets stay unresolved.
+3. Smooth page scrolling could move the target during an immediate post-navigation drawing gesture. Workbench jumps are now immediate, toolbar height informs scroll padding, and the touch/ink checks exercise the resulting stationary surface.
+4. Pointer pressure is a browser floating-point value: the original exact `0.7` test was corrected to allow native precision while requiring that pressure data survive export. This did not change the stored samples.
+5. Adding a toolbar Fit graph button made an old unscoped test locator ambiguous. Tests now distinguish the graph-region button from the sticky-toolbar control and exercise both.
+6. Offline readiness now requires a build-specific worker/cache acknowledgment, with visible asset-count progress; an older active registration alone is insufficient.
+7. Application ZIP entry timestamps and modes are fixed for reproducible packaging. Investigation ZIPs likewise use fixed metadata; hashing establishes content identity, not who created a report.

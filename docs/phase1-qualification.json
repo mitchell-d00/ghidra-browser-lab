@@ -1,0 +1,104 @@
+{
+  "schema": "browser-lab-qualification-v1",
+  "slice": "Phase 1 static workbench 0.3.0",
+  "baseRevision": "faa1fe7b8e8d81d8c266a0858aef29af1fd36a4f",
+  "qualificationBoundary": "Observed owned-fixture/static UI checks; not a physical-device certification or an attestation for arbitrary imported reports.",
+  "sourceSha256": {
+    "lab_analysis.py": "121541b73602ec84d553a83b31e66728f51ad855cf42a434579fabcdd0c1046c",
+    "capstone-analysis.js": "52a888d59b5508e755d635c55037c15c3fa7bc43aa2359d7342527b8fdc7dc82",
+    "python-worker.js": "44417e45a0b444fd105b122ea2076021fd790bae06b18c0a3768fe0fdebfa18e",
+    "python-client.js": "17c275f77c4e7819848a795c0386965c8e0729124532b5128787f1a2029bdb76",
+    "app.js": "dfec44362da1b37da7a29d08f63c9460f67d759785d1889afccd32d0bb3b0b5d",
+    "workbench.js": "b2dc986256369e2e02cd859e81168a4455a459962687f8e928ff28553b4a0dfe",
+    "graph-view.js": "d7c2ae6c59d2992bd88e3df5c6dcf59424081a46d7a84a520f30cfb69ad15d29",
+    "ink.js": "e887bac64159d5dcdf4ba0dafc8191d43fa1ff198dad4fd91a456c787ef54178",
+    "investigation.js": "85d454a326a29670faf5fb733820dfe2d08dba7fbbdb1c305f4dfd3c5eca7b75",
+    "offline.js": "64c7becc0acd766663643fa35a36ddf41d5a4836ee945d59de5aabbb68a6cb85",
+    "workspace.js": "6b37144bf5f527f981fb1630eb9f847f263b311d717b7e3b6b902ee5684c4197",
+    "index.html": "9eb35ecf74fa65d0e38418632c67d88692f768155affbda50c58f64442d3c5ba",
+    "style.css": "c521b93d503b0f49431e1b2b5ea6ddc8d974a74437d3f3a53feb07128a0e1d20",
+    "Ghidra_Browser_Lab.html": "103b94b2168e375033c2c082a10591ae0a0ce226b70a8179c099226baae02837",
+    "bridge/WebExport.java": "8adf8c66861f2069cf696271dc8ff1882dfe056409e782beaf4f5f23bce39333",
+    "launch.py": "b625e1adf72fe811c20453461c9ab09c2fccf2750f43091b1d7afcd28e36d994",
+    "tests/workbench.browser.cjs": "a9ca944d1aafa29e153b016e3cdb3d30c90c40740d2e16afa5fdf648f509bbf8",
+    "tests/disassembly.test.js": "e551995e263d6fdeebdaf9e9010883d69f4bf4e12907453b8084eabe28a817c5",
+    "tests/investigation.test.js": "a1dc0d8681a223bbec1f2588fdc63b9b80b7cb78e417bb8065c478d74d788b67",
+    "tools/build_python_runtime.py": "9cba34632eea6ce9e0fe6f80a0fcfa4e8ab347f8e5dc90ce9279ae7c00eb464c",
+    "tools/build_standalone.py": "568a7cb5d6aab40f14bc7768c0b64d3f06c94beaff4cfdce661bcd763154cf72",
+    "tools/build_distribution.py": "5d6bedc07817570e476dca7317c14a73067131c49566c768209f5b2ccd023210"
+  },
+  "runtimePins": {
+    "pyodideVersion": "314.0.7",
+    "pyodideArchiveSha256": "2abdcc2e35208af406e07724cffa85bc582ced97e9028383ecf5462541393f95",
+    "capstonePackage": "@alexaltea/capstone-js@5.0.9",
+    "capstoneArchiveSha256": "7fea57d3771377fbddb7c91110c45329c8b646c063b00a2684972392f9429313",
+    "wrapperRevision": "52da0b9c931a9f40255461250310cc96cb45c945",
+    "reportedCapstoneRevision": "022575848782a4801fd150fdbc927effcbca0864"
+  },
+  "checks": {
+    "pythonUnitAndBridgeControls": "17 passed",
+    "originalBrowserAndMissions": "PASS",
+    "cancellation": "PASS",
+    "investigationControls": "PASS",
+    "actualCapstoneWasm": "PASS",
+    "chromium": {
+      "browser": "chromium",
+      "status": "PASS",
+      "nativeReportTransfer": true,
+      "checks": [
+        "real Pyodide mission",
+        "native/WASM exact report parity",
+        "IndexedDB restore, snapshots, portable workspace and annotation safety",
+        "patch invalidation",
+        "offline cached reload",
+        "touch target/layout",
+        "stale-result rejection",
+        "single-file Python and Capstone without network",
+        "actual Capstone ARM64 worker and CFG",
+        "graph follow/pan/pinch/zoom, high addresses and candidate navigation",
+        "POI and vector ink",
+        "investigation ZIP and IndexedDB round trip"
+      ],
+      "singleDelivery": "self-contained HTML over HTTP"
+    },
+    "webkit": {
+      "browser": "webkit",
+      "status": "PASS",
+      "nativeReportTransfer": true,
+      "checks": [
+        "real Pyodide mission",
+        "native/WASM exact report parity",
+        "IndexedDB restore, snapshots, portable workspace and annotation safety",
+        "patch invalidation",
+        "offline cached reload",
+        "touch target/layout",
+        "stale-result rejection",
+        "single-file Python and Capstone without network",
+        "actual Capstone ARM64 worker and CFG",
+        "graph follow/pan/pinch/zoom, high addresses and candidate navigation",
+        "POI and vector ink",
+        "investigation ZIP and IndexedDB round trip"
+      ],
+      "singleDelivery": "self-contained HTML over HTTP"
+    }
+  },
+  "nativeGhidra": {
+    "status": "RETAINED_PASS_EXPORTER_UNCHANGED",
+    "version": "12.2",
+    "savedReportBrowserRegression": "PASS",
+    "fixtureSha256": "bcade2f28de89cc7609d913a2ea91dcd0fdddb056d99d14d927d29454567ea3a"
+  },
+  "physicalIPadSafari": "NOT_RUN",
+  "physicalApplePencil": "NOT_RUN",
+  "emulation": "NOT_IMPLEMENTED",
+  "symbolicExecution": "NOT_IMPLEMENTED",
+  "limits": {
+    "fileBytes": 8388608,
+    "recoveryRangeBytes": 262144,
+    "functionCandidates": 64,
+    "instructionVisits": 4096,
+    "instructionsPerCandidate": 1024,
+    "blocksPerCandidate": 128,
+    "investigationBytes": 41943040
+  }
+}

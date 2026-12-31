@@ -1,0 +1,132 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const http=require('node:http');
+const {chromium,webkit}=require('playwright');
+const root=path.resolve(__dirname,'..');
+const type=process.env.BROWSER||'chromium';
+const output=path.join(root,'test-results',type);fs.mkdirSync(output,{recursive:true});
+const server=http.createServer((req,res)=>{
+  const name=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
+  const file=path.resolve(root,'site','.'+(name==='/'?'/index.html':name));
+  if(!file.startsWith(path.join(root,'site')+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);res.end('Not found');return;}
+  res.setHeader('Content-Type',file.endsWith('.js')?'text/javascript':file.endsWith('.html')?'text/html':file.endsWith('.css')?'text/css':file.endsWith('.json')?'application/json':'application/octet-stream');
+  fs.createReadStream(file).pipe(res);
+});
+(async()=>{
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ const base='http://127.0.0.1:'+server.address().port;
+ const browser=await (type==='webkit'?webkit:chromium).launch(type==='webkit'?{headless:true,executablePath:process.env.WEBKIT_PATH||undefined}:{headless:true,executablePath:process.env.CHROMIUM_PATH||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),args:['--no-sandbox','--disable-dev-shm-usage']});
+ const context=await browser.newContext({viewport:{width:820,height:1180},hasTouch:true,isMobile:true,acceptDownloads:true});
+ const page=await context.newPage(),errors=[],external=[];page.setDefaultTimeout(30000);
+ page.on('pageerror',e=>errors.push(e.message));
+ context.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(base+'/'))external.push(r.url());});
+ try{
+  console.log('Step: open');await page.goto(base);await page.waitForFunction(()=>document.querySelector('#storageStatus').textContent.includes('ready'));
+  assert.equal(await page.locator('.mission').count(),5);
+  await page.getByRole('button',{name:/Unicode Trail/}).click();
+  await page.locator('#answer').fill('CEDAR');await page.locator('#verifyBtn').click();
+  assert.match(await page.locator('#feedback').innerText(),/Not/);
+  await page.locator('#pythonRunBtn').click();
+  await page.waitForFunction(()=>!document.querySelector('#pythonRunBtn').disabled,{},{timeout:90000});
+  assert.match(await page.locator('#pythonStatus').innerText(),/complete/);
+  assert.match(await page.locator('#structure').innerText(),/Pyodide Python/);
+  assert.match(await page.locator('#structure').innerText(),/LAB_NOTE=CEDAR/);
+  await page.locator('#verifyBtn').click();assert.match(await page.locator('#feedback').innerText(),/Correct/);
+  await page.locator('#annotationLocation').fill('file:0x0004');await page.locator('#annotationText').fill('<script>not executable</script> Unicode marker');
+  await page.locator('#addAnnotationBtn').click();
+  await page.waitForFunction(()=>document.querySelector('#storageStatus').textContent.startsWith('Saved locally'));
+  await page.reload();await page.waitForFunction(()=>document.querySelector('#storageStatus').textContent.includes('restored'));
+  assert.match(await page.locator('#annotationList').innerText(),/not executable/);
+  assert.match(await page.locator('#structure').innerText(),/saved result, not rerun/);
+  const inputs=await page.locator('#pythonRunBtn').boundingBox();assert.ok(inputs.height>=44);
+  await page.locator('#saveWorkspaceBtn').click();
+  await page.waitForFunction(()=>document.querySelector('#savedWorkspaceSelect').options.length>1);
+  const savedId=await page.locator('#savedWorkspaceSelect option').nth(1).getAttribute('value');
+  const workspaceDownload=page.waitForEvent('download');await page.locator('#exportWorkspaceBtn').click();
+  const workspaceFile=path.join(output,'workspace.json');await (await workspaceDownload).saveAs(workspaceFile);
+  await page.getByRole('button',{name:/The Vault/}).click();
+  await page.locator('#savedWorkspaceSelect').selectOption(savedId);await page.locator('#loadWorkspaceBtn').click();
+  await page.waitForFunction(()=>document.querySelector('#filename').textContent==='unicode.bin');
+  assert.match(await page.locator('#annotationList').innerText(),/not executable/);
+  await page.getByRole('button',{name:/The Vault/}).click();
+  await page.locator('#workspaceInput').setInputFiles(workspaceFile);
+  await page.waitForFunction(()=>document.querySelector('#filename').textContent==='unicode.bin');
+  assert.match(await page.locator('#structure').innerText(),/saved result, not rerun/);
+  console.log('Step: stored Unicode report, snapshots and portable workspace');
+  // A patch invalidates the previously byte-bound report.
+  await page.locator('.cell').first().click();await page.locator('#byteValue').fill('91');await page.locator('#patchBtn').click();
+  assert.equal(await page.locator('#pythonExportBtn').isDisabled(),true);
+  // Compare real WebAssembly analysis with the native Python result on one owned ELF fixture.
+  const cp=require('node:child_process');
+  cp.execFileSync(process.env.PYTHON||'python3',['-c',`import sys,json;sys.path.insert(0,'tests');from test_analysis import elf_fixture;from lab_analysis import analyze;from pathlib import Path;p=Path('test-results');b=elf_fixture();(p/'fixture.elf').write_bytes(b);(p/'expected.json').write_text(json.dumps(analyze(b,'fixture.elf','90 C3',b)))`],{cwd:root});
+  await page.locator('#fileInput').setInputFiles(path.join(root,'test-results','fixture.elf'));
+  await page.waitForFunction(()=>document.querySelector('#filename').textContent==='fixture.elf');
+  await page.locator('#patternQuery').fill('90 C3');await page.locator('#pythonRunBtn').click();
+  await page.waitForFunction(()=>document.querySelector('#pythonStatus').textContent.includes('complete'),{},{timeout:90000});
+  const downloadPromise=page.waitForEvent('download');await page.locator('#pythonExportBtn').click();const download=await downloadPromise;
+  const file=path.join(output,'python-report.json');await download.saveAs(file);
+  const actual=JSON.parse(fs.readFileSync(file)),expected=JSON.parse(fs.readFileSync(path.join(root,'test-results','expected.json')));
+  delete actual.runtime;assert.deepEqual(actual,expected);
+  await page.locator('[data-tab="symbols"]').click();assert.match(await page.locator('#symbols').innerText(),/main/);
+  console.log('Step: native/WASM parity');
+  await page.waitForFunction(()=>/ready|unavailable/.test(document.querySelector('#offlineStatus').textContent),{},{timeout:90000});
+  assert.match(await page.locator('#offlineStatus').innerText(),/ready/);
+  await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
+  await page.waitForFunction(()=>document.querySelector('#storageStatus').textContent.startsWith('Saved locally'));
+  console.log('Step: disconnect server/network');
+  if(type==='webkit'){await new Promise(resolve=>{server.close(resolve);server.closeAllConnections();});}else await context.setOffline(true);
+  console.log('Step: reload offline');await page.reload();
+  await page.waitForFunction(()=>document.querySelector('#storageStatus').textContent.includes('restored'));
+  await page.locator('#pythonRunBtn').click();await page.waitForFunction(()=>document.querySelector('#pythonStatus').textContent.includes('complete'),{},{timeout:90000});
+  assert.match(await page.locator('#structure').innerText(),/ELF/);
+  await page.screenshot({path:path.join(output,'ipad-workbench.png'),fullPage:true});
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  assert.deepEqual(external,[]);assert.deepEqual(errors,[]);
+  console.log('Step: offline reload and analysis');
+  if(process.env.NATIVE_REPORT_DIR){
+    if(type==='chromium')await context.setOffline(false);
+    if(type==='webkit')await new Promise(resolve=>server.listen(Number(new URL(base).port),'127.0.0.1',resolve));
+    await page.locator('#fileInput').setInputFiles(path.join(process.env.NATIVE_REPORT_DIR,'fixture.elf'));
+    await page.waitForFunction(()=>document.querySelector('#filename').textContent==='fixture.elf');
+    await page.locator('#realReportInput').setInputFiles(path.join(process.env.NATIVE_REPORT_DIR,'ghidra-report.json'));
+    await page.waitForFunction(()=>!document.querySelector('#exportRealBtn').disabled);
+    await page.locator('#functionSelect').selectOption({label:(await page.locator('#functionSelect option').allTextContents()).find(t=>t.startsWith('helper @'))});
+    assert.match(await page.locator('#references').innerText(),/saved.imported report, not rerun/);
+    assert.match(await page.locator('#references').innerText(),/main/);
+    assert.match(await page.locator('#flow').innerText(),/Real Ghidra/);
+    await page.locator('.cell').first().click();await page.locator('#byteValue').fill('00');await page.locator('#patchBtn').click();
+    await page.locator('#realReportInput').setInputFiles(path.join(process.env.NATIVE_REPORT_DIR,'ghidra-report.json'));
+    await page.waitForFunction(()=>document.querySelector('#realStatus').textContent.includes('does not match'));
+    assert.equal(await page.locator('#exportRealBtn').isDisabled(),true);
+    if(type==='webkit'){await new Promise(resolve=>{server.close(resolve);server.closeAllConnections();});}else await context.setOffline(true);
+  }
+  // Source-revision rejection: delay a real result, change the current mission, then release it.
+  await page.evaluate(()=>{const original=GhidraPython.analyze;GhidraPython.analyze=async(...args)=>{const result=await original(...args);await new Promise(r=>setTimeout(r,1200));return result;};});
+  await page.locator('#pythonRunBtn').click();await page.getByRole('button',{name:/The Vault/}).click();
+  await page.waitForFunction(()=>document.querySelector('#pythonStatus').textContent.includes('Discarded'),{},{timeout:90000});
+  assert.equal(await page.locator('#pythonExportBtn').isDisabled(),true);
+  console.log('Step: stale result discarded');
+  if(type==='webkit')await new Promise(resolve=>server.listen(Number(new URL(base).port),'127.0.0.1',resolve));
+  // Full single-file distribution: no sibling runtime fetch and real Python still executes.
+  const offlineContext=await browser.newContext({viewport:{width:820,height:1180},hasTouch:true,isMobile:true});
+  const single=await offlineContext.newPage();const requests=[];single.on('request',r=>requests.push(r.url()));
+  single.on('pageerror',e=>console.error('Single-file page error:',e.message));
+  const singleDelivery=process.env.TEST_FILE_URL==='1'?'file URL':'self-contained HTML over HTTP';
+  await single.goto(process.env.TEST_FILE_URL==='1'?'file://'+path.join(root,'Ghidra_Browser_Lab.html'):base+'/Ghidra_Browser_Lab.html');
+  console.log('Step: self-contained HTML loaded');requests.length=0;if(type==='webkit'){await new Promise(resolve=>{server.close(resolve);server.closeAllConnections();});}else await offlineContext.setOffline(true);
+  await single.getByRole('button',{name:/Unicode Trail/}).click();await single.locator('#pythonRunBtn').click();
+  await single.waitForFunction(()=>!document.querySelector('#pythonRunBtn').disabled,{},{timeout:95000});
+  assert.match(await single.locator('#pythonStatus').innerText(),/complete/);
+  assert.match(await single.locator('#structure').innerText(),/LAB_NOTE=CEDAR/);
+  assert.equal(requests.filter(u=>/^https?:/.test(u)).length,0);
+  await offlineContext.close();
+  const qualification={browser:type,status:'PASS',nativeReportTransfer:!!process.env.NATIVE_REPORT_DIR,checks:['real Pyodide mission','native/WASM exact report parity','IndexedDB restore, snapshots, portable workspace and annotation safety','patch invalidation','offline cached reload','touch target/layout','stale-result rejection','single-file Python without network'],singleDelivery};fs.writeFileSync(path.join(output,'qualification.json'),JSON.stringify(qualification,null,2)+'\n');console.log(JSON.stringify(qualification,null,2));
+ }catch(error){
+  console.error('Browser state:',await page.locator('#pythonStatus').innerText().catch(()=>''),await page.locator('#storageStatus').innerText().catch(()=>''));
+  console.error('Page errors:',errors,'Offline:',await page.locator('#offlineStatus').innerText().catch(()=>''));
+  await page.screenshot({path:path.join(output,'failure.png'),fullPage:true}).catch(()=>{});
+  throw error;
+ }finally{await browser.close();server.close();}
+})().catch(error=>{console.error(error);server.close();process.exitCode=1;});

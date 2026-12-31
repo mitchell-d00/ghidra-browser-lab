@@ -1,4 +1,4 @@
-name: Deploy browser-only lab to GitHub Pages
+name: Deploy offline Python workbench to GitHub Pages
 on:
   push:
     branches: [main, master]
@@ -18,11 +18,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-      - name: Prepare public assets
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - uses: actions/cache@v4
+        with:
+          path: .cache/pyodide-core-314.0.7.tar.bz2
+          key: pyodide-314.0.7-2abdcc2e35208af4
+      - name: Build pinned Python and offline distribution
         run: |
-          mkdir site
-          cp index.html app.js analyzer.js style.css site/
+          python3 tools/build_python_runtime.py
+          python3 tools/build_standalone.py --check
+          python3 tools/build_distribution.py
+          node --check site/service-worker.js
+      - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./site

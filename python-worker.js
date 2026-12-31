@@ -45,7 +45,8 @@ async function initialize(bundle, progress) {
     globalThis.fetch = () => Promise.reject(Error('Python worker network access is disabled'));
   }
   py.FS.writeFile('/lab_analysis.py', source);
-  await py.runPythonAsync("import sys, json\nsys.path.insert(0, '/')\nfrom lab_analysis import analyze");
+  const scripts=decode(bundle.scripts);if(await digest(scripts)!==bundle.scriptsSha256)throw Error('Script interpreter integrity mismatch');py.FS.writeFile('/analysis_scripts.py',scripts);
+  await py.runPythonAsync("import sys, json\nsys.path.insert(0, '/')\nfrom lab_analysis import analyze\nfrom analysis_scripts import run_script");
   return {runtime:'Pyodide Python', version:bundle.version, pythonSourceSha256:bundle.pythonSha256};
 }
 async function capstoneEngine(progress){
@@ -64,7 +65,7 @@ async function capstoneEngine(progress){
 async function unicornEngine(architecture,progress){
   const name=architecture==='arm64'?'unicorn_aarch64.js':'unicorn_x86.js',data=activeBundle.unicorn;
   if(!data)throw Error('Unicorn is not bundled in this edition');
-  if(unicornModules.has(name))return unicornModules.get(name);
+  if(unicornModules.has(name)){const cached=unicornModules.get(name);if(!GhidraEmulation.engineFaulted(cached))return cached;unicornModules.delete(name);}
   progress('Checking bundled Unicorn WASM');
   const asset=decode(data.assets[name]);
   if(await digest(asset)!==data.hashes[name]||await digest(new TextEncoder().encode(data.adapter))!==data.adapterSha256)throw Error('Unicorn integrity mismatch');
@@ -83,12 +84,17 @@ self.onmessage = event => {
         const result = await initialize(bundle, progress => postMessage({id, progress}));
         postMessage({id, result}); return;
       }
-      if (!['analyze','disassemble','emulate'].includes(operation) || !py) throw Error('Python analysis worker is not ready');
+      if (!['analyze','disassemble','emulate','script','diff'].includes(operation) || !py) throw Error('Python analysis worker is not ready');
+      if(operation==='script'){
+        if(!(bytes instanceof ArrayBuffer)||bytes.byteLength<1||bytes.byteLength>65536||typeof settings?.source!=='string'||settings.source.length>4096)throw Error('Restricted script input exceeds bounds');
+        py.FS.writeFile('/script-input.bin',new Uint8Array(bytes));py.globals.set('script_text',settings.source);
+        try{const result=JSON.parse(await py.runPythonAsync("json.dumps(run_script(open('/script-input.bin','rb').read(), script_text))"));result.engine='Pyodide Python';result.runtime='Pyodide Python';postMessage({id,result});}finally{py.FS.unlink('/script-input.bin');py.globals.delete('script_text');}return;
+      }
       if(operation==='emulate'&&action!=='initialize'){
         if(!emulator||session!==emulatorToken)throw Error('Emulation session expired; initialize explicitly');
         if(action==='close'){emulator.close();emulator=null;postMessage({id,result:{closed:true}});return;}
         let result;
-        if(action==='run')result=emulationReport(emulator.run(settings));
+        if(action==='run'){result=emulationReport(emulator.run(settings));if(result.engineDiscardRequired){emulator.close();emulator=null;emulatorToken=null;}}
         else if(action==='register')result=emulationReport(emulator.setRegister(settings.name,settings.value));
         else if(action==='memory')result=emulator.memory(settings.address,settings.length);
         else if(action==='writeMemory'){
@@ -98,9 +104,9 @@ self.onmessage = event => {
         postMessage({id,result});return;
       }
       if (!(bytes instanceof ArrayBuffer) || bytes.byteLength < 1 || bytes.byteLength > 32*1024*1024 ||
-          (operation==='analyze'&&(!(original instanceof ArrayBuffer) || original.byteLength !== bytes.byteLength))) throw Error('Invalid byte input');
+          (['analyze','diff'].includes(operation)&&(!(original instanceof ArrayBuffer) || original.byteLength !== bytes.byteLength))) throw Error('Invalid byte input');
       py.FS.writeFile('/input.bin', new Uint8Array(bytes));
-      if(operation==='analyze')py.FS.writeFile('/original.bin', new Uint8Array(original));
+      if(['analyze','diff'].includes(operation))py.FS.writeFile('/original.bin', new Uint8Array(original));
       py.globals.set('lab_filename', String(filename).slice(0,130));
       py.globals.set('lab_pattern', String(pattern || ''));
       const slice=settings?.sliceIndex;
@@ -108,6 +114,12 @@ self.onmessage = event => {
       py.globals.set('lab_slice_json',JSON.stringify(slice??null));
       py.runPython('lab_slice_index = json.loads(lab_slice_json)');
       try {
+        if(operation==='diff'){
+          const offset=settings?.offset,length=settings?.length;if(!Number.isInteger(offset)||offset<0||!Number.isInteger(length)||length<1||length>256||offset+length>bytes.byteLength)throw Error('Patch diff requires an in-file 1–256 byte window');
+          const current=new Uint8Array(bytes),prior=new Uint8Array(original),metadata=JSON.parse(await py.runPythonAsync("json.dumps(analyze(open('/input.bin','rb').read(), lab_filename, slice_index=lab_slice_index))"));
+          const cs=await capstoneEngine(progress=>postMessage({id,progress})),c=GhidraDisassembly.configuration(current,metadata,settings),address=c.addressOf(offset);if(!address)throw Error('Diff window has no unambiguous executable mapping');const region=c.regions.find(r=>offset>=r.offset&&offset<r.offset+r.size);if(offset+length>region.offset+region.size)throw Error('Diff crosses executable range');
+          const decoder=GhidraDisassembly.decoder(cs,c.architecture,c.endian);try{const originalRows=decoder.disassembleRange(prior,{offset,length,address:BigInt(address),count:64}),currentRows=decoder.disassembleRange(current,{offset,length,address:BigInt(address),count:64}),changedOffsets=[];for(let at=offset;at<offset+length;at++)if(current[at]!==prior[at])changedOffsets.push(at);const mark=rows=>rows.map(i=>({...i,changed:changedOffsets.some(o=>o>=i.offset&&o<i.offset+i.size)}));postMessage({id,result:{schema:'browser-lab-patch-diff-v1',engine:'Capstone WASM',sha256:metadata.sha256,originalSha256:await digest(prior),architecture:c.architecture,offset,length,base:address,changedOffsets,original:mark(originalRows),current:mark(currentRows),sourceSha256:activeBundle.disassemblySha256,meaning:'Independent bounded linear decodes; changed instruction boundaries are not semantic correspondence; supplied current architecture/mapping used for both streams'}});}finally{decoder.close();}return;
+        }
         if(operation==='disassemble'||operation==='emulate'){
           const metadata=JSON.parse(await py.runPythonAsync("json.dumps(analyze(open('/input.bin','rb').read(), lab_filename, slice_index=lab_slice_index))"));
           const cs=await capstoneEngine(progress=>postMessage({id,progress}));

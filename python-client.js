@@ -1,5 +1,6 @@
 (function(root) {
   'use strict';
+  function createClient(){
   let worker, bundlePromise, readyPromise, serial=0, generation=0;
   const pending = new Map();
   function stop(message='Python analysis cancelled') {
@@ -47,9 +48,11 @@
     })().catch(error=>{if(token===generation)stop(error.message);throw error;});}
     return readyPromise;
   }
-  root.GhidraPython={ready, cancel:stop, async analyze(bytes, original, filename, pattern, progress, settings={}) {
+  return {ready, cancel:stop, async analyze(bytes, original, filename, pattern, progress, settings={}) {
     const token=generation;await ready(progress);if(token!==generation||!worker)throw Error('Analysis cancelled before worker handoff');
     const input=bytes.slice().buffer,prior=original.slice().buffer;
     return call('analyze',{bytes:input,original:prior,filename,pattern,settings},progress,30000,[input,prior]);
-  },async emulate(action,session,settings={},bytes,filename,progress){const token=generation;await ready(progress);if(token!==generation||!worker)throw Error('Analysis cancelled before worker handoff');const input=bytes?.slice().buffer;return call('emulate',{action,session,settings,bytes:input,filename},progress,30000,input?[input]:[]);},async disassemble(bytes,filename,settings,progress){const token=generation;await ready(progress);if(token!==generation||!worker)throw Error('Analysis cancelled before worker handoff');const input=bytes.slice().buffer;return call('disassemble',{bytes:input,filename,settings},progress,30000,[input]);}};
+  },async script(bytes,filename,source,progress){const token=generation;await ready(progress);if(token!==generation||!worker)throw Error('Script cancelled before worker handoff');const input=bytes.slice().buffer;return call('script',{bytes:input,filename,settings:{source}},progress,5000,[input]);},async diff(bytes,original,filename,settings,progress){const token=generation;await ready(progress);if(token!==generation||!worker)throw Error('Diff cancelled before worker handoff');const input=bytes.slice().buffer,prior=original.slice().buffer;return call('diff',{bytes:input,original:prior,filename,settings},progress,30000,[input,prior]);},async emulate(action,session,settings={},bytes,filename,progress){const token=generation;await ready(progress);if(token!==generation||!worker)throw Error('Analysis cancelled before worker handoff');const input=bytes?.slice().buffer;return call('emulate',{action,session,settings,bytes:input,filename},progress,30000,input?[input]:[]);},async disassemble(bytes,filename,settings,progress){const token=generation;await ready(progress);if(token!==generation||!worker)throw Error('Analysis cancelled before worker handoff');const input=bytes.slice().buffer;return call('disassemble',{bytes:input,filename,settings},progress,30000,[input]);}};
+  }
+  root.GhidraPythonClient={create:createClient};root.GhidraPython=createClient();
 })(globalThis);

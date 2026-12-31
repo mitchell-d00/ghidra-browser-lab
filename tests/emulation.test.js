@@ -16,8 +16,8 @@ require('../capstone-analysis.js');const emu=require('../unicorn-analysis.js');r
  e=create('e80600000083c003c39090b807000000c3');r=e.run({count:10});assert.equal(r.registers.RAX,'0xa');assert.equal(r.status,'returned');e.close();
  e=create('31c083f8007405b809000000c3');r=e.run({count:10});assert.equal(r.registers.RAX,'0x0');assert.equal(r.status,'returned');e.close();
  e=create('0f05');r=e.run({count:10});assert.equal(r.status,'blocked');assert.equal(r.total,0);e.close();
- e=create('488b00');r=e.run();assert.equal(r.status,'fault');assert.equal(r.total,0);assert.match(r.reason,/READ_UNMAPPED/);e.close();
- e=create('c60001');e.setRegister('RAX','0x100000');r=e.run();assert.equal(r.status,'fault');assert.match(r.reason,/WRITE_PROT/);e.close();
+ e=create('488b00');r=e.run();assert.ok(['fault','engine-fault'].includes(r.status));assert.equal(r.total,0);if(r.status==='fault')assert.match(r.reason,/READ_UNMAPPED/);else{assert.equal(r.engineDiscardRequired,true);assert.equal(emu.engineFaulted(engines.x86),true);}e.close();if(emu.engineFaulted(engines.x86))engines.x86=await require('../dist/unicorn_x86.cjs')();
+ e=create('c60001');e.setRegister('RAX','0x100000');r=e.run();assert.ok(['fault','engine-fault'].includes(r.status));if(r.status==='fault')assert.match(r.reason,/WRITE_PROT/);else assert.equal(r.engineDiscardRequired,true);e.close();if(emu.engineFaulted(engines.x86))engines.x86=await require('../dist/unicorn_x86.cjs')();
  e=create('ebfe');r=e.run({count:500});assert.equal(r.total,500);for(let i=0;i<20;i++)r=e.run({count:500});assert.equal(r.status,'limit');assert.equal(r.total,10000);assert.equal(r.trace.length,512);assert.throws(()=>e.run({count:501}));e.close();
  e=create('90c3');assert.match(e.writeMemory('0x71000000',Uint8Array.of(7,8)).hex,/07 08/);assert.throws(()=>e.writeMemory('0x100000',Uint8Array.of(9)));assert.throws(()=>e.setRegister('NOPE','1'));assert.throws(()=>e.setRegister('RAX','-1'));assert.throws(()=>e.memory('0x71000000',257));e.close();
  assert.throws(()=>create('90','arm64'));assert.throws(()=>create('90','x86-64',{length:65537}));

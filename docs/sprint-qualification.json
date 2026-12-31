@@ -1,0 +1,254 @@
+{
+  "schema": "browser-lab-three-stage-sprint-qualification-v1",
+  "applicationVersion": "0.11.0",
+  "apiVersion": "1.3.0",
+  "status": "QUALIFIED_LOCALLY_NOT_PUSHED",
+  "sourceParent": "542480082f72d64e9029a780aa5d1e50c260e10c",
+  "localBranch": "feature/three-stage-workbench-sprint",
+  "sourceIdentity": "Listed hashes identify the tested source; resolve the enclosing local Git commit for this receipt. No remote publication or GitHub CI run is claimed.",
+  "appRevision": "511cb720a422ef3f838a",
+  "standaloneSha256": "94ac770663ee64e618ccfa1aa599a0fa6c297fd75e4f8649d13616e0a499997f",
+  "sourceHashes": {
+    "analysis_scripts.py": "fe6c16f3e71504ea1fdc777f29e90a3365ecc7846846cf4d183388839c6eb15f",
+    "analysis-tools.js": "68dab9be99fd2bfd087d17cd26f29bd69c16c587085cec1411e590ee753bc17b",
+    "sprint-ui.js": "6cb66b0070ee6719b84cae69c1b177a9fa28b3b2141d175fcd4b6d2dc3ec70c6",
+    "unicorn-analysis.js": "8ddc05956734bb40ebef1b393d0bc5fbe15edf7d273fa9a730f33d214ef43e31",
+    "emulation-ui.js": "4b3a362fa2814c50db0c8ea53e0f5e7223104f287d959c5d324b2ddc87b82c4c",
+    "python-client.js": "ecf644c34cff3383a73ee3a2405009c0f73012746368668e623728804cd2f204",
+    "python-worker.js": "4ca10ba929d520e68dad0eef69a42aec3fcf6d28f0319ee5ac3fa3f447a65938",
+    "app.js": "1f7245d76a33d79b48f2cca125192af733f4f211dccb5ce77da0bfc45a0bd993",
+    "index.html": "375318bfc0bc95fa35a0633a56e510e86193476f65f117f3e3186a4a013b8706",
+    "style.css": "29e73de5a5b2beb32d913ee735876f9a882ab881a06bf2ac66578fe17289e190",
+    "lab-api.js": "6adfd40b77d9e043898bfdb2952f318815bc4b19e60f516b46a359754e759a50",
+    "lab-queries.js": "5fd3a47e641609715d3de6db9872b518d52693994aeccc78d95a24ea9e74e5a1",
+    "workspace.js": "9cce2be13b1d7c016e534cdfbdb6f455dd40280b28de26b060a036d3707b0aac",
+    "investigation.js": "b5808e915c0d755e800050e07b1c7287ce04b3bc2c34e15630030f3fec27f441",
+    "tests/sprint.browser.cjs": "ec65f65be4d13f19f54cae23ff59a4cd2c1b56652a84e9e31167e6db210dbb04",
+    "tests/guest-sprint.test.js": "6d320749afc18d557ae7af40f81a0e5e1278771ae730b1310ed4c2c0a3a5d803",
+    "tests/test_analysis_scripts.py": "27e323628d33865fd91fa97183c05a5a3680c5352922dcf5bea5b6e9df99db46",
+    "tests/analysis-tools.test.js": "4e899249f4b159716fb2509229fadd299440fd38f0e4d590b6fb3c5c0c936cee",
+    "tests/emulation.test.js": "54b3577320e8f94ea5b581ca94429534100ed95a2d10b7773f39849d70419e2e",
+    "tools/build_python_runtime.py": "01bb117782fa5e6d49722441f8ec46cf9fa36f6f9d8affc41bbff7d151c0e276",
+    "tools/replay_guest_isolation.cjs": "d76d17a676ee62477c9277bebe31fdf055978004bb3bb35b1cfc3fd78aefa96b"
+  },
+  "stages": [
+    {
+      "name": "bounded guest execution",
+      "status": "LOCAL_PASS",
+      "scope": [
+        "explicit PE/ELF non-executable data maps, zero-initialized with bounds",
+        "direct/register/qualified mapped-pointer synthetic hooks with explicit ABI",
+        "completed-step register and watched-memory deltas, stack ASCII candidates",
+        "ordinary guest faults versus contained/discarded WASM instances",
+        "repeat-instance x86 WASM memory baseline/fix replay"
+      ],
+      "limits": {
+        "fragmentBytes": 65536,
+        "additionalDataRegions": 8,
+        "additionalDataBytes": 1048576,
+        "hookTargets": 8,
+        "hookBytesPerCall": 4096,
+        "hookBytesPerSession": 65536,
+        "watches": 4,
+        "watchBytes": 32,
+        "batchSteps": 500,
+        "sessionSteps": 10000,
+        "retainedSteps": 512
+      }
+    },
+    {
+      "name": "restricted Python passes",
+      "status": "LOCAL_PASS",
+      "scope": [
+        "separate actual Pyodide worker, validated AST interpreter; no arbitrary eval/exec",
+        "no imports/attributes/FFI/files/network in dialect",
+        "bounded helpers, values, loops, source and emitted output",
+        "exact tagged decimal transport beyond JavaScript safe-integer range",
+        "saved JSON passes and retained failures; no automatic execution"
+      ],
+      "limits": {
+        "sliceBytes": 65536,
+        "sourceChars": 4096,
+        "astNodes": 2048,
+        "steps": 20000,
+        "wallSeconds": 1.5,
+        "clientExecutionTimeoutMs": 5000,
+        "loopItems": 1024,
+        "valueBytes": 8192,
+        "outputs": 64,
+        "outputBytes": 32768,
+        "savedPasses": 16,
+        "retainedFailures": 20
+      }
+    },
+    {
+      "name": "local analysis polish",
+      "status": "LOCAL_PASS",
+      "scope": [
+        "manual endian-aware primitive structures and bindings; exact i/u64 display",
+        "separate user-type hints in listing/reference targets",
+        "rendered-operand numeric candidate search and file-range xrefs",
+        "actual independent Capstone original/current window decodes",
+        "v3 rich evidence round trip, v1/v2 compatibility, source/slice/original/current pins"
+      ],
+      "limits": {
+        "structureDefinitions": 32,
+        "fieldsPerDefinition": 32,
+        "structureBytes": 4096,
+        "bindings": 64,
+        "diffBytes": 256,
+        "diffInstructionsPerStream": 64,
+        "v3ManifestBytes": 16384,
+        "includedReports": 6
+      }
+    }
+  ],
+  "verification": {
+    "nodeAndPython": "PASS; 29 Python tests plus all original/new Node controls",
+    "actualEngineRegressions": "PASS; Capstone/xrefs/Unicorn/IR/CFG. Prior 67 arithmetic specimens and 152 CFG paths remain separate inherited counts, not a new aggregate study.",
+    "chromium": "PASS",
+    "headlessWebKit": "PASS",
+    "priorBrowserSuites": [
+      "workbench",
+      "phase2",
+      "phase3",
+      "stage4",
+      "public-api",
+      "cfg",
+      "query-origins",
+      "larger-file"
+    ],
+    "sprintCalls": {
+      "chromium": 75,
+      "webkit": 75
+    },
+    "nativeFaultObserved": {
+      "chromium": {
+        "status": "engine-fault",
+        "reason": "Pinned WASM engine trapped; last known pre-instruction state only; discard engine: memory access out of bounds",
+        "engineDiscardRequired": true
+      },
+      "webkit": {
+        "status": "engine-fault",
+        "reason": "Pinned WASM engine trapped; last known pre-instruction state only; discard engine: Out of bounds memory access (evaluating 'getWasmTableEntry(index)(a1,a2,a3,a4,a5)')",
+        "engineDiscardRequired": true
+      }
+    },
+    "typedPenGeometry": {
+      "chromium": {
+        "actual": 205.28125,
+        "expected": 205.28125,
+        "hasTypeHint": true
+      },
+      "webkit": {
+        "actual": 153.28125,
+        "expected": 153.28125,
+        "hasTypeHint": true
+      }
+    },
+    "offline": "Actual HTTP host shutdown before fresh restricted script and patch-diff worker operations",
+    "archives": "Independent Python CRC/member SHA/source/slice inspection; v3 rich objects retained; legacy v1/v2 and a four-report v2 re-export remain accepted",
+    "bundleIdentity": "Worker, Python suite, script interpreter and Unicorn adapter match their bundled sources",
+    "network": "No external requests, host writes or page exceptions in the owned sprint flows"
+  },
+  "retainedRecords": [
+    {
+      "path": "sprint-evidence/guest-isolation-replay.json",
+      "classification": "actual pinned 0.10 x86 WASM repeat-instance memory retention and explicit initialization repair",
+      "scope": "PINEABCD owned marker; not universal native Unicorn behavior"
+    },
+    {
+      "path": "sprint-evidence/wasm-trap-control-stop.log",
+      "classification": "observed backend trap prompted explicit engine-fault/discard handling; includes a separately labeled injected-trap control in guest tests"
+    },
+    {
+      "path": "sprint-evidence/first-type-overlay-stop.log",
+      "classification": "pre-publication integration defect: view rendering removed manual hints; rendering order repaired"
+    },
+    {
+      "path": "sprint-evidence/hidden-details-driver-stop.log",
+      "classification": "harness correction: open collapsed details before asserting visible text"
+    },
+    {
+      "path": "sprint-evidence/guest-fixture-trace-stop.log",
+      "classification": "harness correction: save the completed report before mutating a trace validation specimen"
+    },
+    {
+      "path": "sprint-evidence/wide-integer-replay.json",
+      "classification": "pre-publication script transport bug: plain numeric JSON rounded an unsigned 64-bit value; tagged decimal transport repairs it",
+      "scope": "CPython\u2192Node replay, with separate actual Pyodide browser checks"
+    }
+  ],
+  "publication": {
+    "pushed": false,
+    "merged": false,
+    "githubCI": "NOT_RUN (local sprint; publication deferred by task scope)",
+    "reviewPackage": "site/Ghidra_Browser_Lab_Offline.zip"
+  },
+  "physicalUserReport": {
+    "status": "USER_REPORTED_WORKING",
+    "quote": "Pen works iPad works",
+    "testedRevision": "unspecified",
+    "scope": "Previous user-tested iPad/pen usability; no new physical sprint success inferred"
+  },
+  "notRun": [
+    "Direct physical iPad/Pencil qualification of 0.11",
+    "Physical maximum-size/memory-pressure qualification with a second Pyodide worker",
+    "Fresh native Ghidra invocation",
+    "GitHub CI for the unpushed sprint"
+  ],
+  "notImplemented": [
+    "Full OS/process loader, relocation/dynamic-linking or automatic import resolution",
+    "Authentic libc/OS hook semantics or general taint analysis",
+    "General unrestricted Python or arbitrary JavaScript extension execution",
+    "Automatic/inferred types, whole-program SSA/decompilation or semantic patch equivalence",
+    "Additional architectures or remote/embedded AI transports"
+  ],
+  "evidenceHashes": {
+    "docs/sprint-evidence/analysis-scripts-before-safe-int.py": "93edf1a452d2bb9bc3b9cb58ed01bbd625535d334c9456f3f6e92814110f9857",
+    "docs/sprint-evidence/app-before-type-overlay.js": "9b768e32b1ff3f0f84e22905c3abe70e2a92fb36fcf173233a68bdcfd8ea6193",
+    "docs/sprint-evidence/archive-legacy-check.log": "24c4b68057a63c43bbdeea9aaa012a12cf25fd5ccd382a2effe0436f93e0657a",
+    "docs/sprint-evidence/cfg-frozen.log": "d1e0d2c996df77b7d1f92e68622d288f81fbbba713373a4bf4879c4fb1b8f735",
+    "docs/sprint-evidence/chromium-api.log": "e0b9daa3d30e2dcbed9de7f4a38817002a962969efdccc88061790ff4fcf2ccc",
+    "docs/sprint-evidence/chromium-cfg.log": "bd488944e146f9ad196700099765d5752c13a4091af530d05aa9450ae611a10b",
+    "docs/sprint-evidence/chromium-large.log": "109b777f7a84c948c15344d6fcab2fc15c9f100c44c1643e5e017abb208e64db",
+    "docs/sprint-evidence/chromium-outside-browser.json": "2aa799e77087780db7e32bee6e112cc0cae3268c9caa9f37e8ef3c81d970d557",
+    "docs/sprint-evidence/chromium-phase2.log": "57dec59fe838d0a99464b6ca254e9813af16a4a8ef324569e110fd068287cc74",
+    "docs/sprint-evidence/chromium-phase3.log": "2fbb577748ad9ddff95a378623395385c8a07246821bd27de8f9927751a87455",
+    "docs/sprint-evidence/chromium-queries.log": "1610db661a8241a74ef7226702054249d946e4c70cbacb98cc8bb94b4ff7c72a",
+    "docs/sprint-evidence/chromium-sprint.json": "e46a040320c455238125f24cecff3b03066d0f101277b74b3a0a86b9ddfe4762",
+    "docs/sprint-evidence/chromium-sprint.log": "77a3e56d2afd9bee3e6299fe5aec8d718d4b5df9f2613e6030f69828d78cfbd5",
+    "docs/sprint-evidence/chromium-stage4.log": "78d1ecf48e401a362a7ecaa74ea270eab89b89b9b33e9b06c2449f128e850bf8",
+    "docs/sprint-evidence/chromium-workbench.log": "53b2baf37df20bdf66642e0aaddbebf1a1dc58a671be79a2b3118a04373e9f40",
+    "docs/sprint-evidence/disassembly-frozen.log": "9d5ed10951932856c271f87ee1ad19065f6a1b00bcdfeda6fafc1dd462a34c4b",
+    "docs/sprint-evidence/emulation-frozen.log": "c8ad1d26814a4594eeb427ecc16e0b893ef11997dde711853bd7849e2d8324ac",
+    "docs/sprint-evidence/first-guest-memory-stop.log": "566626fd357ed98019c1ce8946f10cdfdfc0c408a5784cf99836370d9b1ab73a",
+    "docs/sprint-evidence/first-type-overlay-stop.log": "78250a65dc963eb3a808cfff801933f81ff9b8b9e251f135b404de3fa838cd33",
+    "docs/sprint-evidence/guest-fixture-trace-stop.log": "81027165c67ad32c6a70459aad0768389ac994c168953f864c1506b675c7eff0",
+    "docs/sprint-evidence/guest-frozen.log": "3eb0574f05ee3861d73069ce700c8de6414c42a63b95baa7efcff8004949d5bf",
+    "docs/sprint-evidence/guest-investigation.zip": "25c0e0d68e6103003de386a78e3d6ee5f2e797319f5fb4b75f982c331a3a8f79",
+    "docs/sprint-evidence/guest-isolation-replay.json": "4ed048467a831d5afa72669223866ddc150c749a5149cc5bdccb72f5ff267864",
+    "docs/sprint-evidence/hidden-details-driver-stop.log": "ff37203c5e75d6554066a9b5bc3755c00243aa2885de43d579704928aefb0dfb",
+    "docs/sprint-evidence/ir-frozen.log": "dafa72143f36be9265db218cc0664706b7b0a841728328f2735a014e5d50dafa",
+    "docs/sprint-evidence/runtime-frozen.log": "8af8bb1561be816e89a4154e3149d36bee3cae1d4ea824aa8b9a1e654b31fb08",
+    "docs/sprint-evidence/scripts-exact.log": "6299c61ecefc2c6e262ba2dccd92b35e4ade4e41b723fe2eac602dbd7b324b98",
+    "docs/sprint-evidence/sprint-investigation.zip": "a2fcb272976dd7f59e6295f18b9648ef68e17a857fe625e71eadf3246d62d7ea",
+    "docs/sprint-evidence/unicorn-baseline-0.10.js": "6a1fd05d0f43a061f71bee912a0a4aa45d3accdf6d5164b47bf008baf8c362ff",
+    "docs/sprint-evidence/unit-frozen.log": "32a5b3e6130361e3f48de7092913235dc0ab018b04909b40d6da575cf20f5c2b",
+    "docs/sprint-evidence/wasm-trap-control-stop.log": "13907b751d7a4afde647538714d012d444ccff4c3cd5569847cb90a46bd291eb",
+    "docs/sprint-evidence/webkit-api.log": "c4b95d2ca2ecdb8d37929b3939f815ba211773366f41a01901a5f5619efad6fa",
+    "docs/sprint-evidence/webkit-cfg.log": "85422571b8cab16b8304c3e6618c8ff07257e80c15eed8ad8f316d7eed5f8f6d",
+    "docs/sprint-evidence/webkit-large.log": "32c7e60bd364a833a0265c2f7dc73bdc37d4cb0ef0cb4bb1ff7e7ba8d92d7c2c",
+    "docs/sprint-evidence/webkit-outside-browser.json": "2aa799e77087780db7e32bee6e112cc0cae3268c9caa9f37e8ef3c81d970d557",
+    "docs/sprint-evidence/webkit-phase2.log": "ada386f51d164d67ba84fa2cadc3b0d9a350ea44c2974ebefae1518b41ff9fcf",
+    "docs/sprint-evidence/webkit-phase3.log": "3ab3edb4b369fc87eb13fee42eef3616293503a9519d0099f90fe4e53829c261",
+    "docs/sprint-evidence/webkit-queries.log": "9cadb56d44f88187fc1c70123c435982cfde43ffb2895302a5304bd9a1745742",
+    "docs/sprint-evidence/webkit-sprint.json": "1abcf1e20f39c2cc3714c8751c7be600a496303434f5db5d4970d5ff498da6cd",
+    "docs/sprint-evidence/webkit-sprint.log": "b8916d923f2952eeed1cb18b6ada3459349dd27da7314744434af32481b2c05e",
+    "docs/sprint-evidence/webkit-stage4.log": "18d799ecb36e8795f301d36ba6466355f33603318327feadfc458376b44207b2",
+    "docs/sprint-evidence/webkit-workbench.log": "7aabb20a1d038bd2b5a524e2e6903bb40d1411c2217bf2b2a768d84aa7c47555",
+    "docs/sprint-evidence/wide-integer-replay.json": "1ec3d5516ee7bd20119dcf5fd6a74796bb9e185320f5bfe2ba64eefb07ef7ad8",
+    "docs/sprint-evidence/xrefs-frozen.log": "e9c36b0453772355ae2ce550504578a80a2a202e6bca853344898f2a8708ad3f"
+  },
+  "packagingBoundary": "Final evidence/docs are packaged after functional checks. Tested app/runtime/standalone identity is unchanged; source/offline archive hashes are recorded separately to avoid recursive hashes."
+}

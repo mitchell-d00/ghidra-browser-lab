@@ -2,9 +2,9 @@
 (function(root){
  'use strict';
  const Q=root.GhidraLabQueries||(typeof module==='object'&&module.exports?require('./lab-queries.js'):null);
- const VERSION='1.2.0',MAX_BYTES=32*1024*1024;
- const READS=new Set(['status','missions','readBytes','report','pseudocode',...Q.COMMANDS]);
- const COMMANDS=['status','missions','readBytes','report','pseudocode','load','loadMission','analyze','recover','select','annotate','patch','emulate','importGhidraReport','stageGhidraProposal','proposal','exportInvestigation','importInvestigation','save','cancel',...Q.COMMANDS];
+ const VERSION='1.3.0',MAX_BYTES=32*1024*1024;
+ const READS=new Set(['status','missions','readBytes','report','pseudocode','inspectStructure',...Q.COMMANDS]);
+ const COMMANDS=['status','missions','readBytes','report','pseudocode','load','loadMission','analyze','recover','select','annotate','patch','emulate','importGhidraReport','stageGhidraProposal','proposal','exportInvestigation','importInvestigation','save','cancel','runScript','scriptPasses','structures','inspectStructure','patchDiff',...Q.COMMANDS];
  const fail=(message,code='INVALID_ARGUMENT')=>{throw Object.assign(Error(message),{code});};
  const object=p=>{if(!p||typeof p!=='object'||Array.isArray(p))fail('Parameters must be an object');return p;};
  const number=(v,name,min,max)=>{if(!Number.isSafeInteger(v)||v<min||v>max)fail(name+' must be an integer in ['+min+', '+max+']');return v;};
@@ -32,17 +32,22 @@
    case 'recover':return {settings:settings(p.settings)};
    case 'readBytes':return {offset:number(p.offset??0,'offset',0,MAX_BYTES-1),length:p.length===undefined?undefined:number(p.length,'length',1,4096)};
    case 'select':return {offset:number(p.offset,'offset',0,MAX_BYTES-1),view:p.view===undefined?undefined:string(p.view,'view',30),functionIndex:p.functionIndex===undefined?undefined:number(p.functionIndex,'functionIndex',0,63)};
-   case 'report':if(!['python','capstone','ghidra','unicorn'].includes(p.engine))fail('Unknown report engine');return {engine:p.engine};
+   case 'report':if(!['python','capstone','ghidra','unicorn','script','diff','script-failures'].includes(p.engine))fail('Unknown report engine');return {engine:p.engine};
    case 'pseudocode':return {functionIndex:number(p.functionIndex??0,'functionIndex',0,63)};
    case 'annotate':if(!['note','poi','breakpoint'].includes(p.kind??'note'))fail('Unknown annotation kind');return {offset:number(p.offset,'offset',0,MAX_BYTES-1),text:string(p.text,'text'),kind:p.kind??'note'};
    case 'patch':return {offset:number(p.offset,'offset',0,MAX_BYTES-1),value:number(p.value,'value',0,255),expected:p.expected===undefined?undefined:number(p.expected,'expected',0,255)};
    case 'emulate':{
     if(!['initialize','step','run','register','memory','writeMemory','stop'].includes(p.action))fail('Unknown emulation action');const result={action:p.action};
-    if(p.action==='initialize'){result.settings=settings(p.settings);if(p.length!==undefined)result.length=number(p.length,'length',1,65536);}
+    if(p.action==='initialize'){result.settings=settings(p.settings);if(p.loaderMode!==undefined){if(!['fragment','mapped-data'].includes(p.loaderMode))fail('Unknown loader mode');result.loaderMode=p.loaderMode;}for(const key of ['hooks','watches'])if(p[key]!==undefined){if(!Array.isArray(p[key])||p[key].length>(key==='hooks'?8:4))fail('Guest option bound exceeded');result[key]=p[key].map(v=>{object(v);const address=string(v.address,'guest address',18);if(!/^0x[0-9a-f]{1,16}$/i.test(address))fail('Use an exact hex guest address');if(key==='watches')return {address,length:number(v.length,'watch length',1,32)};if(!['memcpy','memset','strlen'].includes(v.kind)||!['sysv64','win64','cdecl32','aapcs64'].includes(v.abi))fail('Unknown hook kind or ABI');return {address,kind:v.kind,abi:v.abi};});}if(p.length!==undefined)result.length=number(p.length,'length',1,65536);}
     if(p.action==='run')result.count=number(p.count??1,'count',1,500);
     if(p.action==='register'){result.name=string(p.name,'name',8);result.value=string(p.value,'value',30);}
     if(['memory','writeMemory'].includes(p.action)){result.address=string(p.address,'address',30);if(p.action==='memory')result.length=number(p.length??64,'length',1,256);else result.hex=string(p.hex,'hex',768);}return result;
    }
+   case 'runScript':return {offset:number(p.offset??0,'offset',0,MAX_BYTES-1),length:number(p.length??64,'length',1,65536),source:string(p.source,'source',4096)};
+   case 'patchDiff':return {offset:number(p.offset??0,'offset',0,MAX_BYTES-1),length:number(p.length??32,'length',1,256),settings:settings(p.settings)};
+   case 'scriptPasses':if(!['list','save','remove'].includes(p.action))fail('Unknown pass action');return {action:p.action,pass:p.action==='save'?structuredClone(object(p.pass)):undefined,name:p.action==='remove'?string(p.name,'name',40):undefined};
+   case 'structures':if(!['list','define','bind','remove','unbind'].includes(p.action))fail('Unknown structure action');return {action:p.action,definition:p.action==='define'?structuredClone(object(p.definition)):undefined,name:['bind','remove','unbind'].includes(p.action)?string(p.name,'name',40):undefined,offset:['bind','unbind'].includes(p.action)?number(p.offset,'offset',0,MAX_BYTES-1):undefined,label:p.label===undefined?undefined:string(p.label,'label',120)};
+   case 'inspectStructure':return {name:string(p.name,'name',40),offset:number(p.offset??0,'offset',0,MAX_BYTES-1)};
    case 'importInvestigation':return {bytes:bytes(p.bytes,128*1024*1024)};
    case 'importGhidraReport':return {report:structuredClone(object(p.report))};
    case 'stageGhidraProposal':return {address:string(p.address,'address',16),field:string(p.field,'field',8),value:p.value===null?null:string(p.value,'value')};

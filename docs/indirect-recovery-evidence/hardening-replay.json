@@ -1,0 +1,158 @@
+{
+  "schema": "browser-lab-indirect-hardening-replay-v1",
+  "status": "PASS",
+  "sources": {
+    "capstone-analysis.js": {
+      "before": "82ed82f506634a1a326e5161afb24cb599198a9e896c97be5382ce5cecb0d2e7",
+      "after": "f5f10b5c2f5d15c4ee07a865aee33b1d0f5d64b6fc4fd40c36c6f884ed8f3f08"
+    },
+    "indirect-targets.js": {
+      "before": "d8a1f6669a4c63f9a34de01e813634df818ae8e5e043b2bb8c8a9097c80a700d",
+      "after": "7b72fe2bef590bda89e571530a03cdac61c96e9710f7b8da69314825b59b61db"
+    }
+  },
+  "records": [
+    {
+      "name": "same file bytes at two program addresses",
+      "fixtureHex": "48b80000200000000000ffe0ccccccccccccccccccccccccccccccccccccccccb807000000c3cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "before": {
+        "entries": [
+          "0x100000",
+          "0x100020"
+        ],
+        "offsets": [
+          0,
+          10,
+          32,
+          37
+        ],
+        "candidates": [
+          {
+            "id": "indirect-0",
+            "functionEntry": "0x100000",
+            "from": "0x10000a",
+            "fromOffset": 10,
+            "kind": "register-jump",
+            "provenance": "block-local",
+            "to": "0x200000",
+            "targetOffset": 32,
+            "pointerAddress": null,
+            "pointerOffset": null,
+            "pointerWidth": null,
+            "pointerBytes": null,
+            "pointerMapping": null,
+            "status": "admitted",
+            "reason": "Separate candidate range; incoming register facts unknown",
+            "decoded": true
+          }
+        ]
+      },
+      "after": {
+        "entries": [
+          "0x100000"
+        ],
+        "offsets": [
+          0,
+          10
+        ],
+        "candidates": [
+          {
+            "id": "indirect-0",
+            "functionEntry": "0x100000",
+            "from": "0x10000a",
+            "fromOffset": 10,
+            "kind": "register-jump",
+            "provenance": "block-local",
+            "to": "0x200000",
+            "targetOffset": null,
+            "pointerAddress": null,
+            "pointerOffset": null,
+            "pointerWidth": null,
+            "pointerBytes": null,
+            "pointerMapping": null,
+            "status": "refused",
+            "reason": "Executable alias does not round-trip the selected program address",
+            "decoded": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "rejected overlap reused through decode cache",
+      "fixtureHex": "eb03ccccb8b801000000c3cccccccccccccccccccccccccccccccccccccccccce9dfffffffcccccccccccccccccccccccccccccccccccccccccccccccccccccc48b80400100000000000ffe0cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "before": {
+        "entries": [
+          "0x100000",
+          "0x100020",
+          "0x100040",
+          "0x100004"
+        ],
+        "offsets": [
+          0,
+          5,
+          10,
+          32,
+          64,
+          74,
+          4
+        ],
+        "candidates": [
+          {
+            "id": "indirect-0",
+            "functionEntry": "0x100040",
+            "from": "0x10004a",
+            "fromOffset": 74,
+            "kind": "register-jump",
+            "provenance": "block-local",
+            "to": "0x100004",
+            "targetOffset": 4,
+            "pointerAddress": null,
+            "pointerOffset": null,
+            "pointerWidth": null,
+            "pointerBytes": null,
+            "pointerMapping": null,
+            "status": "admitted",
+            "reason": "Separate candidate range; incoming register facts unknown",
+            "decoded": true
+          }
+        ]
+      },
+      "after": {
+        "entries": [
+          "0x100000",
+          "0x100020",
+          "0x100040"
+        ],
+        "offsets": [
+          0,
+          5,
+          10,
+          32,
+          64,
+          74
+        ],
+        "candidates": [
+          {
+            "id": "indirect-0",
+            "functionEntry": "0x100040",
+            "from": "0x10004a",
+            "fromOffset": 74,
+            "kind": "register-jump",
+            "provenance": "block-local",
+            "to": "0x100004",
+            "targetOffset": 4,
+            "pointerAddress": null,
+            "pointerOffset": null,
+            "pointerWidth": null,
+            "pointerBytes": null,
+            "pointerMapping": null,
+            "status": "admitted",
+            "reason": "Separate candidate range; incoming register facts unknown",
+            "decoded": false
+          }
+        ]
+      }
+    }
+  ],
+  "scope": "Owned static fixtures. Before/after helper globals isolated; no target program execution."
+}

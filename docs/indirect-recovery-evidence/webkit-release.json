@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "browser": "webkit",
+  "inputSha256": "0194f5f2752ece2ff495713e4a6672c68a4699a89496a9eb2aba0c11c2fb4dfe",
+  "indirectSourceSha256": "7b72fe2bef590bda89e571530a03cdac61c96e9710f7b8da69314825b59b61db",
+  "controls": [
+    "actual worker source pin",
+    "constant jump continuation and unresolved original edge",
+    "touch candidate navigation",
+    "actual Python ELF read-only mapping",
+    "bounded API pointer evidence",
+    "IndexedDB saved evidence",
+    "independent ZIP CRC/member/source-pin review",
+    "pointer patch invalidation and stale cursor",
+    "writable-slot refusal",
+    "import without guest resume",
+    "fresh offline worker recovery after HTTP shutdown"
+  ],
+  "physicalIPad": "User reported working on an unspecified earlier build; this slice NOT_RUN physically",
+  "nativeGhidra": "NOT_RUN"
+}

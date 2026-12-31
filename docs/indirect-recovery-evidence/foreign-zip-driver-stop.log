@@ -1,0 +1,16 @@
+
+> ghidra-browser-lab@0.12.0 test:indirect-browser
+> node tests/indirect.browser.cjs
+
+AssertionError [ERR_ASSERTION]: The input did not match the regular expression /source pin differs/. Input:
+
+'Only bounded, stored investigation entries are supported'
+
+    at /workspace/ghidra-pyodide-lab/tests/indirect.browser.cjs:108:12 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'Only bounded, stored investigation entries are supported',
+  expected: /source pin differs/,
+  operator: 'match',
+  diff: 'simple'
+}

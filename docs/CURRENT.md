@@ -1,14 +1,19 @@
-# Current workbench — 0.11.0 / API 1.3.0
+# Current workbench — 0.12.0 / API 1.3.0
+
+Release 0.12 adds [bounded indirect-target candidates](INDIRECT-RECOVERY.md). The [release PR #13](https://github.com/mitchell-d00/ghidra-browser-lab/pull/13) records merge status and CI. The original [local qualification](indirect-recovery-qualification.json) remains a pre-publication receipt.
 
 [Open the app](https://mitchell-d00.github.io/ghidra-browser-lab/) · [Offline app ZIP](https://mitchell-d00.github.io/ghidra-browser-lab/Ghidra_Browser_Lab_Offline.zip) · [API reference](JAVASCRIPT-API.md) · [README](../README.md)
 
 This is the current entry point. Phase guides and qualification JSON files record
 their own earlier versions; they do not each describe a separate current product.
-Implementation [PR #11](https://github.com/mitchell-d00/ghidra-browser-lab/pull/11)
-merged at `237b59304d10e5836f27ab079770d717fbaa8fa8`. The deployed executable
-app revision is `66154208b53caa01cd43`; see [publication identity](sprint-publication.json).
-Later documentation-only packages have new ZIP hashes in their build manifest
-while retaining the executable app revision when its assets are unchanged.
+The tested implementation source is `951ba66dfc5ab457c72e61271497677a2cd026c1`;
+release-documentation commits can follow without changing its executable assets.
+The executable app revision is `7ae951ce1d26bea05109`. Check the live
+[`build-manifest.json`](https://mitchell-d00.github.io/ghidra-browser-lab/build-manifest.json)
+for deployment identity. A pending deployment may still serve the previous build.
+Documentation-only packages have new ZIP hashes while retaining this executable
+app revision when its assets are unchanged. The [0.11 publication](sprint-publication.json)
+remains a historical record, not the current release identity.
 
 ## What to use
 
@@ -57,7 +62,7 @@ code in `Ghidra_Browser_Lab.html`, `dist/` or `site/`.
 | `index.html`, `style.css`, `app.js` | UI shell, application state and integration |
 | `workbench.js`, `graph-view.js`, `ink.js` | Candidate navigation, graphs and vector annotations |
 | `lab_analysis.py`, `analysis_scripts.py` | Shared Python inspection and restricted pass interpreter |
-| `capstone-analysis.js`, `bounded-ir.js`, `unicorn-analysis.js` | Decoder/recovery, bounded IR and explicit guest execution |
+| `capstone-analysis.js`, `bounded-ir.js`, `indirect-targets.js`, `unicorn-analysis.js` | Decoder/recovery, bounded IR, indirect-target candidates and explicit guest execution |
 | `sprint-ui.js`, `analysis-tools.js` | Script/type/diff UI and local analysis utilities |
 | `lab-api.js`, `lab-queries.js` | Supported command validation and bounded result queries |
 | `workspace.js`, `investigation.js` | Persistence validation and portable evidence |
@@ -89,8 +94,10 @@ invalidation, workspace compatibility and byte-identical fixture results.
 
 | Read when needed | Record |
 | --- | --- |
-| Current shipping identity and successful CI/deployment | [Publication](sprint-publication.json) |
-| Current sprint semantics and limits | [Sprint contract](THREE-STAGE-SPRINT.md) |
+| Current source, checks and deployed build identity | [Release PR #13](https://github.com/mitchell-d00/ghidra-browser-lab/pull/13), live build manifest above |
+| Current local qualification, capability gaps and retained repairs | [Indirect recovery](INDIRECT-RECOVERY.md), [original local receipt](indirect-recovery-qualification.json) |
+| Previous 0.11 shipping identity | [Historical publication](sprint-publication.json) |
+| Inherited script/guest/type limits | [Sprint contract](THREE-STAGE-SPRINT.md) |
 | Ink/type first CI failure and repair | [Repair receipt](sprint-ink-repair.json), `sprint-evidence/ci-ink-*` |
 | Earlier implementation checks and failures | [Validation history](VALIDATION.md), [original local sprint receipt](sprint-qualification.json) |
 | Earlier workbench stages | [Phase 2](PHASE2.md), [Phase 3](PHASE3.md), [Stage 4](STAGE4.md), [larger files](LARGER-FILES.md) |

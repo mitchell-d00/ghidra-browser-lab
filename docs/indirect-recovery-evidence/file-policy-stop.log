@@ -1,0 +1,10 @@
+page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///workspace/ghidra-pyodide-lab/site/Ghidra_Browser_Lab.html
+Call log:
+[2m  - navigating to "file:///workspace/ghidra-pyodide-lab/site/Ghidra_Browser_Lab.html", waiting until "load"[22m
+
+    at /workspace/ghidra-pyodide-lab/tests/indirect.browser.cjs:113:19 {
+  log: [
+    '  - navigating to "file:///workspace/ghidra-pyodide-lab/site/Ghidra_Browser_Lab.html", waiting until "load"'
+  ],
+  name: 'Error'
+}

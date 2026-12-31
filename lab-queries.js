@@ -47,7 +47,7 @@
    if(c.s!==session||c.e!==epoch)error('Evidence changed or cursor belongs to another page session; restart the query','STALE_CURSOR');
    if(c.k!==k)error('Cursor belongs to different query parameters','INVALID_CURSOR');return c.p;
   }
-  function pins(report){return {inputSha256:clip(report?.sha256||report?.inputSha256,64),sourceSha256:clip(report?.sourceSha256||report?.recoverySourceSha256,64),irSourceSha256:clip(report?.irSourceSha256,64),analysisVersion:clip(report?.analysisVersion,40)};}
+  function pins(report){return {inputSha256:clip(report?.sha256||report?.inputSha256,64),sourceSha256:clip(report?.sourceSha256||report?.recoverySourceSha256,64),irSourceSha256:clip(report?.irSourceSha256,64),indirectSourceSha256:clip(report?.indirectSourceSha256,64),analysisVersion:clip(report?.analysisVersion,40)};}
   function saved(s,key){if(!s[key])error('No current '+key+'; run or import its matching analysis explicitly','NO_REPORT');return s[key];}
   function page(rows,q,k,project,meta){
    let at=position(q,k);if(at>rows.length)error('Cursor position outside retained results','INVALID_CURSOR');const items=[];let used=0;
@@ -95,7 +95,7 @@
     case 'getReferences':{
      const r=saved(s,'disassemblyResult'),same=v=>{try{return v!==null&&v!==undefined&&'0x'+BigInt(v).toString(16)===q.address;}catch{return false;}};
      const rows=[...(r.crossReferences||[]).map(x=>({...x,resolution:'candidate'})),...(q.includeUnresolved?(r.unresolvedReferences||[]).map(x=>({...x,resolution:'unresolved'})):[])].filter(x=>(!q.address||(q.direction!=='to'&&same(x.from))||(q.direction!=='from'&&same(x.to)))&&(q.offset===undefined||(q.direction!=='to'&&x.fromOffset>=q.offset&&x.fromOffset<q.offset+q.length)||(q.direction!=='from'&&Number.isInteger(x.targetOffset)&&x.targetOffset>=q.offset&&x.targetOffset<q.offset+q.length)));
-     result=page(rows,q,k,x=>pick(x,['from','to','fromOffset','targetOffset','functionEntry','kind','evidence','reason','mapped','ambiguousMapping','targetName','stringCandidate','resolution']),{source:'Capstone WASM + Browser Lab static reference candidates',pins:pins(r),heuristic:true,scope:'Retained static index only; no new data-flow or indirect-target proof',sourceTruncated:!!r.referenceTruncated});break;
+     result=page(rows,q,k,x=>pick(x,['from','to','fromOffset','targetOffset','functionEntry','kind','evidence','reason','mapped','ambiguousMapping','targetName','stringCandidate','resolution','candidateId','provenance','admission','decoded','pointerAddress','pointerOffset','pointerWidth','pointerBytes']),{source:'Capstone WASM + Browser Lab static reference candidates',pins:pins(r),heuristic:true,scope:'Retained static index only; no new data-flow or indirect-target proof',sourceTruncated:!!r.referenceTruncated});break;
     }
     case 'listAnnotations':{
      const query=q.query.toLowerCase(),rows=s.annotations.map((x,index)=>({...x,index})).filter(x=>(x.location+' '+x.text+' '+(x.kind||'note')).toLowerCase().includes(query));

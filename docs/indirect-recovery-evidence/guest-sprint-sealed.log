@@ -1,0 +1,5 @@
+
+> ghidra-browser-lab@0.12.0 test:guest-sprint
+> node tests/guest-sprint.test.js
+
+PASS zero-initialized repeat-session isolation, bounded PE/ELF guest data, explicit x86/x64/ARM64 ABI hook summaries, register/watched-memory deltas, stack strings and refusal controls

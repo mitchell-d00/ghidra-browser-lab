@@ -1,0 +1,8 @@
+
+> ghidra-browser-lab@0.12.0 test:phase2
+> node tests/phase2.browser.cjs
+
+Step: initialize Unicorn
+PASS UI real Unicorn x64/ARM64, breakpoints, registers, memory, ZIP, restore and patch invalidation
+PASS universal explicit slice, Python/Capstone/Unicorn container offsets and encrypted-image refusal
+{"status":"PASS","browser":"webkit","checks":["actual x86-64 and ARM64 Unicorn in module worker","explicit initialization, stepping, breakpoint stop/resume","register and memory edits","trace ZIP/hash/source identity and non-resuming IndexedDB restore","patch invalidation","universal Mach-O explicit selection and absolute file offsets across engines","encrypted Mach-O blocked with manual architecture","self-contained HTML, host disconnected before fresh Unicorn initialization","touch control targets >=44px","no external HTTP requests or page errors"],"physicalDevice":"NOT_RUN"}

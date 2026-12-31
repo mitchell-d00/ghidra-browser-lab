@@ -1,0 +1,5 @@
+
+> ghidra-browser-lab@0.12.0 test:ir
+> node tests/ir.test.js
+
+PASS bounded IR: 67 actual Unicorn arithmetic parity specimens; widths, aliases, opaque/call kills, joins, ARM64, exact high addresses, indirect seed candidates and import bounds

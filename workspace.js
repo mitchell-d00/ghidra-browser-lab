@@ -32,7 +32,7 @@
     if(g.annotationTargets!==undefined)GhidraExchange.validateTargets(g.annotationTargets);
     return g;
   }
-  function validateDisassembly(c,length){
+  function validateDisassembly(c,length,inputBytes){
     const address=v=>typeof v==='string'&&/^0x[0-9a-f]{1,16}$/i.test(v);
     const instruction=i=>i&&Number.isInteger(i.offset)&&i.offset>=0&&Number.isInteger(i.size)&&i.size>=1&&i.size<=15&&i.offset+i.size<=length&&address(i.address)&&typeof i.mnemonic==='string'&&i.mnemonic.length<=40&&typeof i.operands==='string'&&i.operands.length<=512&&typeof i.bytes==='string'&&i.bytes.length<=44;
     const warningRows=v=>Array.isArray(v)&&v.length<=32&&v.every(x=>typeof x==='string'&&x.length<=2000);
@@ -53,6 +53,8 @@
     }
     if(c.unresolvedReferences!==undefined&&(!Array.isArray(c.unresolvedReferences)||c.unresolvedReferences.length>4096||c.unresolvedReferences.some(r=>!r||!address(r.from)||!address(r.functionEntry)||!offset(r.fromOffset)||typeof r.kind!=='string'||r.kind.length>40||typeof r.reason!=='string'||r.reason.length>200)))throw Error('Invalid unresolved references');
     if(c.functionIndex!==undefined&&(!Array.isArray(c.functionIndex)||c.functionIndex.length>64||c.functionIndex.some(f=>!f||!address(f.entry)||typeof f.name!=='string'||f.name.length>1024||['incomingCalls','outgoingCalls','dataReferences'].some(k=>!Number.isInteger(f[k])||f[k]<0||f[k]>4096))))throw Error('Invalid function index');
+    if(c.controlTargets){const validator=root.GhidraIndirectTargets||(typeof module==='object'&&module.exports?require('./indirect-targets.js'):null);if(!validator)throw Error('Indirect candidate validator unavailable');validator.validate(c.controlTargets,c,length,inputBytes);}
+    if(c.indirectSourceSha256!==undefined&&!/^[0-9a-f]{64}$/.test(c.indirectSourceSha256))throw Error('Invalid indirect candidate source pin');
     if(c.irWorkBudget){const b=c.irWorkBudget,visits=c.functions.reduce((n,f)=>n+(f.lifted?.dataflow?.instructionVisits||0),0);if(b.limit!==131072||!Number.isInteger(b.used)||b.used<0||b.used>b.limit||b.used!==visits)throw Error('Invalid shared CFG work budget');}
     if(total>4096)throw Error('Oversized disassembly report');return c;
   }
@@ -86,7 +88,7 @@
     if(value.ink!==undefined)GhidraInk.validate(value.ink);
     if(value.ghidraProposal)GhidraExchange.validate(value.ghidraProposal);
     if(value.panelCollapsed!==undefined&&(!value.panelCollapsed||typeof value.panelCollapsed!=='object'||Array.isArray(value.panelCollapsed)||Object.entries(value.panelCollapsed).some(([k,v])=>!['candidateTools','unicornTools','pythonTools','inkTools','exchangeTools'].includes(k)||typeof v!=='boolean')))throw Error('Invalid panel arrangement');
-    const c=value.disassemblyResult;if(c)validateDisassembly(c,value.bytes.byteLength);
+    const c=value.disassemblyResult;if(c)validateDisassembly(c,value.bytes.byteLength,new Uint8Array(value.bytes));
     if(value.emulationResult)validateEmulation(value.emulationResult,value.bytes.byteLength);
     const g=value.realResult;
     if(g)validateReport(g);

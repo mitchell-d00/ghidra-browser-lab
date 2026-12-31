@@ -1,0 +1,258 @@
+{
+  "schema": "browser-lab-analysis-depth-audit-v1",
+  "status": "OBSERVATIONS_RETAINED",
+  "sourceScope": "Frozen 0.11 historical baseline; current comparisons use tools/replay_indirect_recovery.cjs",
+  "implementationMerge": "237b59304d10e5836f27ab079770d717fbaa8fa8",
+  "sources": {
+    "capstone-analysis.js": "7d7b4879b7e77bd223e883dae8825e184aa4207e5e060843037738a023436d17",
+    "bounded-ir.js": "9650b4bdc0d6afb37cc22e1d35f45037a867bd26c6e50521e4a05905768cc35f"
+  },
+  "scope": "Five owned static x86-64 specimens plus an ARM32 refusal; two positive controls and three retained coverage gaps. No performance, professional-use or physical-tablet benchmark.",
+  "results": [
+    {
+      "name": "direct call control",
+      "fixtureHex": "e81b000000c3ccccccccccccccccccccccccccccccccccccccccccccccccccccb807000000c3cccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "fixtureSha256": "86d971c5aadd0a006e906d7381217a104a2758f40a0016a9429c80748d1a8ac3",
+      "bytes": 64,
+      "knownTargetOffset": 32,
+      "knownTargetDecoded": true,
+      "functions": [
+        {
+          "entry": "0x100000",
+          "evidence": "manual range start"
+        },
+        {
+          "entry": "0x100020",
+          "evidence": "direct call"
+        }
+      ],
+      "indirectCandidates": [],
+      "unresolvedReferences": [],
+      "dataflow": [
+        {
+          "status": "converged",
+          "reason": "Agreement over all retained reachable predecessors; no branch pruning"
+        },
+        {
+          "status": "converged",
+          "reason": "Agreement over all retained reachable predecessors; no branch pruning"
+        }
+      ],
+      "truncated": false,
+      "warnings": [
+        "Manual architecture/range: code and data are not distinguished automatically.",
+        "Function candidates come from the entry/start, symbols, direct calls and bounded register-held call constants. Indirect branches, jump tables, exceptions and stripped function boundaries are not fully recovered."
+      ],
+      "regions": [
+        {
+          "offset": 0,
+          "size": 64,
+          "address": "0x100000"
+        }
+      ]
+    },
+    {
+      "name": "register-held constant call control",
+      "fixtureHex": "48b82000100000000000ffd0c3ccccccccccccccccccccccccccccccccccccccb807000000c3cccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "fixtureSha256": "c9f5360ee3c3148250d63d0beeb9f983f40408f755cbaf9c085a24bf3b3b2b26",
+      "bytes": 64,
+      "knownTargetOffset": 32,
+      "knownTargetDecoded": true,
+      "functions": [
+        {
+          "entry": "0x100000",
+          "evidence": "manual range start"
+        },
+        {
+          "entry": "0x100020",
+          "evidence": "block-local indirect call constant"
+        }
+      ],
+      "indirectCandidates": [
+        {
+          "from": "0x10000a",
+          "fromOffset": 10,
+          "to": "0x100020",
+          "kind": "call-candidate",
+          "block": "0x100000",
+          "evidence": "Bounded register constant candidate; not a verified destination",
+          "provenance": "block-local",
+          "targetOffset": 32,
+          "admittedAsSeed": true
+        }
+      ],
+      "unresolvedReferences": [
+        {
+          "from": "0x10000a",
+          "fromOffset": 10,
+          "functionEntry": "0x100000",
+          "kind": "call",
+          "reason": "Indirect target remains unresolved"
+        }
+      ],
+      "dataflow": [
+        {
+          "status": "converged",
+          "reason": "Agreement over all retained reachable predecessors; no branch pruning"
+        },
+        {
+          "status": "converged",
+          "reason": "Agreement over all retained reachable predecessors; no branch pruning"
+        }
+      ],
+      "truncated": false,
+      "warnings": [
+        "Manual architecture/range: code and data are not distinguished automatically.",
+        "Function candidates come from the entry/start, symbols, direct calls and bounded register-held call constants. Indirect branches, jump tables, exceptions and stripped function boundaries are not fully recovered."
+      ],
+      "regions": [
+        {
+          "offset": 0,
+          "size": 64,
+          "address": "0x100000"
+        }
+      ]
+    },
+    {
+      "name": "register-held constant jump",
+      "fixtureHex": "48b82000100000000000ffe0ccccccccccccccccccccccccccccccccccccccccb807000000c3cccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "fixtureSha256": "e163df03132fba1a6ceca5f7eab9db6810498e35084d1fdb057dfd1c35928958",
+      "bytes": 64,
+      "knownTargetOffset": 32,
+      "knownTargetDecoded": false,
+      "functions": [
+        {
+          "entry": "0x100000",
+          "evidence": "manual range start"
+        }
+      ],
+      "indirectCandidates": [
+        {
+          "from": "0x10000a",
+          "fromOffset": 10,
+          "to": "0x100020",
+          "kind": "branch-candidate",
+          "block": "0x100000",
+          "evidence": "Bounded register constant candidate; not a verified destination",
+          "provenance": "block-local",
+          "targetOffset": 32,
+          "admittedAsSeed": false
+        }
+      ],
+      "unresolvedReferences": [
+        {
+          "from": "0x10000a",
+          "fromOffset": 10,
+          "functionEntry": "0x100000",
+          "kind": "branch",
+          "reason": "Indirect target remains unresolved"
+        }
+      ],
+      "dataflow": [
+        {
+          "status": "block-local-fallback",
+          "reason": "Unresolved indirect branch may add unknown incoming paths"
+        }
+      ],
+      "truncated": false,
+      "warnings": [
+        "Manual architecture/range: code and data are not distinguished automatically.",
+        "Function candidates come from the entry/start, symbols, direct calls and bounded register-held call constants. Indirect branches, jump tables, exceptions and stripped function boundaries are not fully recovered."
+      ],
+      "regions": [
+        {
+          "offset": 0,
+          "size": 64,
+          "address": "0x100000"
+        }
+      ]
+    },
+    {
+      "name": "RIP-relative call through an in-file pointer",
+      "fixtureHex": "ff151a000000c3cccccccccccccccccccccccccccccccccccccccccccccccccc3000100000000000ccccccccccccccccb807000000c3cccccccccccccccccccc",
+      "fixtureSha256": "9385bf540efed32b5087e41630a7aebc5b40df74417f46c0cfccb13e22491ec8",
+      "bytes": 64,
+      "knownTargetOffset": 48,
+      "knownTargetDecoded": false,
+      "functions": [
+        {
+          "entry": "0x100000",
+          "evidence": "manual range start"
+        }
+      ],
+      "indirectCandidates": [],
+      "unresolvedReferences": [
+        {
+          "from": "0x100000",
+          "fromOffset": 0,
+          "functionEntry": "0x100000",
+          "kind": "call",
+          "reason": "Indirect target remains unresolved"
+        }
+      ],
+      "dataflow": [
+        {
+          "status": "converged",
+          "reason": "Agreement over all retained reachable predecessors; no branch pruning"
+        }
+      ],
+      "truncated": false,
+      "warnings": [
+        "Manual architecture/range: code and data are not distinguished automatically.",
+        "Function candidates come from the entry/start, symbols, direct calls and bounded register-held call constants. Indirect branches, jump tables, exceptions and stripped function boundaries are not fully recovered."
+      ],
+      "regions": [
+        {
+          "offset": 0,
+          "size": 64,
+          "address": "0x100000"
+        }
+      ]
+    },
+    {
+      "name": "direct branch beyond the retained range",
+      "fixtureSha256": "96257b8b99b53196527f4a1bea17ac69c9bf4d257f018b615aff5c8396f9031a",
+      "bytes": 300016,
+      "knownTargetOffset": 300000,
+      "knownTargetDecoded": false,
+      "functions": [
+        {
+          "entry": "0x100000",
+          "evidence": "manual range start"
+        }
+      ],
+      "indirectCandidates": [],
+      "unresolvedReferences": [],
+      "dataflow": [
+        {
+          "status": "block-local-fallback",
+          "reason": "Branch destination is outside the retained CFG"
+        }
+      ],
+      "truncated": false,
+      "warnings": [
+        "Manual architecture/range: code and data are not distinguished automatically.",
+        "Function candidates come from the entry/start, symbols, direct calls and bounded register-held call constants. Indirect branches, jump tables, exceptions and stripped function boundaries are not fully recovered."
+      ],
+      "regions": [
+        {
+          "offset": 0,
+          "size": 262144,
+          "address": "0x100000"
+        }
+      ],
+      "explicitManualRangeDecodesTarget": true
+    }
+  ],
+  "arm32Refusal": "Supported architectures: x86, x86-64 and ARM64",
+  "compiledSupport": {
+    "X86": true,
+    "ARM64": true,
+    "ARM": true,
+    "MIPS": true,
+    "PPC": true,
+    "RISCV": true
+  },
+  "compiledSupportMeaning": "Native library support flags alone do not qualify workbench mapping, CFG, IR, emulation, UI or workspace support.",
+  "physicalIPad": "User reported working, exact tested build unspecified; this audit does not run on a physical iPad."
+}

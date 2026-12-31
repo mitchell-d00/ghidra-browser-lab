@@ -2,6 +2,7 @@
 (function(root){
  'use strict';
  const IR=root.GhidraIR||(typeof module==='object'&&module.exports?require('./bounded-ir.js'):null);
+ const Targets=root.GhidraIndirectTargets||(typeof module==='object'&&module.exports?require('./indirect-targets.js'):null);
  const LIMITS={functions:64,instructions:4096,instructionsPerFunction:1024,blocksPerFunction:128,rangeBytes:262144};
  const U64=(1n<<64n)-1n,hex=n=>'0x'+BigInt(n).toString(16);
  function integer(value,label){try{const n=BigInt(String(value));if(n<0n||n>U64)throw Error();return n;}catch{throw Error('Invalid '+label+'; use a nonnegative decimal or hex value');}}
@@ -75,7 +76,7 @@
   if(architecture==='arm64'&&BigInt(addressOf(start))%4n)throw Error('ARM64 start address must be aligned to four bytes');
   return {architecture,endian:metadata.endian||'little',regions,start,addressOf,offsetOf,manual:selected!=='auto'||!!explicitBase};
  }
- function referenceIndex(bytes,metadata,c,functions){
+ function referenceIndex(bytes,metadata,c,functions,controlTargets){
   const limit=4096,refs=[],unresolved=[],seen=new Set(),maps=[];
   const addMap=r=>{try{const address=BigInt(r.address);if(Number.isSafeInteger(r.offset)&&Number.isSafeInteger(r.size)&&r.offset>=0&&r.size>0&&r.offset+r.size<=bytes.length&&address>=0n&&address+BigInt(r.size)-1n<=U64)maps.push({...r,address});}catch{}};
   if(c.manual)for(const r of c.regions)addMap(r);
@@ -93,7 +94,7 @@
    const blockAt=new Map();for(const b of f.blocks)for(const i of b.instructions)blockAt.set(i.offset,b.id);
    let previous=null;
    for(const i of f.instructions){
-    if(i.call||i.jump){if(i.targetAddress)append(i,f,i.targetAddress,i.call?'call':'branch','Capstone direct target');else gap(i,f,i.call?'call':'branch','Indirect target remains unresolved');}
+    if(i.call||i.jump){if(i.targetAddress)append(i,f,i.targetAddress,i.call?'call':'branch','Capstone direct target');else {const candidate=controlTargets?.candidates.find(r=>r.functionEntry===f.entry&&r.fromOffset===i.offset);gap(i,f,i.call?'call':'branch',candidate?(candidate.status==='refused'?candidate.reason:'Static target candidate retained; runtime control flow unverified'):'Indirect target remains unresolved');}}
     const mn=i.mnemonic,op=i.operands;
     if(c.architecture==='arm64'){
      let m;
@@ -114,11 +115,18 @@
     previous=i;
    }
   }
+  for(const candidate of controlTargets?.candidates||[]){
+   if(candidate.status==='refused'||candidate.targetOffset===null)continue;
+   const f=functions.find(f=>f.entry===candidate.functionEntry),i=f?.instructions.find(i=>i.offset===candidate.fromOffset);if(!i)continue;
+   const before=refs.length;append(i,f,candidate.to,candidate.kind==='register-jump'?'branch-candidate':'call-candidate','Static indirect target candidate; '+candidate.provenance);
+   if(refs.length>before)Object.assign(refs.at(-1),{candidateId:candidate.id,provenance:candidate.provenance,admission:candidate.status,decoded:candidate.decoded,pointerAddress:candidate.pointerAddress,pointerOffset:candidate.pointerOffset,pointerWidth:candidate.pointerWidth,pointerBytes:candidate.pointerBytes});
+  }
   const calls=refs.filter(r=>r.kind==='call'),summary=functions.map(f=>({entry:f.entry,name:f.name,incomingCalls:calls.filter(r=>r.targetFunction===f.entry).length,outgoingCalls:calls.filter(r=>r.functionEntry===f.entry).length,dataReferences:refs.filter(r=>r.functionEntry===f.entry&&!['call','branch'].includes(r.kind)).length}));
   return {crossReferences:refs,unresolvedReferences:unresolved,functionIndex:summary,referenceLimits:{resolved:limit,unresolved:limit,stringCandidates:2048},referenceTruncated:refs.length>=limit||unresolved.length>=limit,referenceMethod:'Browser Lab bounded static index over Capstone text; data references and function boundaries are candidates, not value-flow analysis'};
  }
  function analyze(cs,bytes,metadata,options={}){
   const c=configuration(bytes,metadata,options),d=decoder(cs,c.architecture,c.endian),seeds=new Map(),functions=[],cache=new Map(),owners=new Map(),warnings=[];
+  const indirect=Targets.create(bytes,metadata,c);
   let work=0,truncated=false;const irBudget={remaining:IR.FLOW_LIMITS.sharedInstructionVisits};
   function seed(offset,reason,name){if(offset===null||offset===undefined||!c.addressOf(offset))return;if(c.architecture==='arm64'&&BigInt(c.addressOf(offset))%4n)return;if(seeds.size>=LIMITS.functions&&!seeds.has(offset)){truncated=true;return;}const old=seeds.get(offset);if(!old)seeds.set(offset,{offset,reason,name:name||'sub_'+c.addressOf(offset).slice(2)});else if(name)old.name=name;}
   seed(c.start,c.manual||options.start?'manual range start':metadata.entryOffset===c.start?'entry point':'executable range start');
@@ -134,7 +142,7 @@
       if(offset!==candidate.offset&&seeds.has(offset)){issues.push('Stopped at another seeded function candidate '+address);break;}
       if(owners.has(offset)&&owners.get(offset)!==offset){issues.push('Overlapping instruction target at '+hex(offset));break;}
       let ins=cache.get(offset);
-      if(ins===undefined){ins=d.one(bytes,offset,BigInt(address));if(ins&&(!c.addressOf(offset+ins.size-1)||c.addressOf(offset+ins.size-1)!==hex(BigInt(address)+BigInt(ins.size-1))))ins=null;cache.set(offset,ins);if(ins&&Array.from({length:ins.size},(_,n)=>offset+n).some(n=>owners.has(n)&&owners.get(n)!==offset))ins=null;if(ins)for(let n=offset;n<offset+ins.size;n++)owners.set(n,offset);}
+      if(ins===undefined){ins=d.one(bytes,offset,BigInt(address));if(ins&&(!c.addressOf(offset+ins.size-1)||c.addressOf(offset+ins.size-1)!==hex(BigInt(address)+BigInt(ins.size-1))))ins=null;if(ins&&Array.from({length:ins.size},(_,n)=>offset+n).some(n=>owners.has(n)&&owners.get(n)!==offset))ins=null;cache.set(offset,ins);if(ins)for(let n=offset;n<offset+ins.size;n++)owners.set(n,offset);}
       if(!ins){issues.push('Decode stopped at file offset '+hex(offset));break;}
       visited.set(offset,ins);work++;
       const target=ins.targetAddress?c.offsetOf(ins.targetAddress):null;
@@ -158,24 +166,30 @@
     const f={name:candidate.name,entry:c.addressOf(candidate.offset),offset:candidate.offset,evidence:candidate.reason,instructions,blocks:blocks.slice(0,LIMITS.blocksPerFunction),references,warnings:[...new Set(issues)].slice(0,32),truncated:!!pending.length||visited.size>=LIMITS.instructionsPerFunction||blocks.length>LIMITS.blocksPerFunction};
     if(!IR)throw Error('Bounded IR module is unavailable; no substitute analysis was run');
     f.lifted=IR.liftFunction(f,c.architecture,{budget:irBudget});
-    for(const target of f.lifted.indirectCandidates){
-     const n=BigInt(target.to),offsets=[...new Set(c.regions.filter(r=>n>=r.address&&n<r.address+BigInt(r.size)).map(r=>r.offset+Number(n-r.address)))];
-     if(offsets.length!==1||c.architecture==='arm64'&&n%4n)continue;
-     const offset=offsets[0];if(owners.has(offset)&&owners.get(offset)!==offset)continue;
-     target.targetOffset=offset;
-     if(target.kind==='call-candidate'){seed(offset,target.provenance==='cfg-agreement'?'CFG-agreed indirect call constant':'block-local indirect call constant');target.admittedAsSeed=seeds.has(offset);}
-    }
+    indirect.inspect(f,owners,(offset,record)=>{
+     if(seeds.has(offset))return {status:'existing-seed',reason:'Target is already a candidate seed'};
+     if(record.kind==='register-jump'&&owners.has(offset))return {status:'retained-instruction',reason:'Target instruction is already retained; no function boundary inferred'};
+     if(seeds.size>=LIMITS.functions){truncated=true;return {status:'refused',reason:'Candidate seed budget reached'};}
+     const reason=record.kind==='register-call'?(record.provenance==='cfg-agreement'?'CFG-agreed indirect call constant':'block-local indirect call constant'):record.kind==='register-jump'?'block-local indirect jump continuation':'read-only static pointer-call candidate';
+     seed(offset,reason);return {status:'admitted',reason:'Separate candidate range; incoming register facts unknown'};
+    });
     functions.push(f);
    }
   }finally{d.close();}
   if(c.manual)warnings.push('Manual architecture/range: code and data are not distinguished automatically.');
   if(!functions.length)warnings.push('No seed produced a decoded function candidate. Check the architecture and mapped start.');
-  warnings.push('Function candidates come from the entry/start, symbols, direct calls and bounded register-held call constants. Indirect branches, jump tables, exceptions and stripped function boundaries are not fully recovered.');
+  warnings.push('Function candidates come from the entry/start, symbols, direct calls bounded register-held call/jump constants and read-only file-pointer calls. Candidate continuations do not prove function boundaries or runtime targets; jump tables and exception paths remain incomplete.');
   if(truncated||work>=LIMITS.instructions)warnings.push('Recovery reached a declared work or function limit.');
   if(functions.some(f=>f.lifted.dataflow.status==='budget-fallback'))warnings.push('CFG constant propagation reached a declared budget; affected functions retain only block-local facts.');
-  const index=referenceIndex(bytes,metadata,c,functions);
-  for(const f of functions){const incoming=index.crossReferences.filter(r=>r.kind==='call'&&r.targetFunction===f.entry).length,strings=index.crossReferences.filter(r=>r.functionEntry===f.entry&&r.stringCandidate).length;const signals=[{name:'seed',value:f.evidence.endsWith('indirect call constant')?5:20},{name:'incoming-direct-calls',value:Math.min(incoming,10)*2},{name:'string-reference-candidates',value:Math.min(strings,10)}];f.ranking={score:signals.reduce((n,s)=>n+s.value,0),signals,meaning:'Navigation evidence score, not probability or proof of a function'};}
-  return {...index,irWorkBudget:{limit:IR.FLOW_LIMITS.sharedInstructionVisits,used:IR.FLOW_LIMITS.sharedInstructionVisits-irBudget.remaining},analysisVersion:'0.8.0',schema:'browser-lab-disassembly-v1',engine:'Capstone WASM',recovery:'Browser Lab bounded recursive descent + bounded CFG-agreed IR call candidates',architecture:c.architecture,architectureSource:c.manual?'manual selection':'file headers',regions:c.regions.map(r=>({...r,address:hex(r.address)})),functions,decodedInstructions:work,truncated:truncated||work>=LIMITS.instructions,limits:LIMITS,warnings};
+  const controlTargets=indirect.finish(functions);
+  if(controlTargets.dropped)warnings.push('Static indirect target candidate record budget reached; additional records were not admitted.');
+  for(const candidate of controlTargets.candidates){
+   const f=functions.find(f=>f.entry===candidate.functionEntry),reference=f?.references.find(r=>r.from===candidate.from&&r.to===null);
+   if(reference&&candidate.status!=='refused')Object.assign(reference,{to:candidate.to,targetOffset:candidate.targetOffset,resolved:false,candidate:true,provenance:candidate.provenance,admission:candidate.status});
+  }
+  const index=referenceIndex(bytes,metadata,c,functions,controlTargets);
+  for(const f of functions){const incoming=index.crossReferences.filter(r=>r.kind==='call'&&r.targetFunction===f.entry).length,strings=index.crossReferences.filter(r=>r.functionEntry===f.entry&&r.stringCandidate).length;const signals=[{name:'seed',value:(f.evidence.endsWith('indirect call constant')||f.evidence.includes('jump continuation')||f.evidence.includes('pointer-call candidate'))?5:20},{name:'incoming-direct-calls',value:Math.min(incoming,10)*2},{name:'string-reference-candidates',value:Math.min(strings,10)}];f.ranking={score:signals.reduce((n,s)=>n+s.value,0),signals,meaning:'Navigation evidence score, not probability or proof of a function'};}
+  return {...index,irWorkBudget:{limit:IR.FLOW_LIMITS.sharedInstructionVisits,used:IR.FLOW_LIMITS.sharedInstructionVisits-irBudget.remaining},controlTargets,analysisVersion:'0.12.0',schema:'browser-lab-disassembly-v1',engine:'Capstone WASM',recovery:'Browser Lab bounded recursive descent + bounded IR indirect candidates in separate ranges',architecture:c.architecture,architectureSource:c.manual?'manual selection':'file headers',regions:c.regions.map(r=>({...r,address:hex(r.address)})),functions,decodedInstructions:work,truncated:truncated||work>=LIMITS.instructions,limits:LIMITS,warnings};
  }
  const api={analyze,configuration,decoder,referenceIndex,LIMITS};root.GhidraDisassembly=api;if(typeof module==='object'&&module.exports)module.exports=api;
 })(globalThis);

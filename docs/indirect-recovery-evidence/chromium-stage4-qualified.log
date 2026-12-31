@@ -1,0 +1,27 @@
+
+> ghidra-browser-lab@0.12.0 test:stage4
+> node tests/stage4.browser.cjs
+
+{
+  "status": "PASS",
+  "browser": "chromium",
+  "cases": [
+    {
+      "name": "tablet-triager",
+      "start": "2026-12-31T21:15:02.941Z",
+      "status": "PASS"
+    },
+    {
+      "name": "host-reviewer",
+      "start": "2026-12-31T21:15:09.673Z",
+      "status": "PASS"
+    },
+    {
+      "name": "disconnected-archive-reviewer",
+      "start": "2026-12-31T21:15:11.744Z",
+      "status": "PASS"
+    }
+  ],
+  "physicalIPad": "NOT_RUN",
+  "physicalPencil": "NOT_RUN"
+}
